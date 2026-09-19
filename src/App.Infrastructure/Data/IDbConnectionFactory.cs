@@ -8,7 +8,5 @@ public interface IDbConnectionFactory
 
     string Provider { get; }
 
-    string HealthProbeSql { get; }
-
     Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default);
 }

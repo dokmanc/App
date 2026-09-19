@@ -10,41 +10,27 @@ namespace App.Infrastructure.Data;
 
 public sealed class RateRepository : IRateRepository
 {
-    private const string Table = "FDS_APPS.RATE";
-
     // ORA-00001, raised by the primary key on (RATE_NAME, EFF_DT).
     private const int UniqueConstraintViolated = 1;
 
-    // CK_RATE_EFF_DT_MIDNIGHT keeps EFF_DT free of a time component, so the key
-    // compares against the column directly and the primary key index is usable.
-    private const string KeyPredicate = "RATE_NAME = :name AND EFF_DT = :effectiveDate";
-
-    private const string SelectColumns = """
-        SELECT RATE_NAME     AS Name,
-               RATE_AMT      AS Amount,
-               EFF_DT        AS EffectiveDate,
-               CANCEL_DT     AS CancelDate,
-               UPD_TS        AS UpdatedAt
-        """;
-
     private readonly IDbConnectionFactory _connectionFactory;
+    private readonly ISqlScriptReader _sql;
 
     public RateRepository(
-        [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory)
+        [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory,
+        ISqlScriptReader sql)
     {
         _connectionFactory = connectionFactory;
+        _sql = sql;
     }
+
+    private string Script(string name) => _sql.Read(DatabaseStores.Fds, name);
 
     public async Task<RatePage> ListAsync(
         string? nameFilter,
         CancellationToken cancellationToken = default)
     {
-        var sql = $"""
-            {SelectColumns}
-            FROM {Table}
-            WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
-            ORDER BY RATE_NAME, EFF_DT DESC
-            """;
+        var sql = Script(SqlScripts.RateList);
 
         using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
@@ -57,6 +43,7 @@ public sealed class RateRepository : IRateRepository
         foreach (var row in rows)
         {
             var rate = row.ToRate();
+
             if (rate is null)
             {
                 unkeyed++;
@@ -73,11 +60,7 @@ public sealed class RateRepository : IRateRepository
         RateKey key,
         CancellationToken cancellationToken = default)
     {
-        var sql = $"""
-            {SelectColumns}
-            FROM {Table}
-            WHERE {KeyPredicate}
-            """;
+        var sql = Script(SqlScripts.RateFind);
 
         using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
@@ -89,7 +72,7 @@ public sealed class RateRepository : IRateRepository
 
     public async Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default)
     {
-        var sql = $"SELECT COUNT(*) FROM {Table} WHERE {KeyPredicate}";
+        var sql = Script(SqlScripts.RateCount);
 
         using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
 
@@ -102,10 +85,7 @@ public sealed class RateRepository : IRateRepository
         RateVersion version,
         CancellationToken cancellationToken = default)
     {
-        var sql = $"""
-            INSERT INTO {Table} (RATE_NAME, RATE_AMT, EFF_DT, CANCEL_DT, UPD_TS)
-            VALUES (:name, :amount, :effectiveDate, :cancelDate, :updatedAt)
-            """;
+        var sql = Script(SqlScripts.RateInsert);
 
         var parameters = RateParameters(rate);
         parameters.Add("updatedAt", version.ToTimestamp(), DbType.DateTime);
@@ -132,17 +112,7 @@ public sealed class RateRepository : IRateRepository
     {
         // UPD_TS in the predicate is the concurrency check: the row is written
         // only while it still holds the version the form was loaded with.
-        var sql = $"""
-            UPDATE {Table}
-            SET RATE_NAME = :name,
-                RATE_AMT = :amount,
-                EFF_DT = :effectiveDate,
-                CANCEL_DT = :cancelDate,
-                UPD_TS = :updatedAt
-            WHERE RATE_NAME = :originalName
-              AND EFF_DT = :originalEffectiveDate
-              AND UPD_TS = :expectedUpdatedAt
-            """;
+        var sql = Script(SqlScripts.RateUpdate);
 
         var parameters = RateParameters(rate);
         parameters.Add("updatedAt", next.ToTimestamp(), DbType.DateTime);
@@ -170,7 +140,7 @@ public sealed class RateRepository : IRateRepository
     {
         // Same concurrency check as the update: the row goes only while it
         // still holds the version the confirmation was built from.
-        var sql = $"DELETE FROM {Table} WHERE {KeyPredicate} AND UPD_TS = :expectedUpdatedAt";
+        var sql = Script(SqlScripts.RateDelete);
 
         var parameters = KeyParameters(key);
         parameters.Add("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);

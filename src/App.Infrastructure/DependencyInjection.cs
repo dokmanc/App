@@ -22,9 +22,19 @@ public static class DependencyInjection
             }
         });
 
+        services.Configure<SqlFileOptions>(configuration.GetSection(SqlFileOptions.SectionName));
+        services.PostConfigure<SqlFileOptions>(options =>
+        {
+            if (!Path.IsPathRooted(options.Directory))
+            {
+                options.Directory = Path.GetFullPath(Path.Combine(contentRootPath, options.Directory));
+            }
+        });
+
+        services.AddSingleton<ISqlScriptReader, FileSqlScriptReader>();
         services.AddDatabaseStores(configuration);
 
-        services.AddScoped<IHealthRepository, HealthRepository2>();
+        services.AddScoped<IHealthRepository, HealthRepository>();
         services.AddScoped<IRateRepository, RateRepository>();
         
         services.AddSingleton<ILogReader, CsvLogReader>();

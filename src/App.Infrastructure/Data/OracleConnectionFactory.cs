@@ -24,8 +24,6 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
 
     public string Provider => DatabaseProviders.Oracle;
 
-    public string HealthProbeSql => "SELECT :probe FROM dual";
-
     public async Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(_connectionString))

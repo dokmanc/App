@@ -24,8 +24,6 @@ public sealed class SqlServerConnectionFactory : IDbConnectionFactory
 
     public string Provider => DatabaseProviders.SqlClient;
 
-    public string HealthProbeSql => "SELECT @probe";
-
     public async Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(_connectionString))

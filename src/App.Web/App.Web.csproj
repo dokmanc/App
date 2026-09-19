@@ -21,6 +21,10 @@
 
   <ItemGroup>
     <Folder Include="logs\" />
+    <Content Update="sql\**\*.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
   <PropertyGroup>

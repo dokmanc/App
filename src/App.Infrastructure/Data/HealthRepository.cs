@@ -1,4 +1,6 @@
-using Dapper;
+using System.Data;
+using System.Data.Common;
+using System.Globalization;
 using App.Application.Abstractions;
 using App.Domain;
 
@@ -7,10 +9,14 @@ namespace App.Infrastructure.Data;
 public sealed class HealthRepository : IHealthRepository
 {
     private readonly IReadOnlyList<IDbConnectionFactory> _factories;
+    private readonly ISqlScriptReader _sql;
 
-    public HealthRepository(IEnumerable<IDbConnectionFactory> factories)
+    public HealthRepository(
+        IEnumerable<IDbConnectionFactory> factories,
+        ISqlScriptReader sql)
     {
         _factories = factories.ToList();
+        _sql = sql;
     }
 
     public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
@@ -24,7 +30,7 @@ public sealed class HealthRepository : IHealthRepository
         return results;
     }
 
-    private static async Task<DatabaseHealth> CheckOneAsync(
+    private async Task<DatabaseHealth> CheckOneAsync(
         IDbConnectionFactory factory,
         CancellationToken cancellationToken)
     {
@@ -32,14 +38,24 @@ public sealed class HealthRepository : IHealthRepository
 
         try
         {
+            var probeSql = _sql.Read(factory.StoreName, SqlScripts.HealthProbe);
             using var connection = await factory.OpenConnectionAsync(cancellationToken);
+            using var command = connection.CreateCommand();
+            command.CommandText = probeSql;
 
-            var result = await connection.ExecuteScalarAsync<int>(
-                new CommandDefinition(factory.HealthProbeSql, new { probe = 1 }, cancellationToken: cancellationToken));
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "probe";
+            parameter.Value = 1;
+            command.Parameters.Add(parameter);
 
+            var scalar = command is DbCommand dbCommand
+                ? await dbCommand.ExecuteScalarAsync(cancellationToken)
+                : command.ExecuteScalar();
+
+            var result = Convert.ToInt32(scalar, CultureInfo.InvariantCulture);
             var reachable = result == 1;
             var message = reachable
-                ? $"Database responded to {factory.HealthProbeSql}."
+                ? $"Database responded to {probeSql}."
                 : $"Unexpected health probe result: {result}.";
 
             return new DatabaseHealth(factory.StoreName, factory.Provider, reachable, checkedAt, message);
