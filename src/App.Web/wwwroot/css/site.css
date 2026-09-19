@@ -125,3 +125,19 @@ footer {
     font-weight :bold;
 }
 
+.log-sql,
+.log-sql code,
+td.text-break code {
+  display: block;
+  white-space: pre-wrap;
+  margin: 0.25rem 0 0;
+  padding: 0.1rem 0.75rem;
+  font-size: 1em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.log-sql code {
+  margin: 0;
+  padding: 0;
+}
+
