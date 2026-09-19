@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <None Remove="logs\2026-09-16.log.csv" />
+    <None Remove="logs\2026-09-17.log.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RazorApp.Application\RazorApp.Application.csproj" />
+    <ProjectReference Include="..\RazorApp.Infrastructure\RazorApp.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="7.0.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageReference Include="Serilog.Sinks.Map" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="logs\" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>razorapp-web-local</UserSecretsId>
+  </PropertyGroup>
+
+  <!-- Static web assets are resolved before CoreCompile. Compile TypeScript first so
+       both the JavaScript file and its source map exist when the SDK scans wwwroot.
+       Skip until Microsoft.TypeScript.MSBuild props/targets are imported (e.g. after
+       deleting obj, before Restore finishes). -->
+  <Target Name="CompileTypeScriptBeforeStaticWebAssets" BeforeTargets="ResolveProjectStaticWebAssets" DependsOnTargets="SetTscExecutable;RunTscCompile" Condition="'$(TypeScriptMSBuildVersion)' != ''" />
+
+</Project>

@@ -1,0 +1,21 @@
+using RazorApp.Domain;
+
+namespace RazorApp.Application.Rates;
+
+/// <summary>
+/// Thrown by a repository when the database rejects a write because the rate
+/// key already exists. This covers the gap between the service's existence
+/// check and the write, which another session can slip through.
+/// </summary>
+public sealed class DuplicateRateException : Exception
+{
+    public DuplicateRateException(RateKey key, Exception innerException)
+        : base(
+            $"Rate '{key.Name}' effective {RateRules.Format(key.EffectiveDate)} already exists.",
+            innerException)
+    {
+        Key = key;
+    }
+
+    public RateKey Key { get; }
+}

@@ -1,0 +1,122 @@
+@page
+@model LogsModel
+@{
+    ViewData["Title"] = "Logs";
+}
+
+@section Heading {
+    <h1 class="h3 mb-1">Logs</h1>
+    <p class="text-muted mb-0">One CSV file per day is kept for 31 days. Restarts append to today's file. Newest files and events appear first.</p>
+}
+
+<form method="get" class="row g-3 align-items-end mb-3" data-auto-submit>
+    <div class="col-auto">
+        <label asp-for="LogFile" class="form-label"></label>
+        <select asp-for="LogFile" asp-items="Model.FileOptions" class="form-select"></select>
+    </div>
+    <div class="col-auto">
+        <label asp-for="Level" class="form-label">Level or higher</label>
+        <select asp-for="Level" asp-items="Model.LevelOptions" class="form-select"></select>
+    </div>
+</form>
+
+@if (Model.LogFiles.Count == 0)
+{
+    <div class="alert alert-info" role="status">
+        No log files were found.
+    </div>
+}
+else if (Model.Entries.Count == 0)
+{
+    <div class="alert alert-info" role="status">
+        No matching entries in @Model.LogFile.
+    </div>
+}
+else
+{
+    <p class="small text-muted mb-2">@Model.Entries.Count entries</p>
+    <div class="table-sticky-wrap">
+        <table class="table table-striped table-hover table-sm mb-0">
+            <thead>
+                <tr>
+                    <th scope="col" class="table-col-fit">Timestamp</th>
+                    <th scope="col" class="table-col-fit">Level</th>
+                    <th scope="col">Message</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var entry in Model.Entries)
+            {                        
+                <tr>
+                    <td class="table-col-fit">@entry.Timestamp.ToString("yyyy-MM-dd hh:mm:ss.fff tt")</td>
+                    <td class="table-col-fit">
+                        <span class="badge @LevelBadgeClass(entry.Level)">@entry.Level</span>
+                    </td>
+                    <td class="text-break">
+                        @entry.Message
+
+                        @if (!string.IsNullOrWhiteSpace(entry.CallerFile))
+                        {
+                                <br /><span class="logElement">CallerFile:</span>
+                                @entry.CallerFile
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(entry.CallerMethod))
+                        {
+                                <br /><span class="logElement">CallerMethod:</span>
+                                @entry.CallerMethod
+                        }
+                        
+                        @if (entry.CallerLine is not null)
+                        {
+                            <br /><span class="logElement">CallerLine:</span>
+                            @entry.CallerLine
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(entry.Sql))
+                        {
+                            <br />
+                            <span class="logElement">SQL:</span>
+                            <br />
+                            <code>@entry.Sql</code>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(entry.Parameters))
+                        {
+                            <br /><span class="logElement">Parameters:</span> 
+                            @entry.Parameters
+                        }
+
+                        @if (entry.ElapsedSeconds.HasValue)
+                        {
+                            <br /><span class="logElement">Elapsed Seconds:</span> @entry.ElapsedSeconds.Value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)
+                        }
+                        @if (!string.IsNullOrWhiteSpace(entry.SourceContext))
+                        {
+                            <br /><span class="logElement">Source:</span> @entry.SourceContext
+                        }
+                        @if (!string.IsNullOrWhiteSpace(entry.Exception))
+                        {
+                            <br /><span class="logElement">Exception:</span> @entry.Exception
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+@functions {
+    private static string LevelBadgeClass(string level) => level switch
+    {
+        "Verbose" => "text-bg-secondary",
+        "Debug" => "text-bg-info",
+        "Information" => "text-bg-primary",
+        "Warning" => "text-bg-warning",
+        "Error" => "text-bg-danger",
+        "Fatal" => "text-bg-dark",
+        _ => "text-bg-secondary"
+    };
+}
+

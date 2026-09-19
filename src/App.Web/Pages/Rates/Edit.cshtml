@@ -1,0 +1,52 @@
+@page
+@model RazorApp.Web.Pages.Rates.EditModel
+@{
+    ViewData["Title"] = Model.Form.IsEdit ? "Edit rate" : "New rate";
+}
+
+@section Heading {
+    <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+    <p class="text-muted mb-0">A blank cancel date means the rate never cancels.</p>
+}
+
+<div class="row">
+    <div class="col-lg-6">
+        @if (Model.Form.Missing || Model.Form.Conflict)
+        {
+            <div class="alert @(Model.Form.Missing ? "alert-danger" : "alert-warning")" role="alert">
+                <p class="mb-0">@Model.Form.StaleMessage</p>
+                @if (!Model.Form.Missing && !string.IsNullOrEmpty(Model.Form.ReloadUrl))
+                {
+                    <hr />
+                    <p class="mb-0">
+                        <a class="btn btn-sm btn-outline-dark" href="@Model.Form.ReloadUrl">
+                            Reload the current values
+                        </a>
+                        <span class="ms-2 small">This discards the changes below.</span>
+                    </p>
+                }
+            </div>
+        }
+
+        @if (Model.Form.Missing)
+        {
+            <a href="@Model.SafeReturnUrl" class="btn btn-primary">Back to rates</a>
+        }
+        else
+        {
+            <form method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <partial name="_RateForm" for="Form" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a href="@Model.SafeReturnUrl" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/rate-validation.js" asp-append-version="true"></script>
+}

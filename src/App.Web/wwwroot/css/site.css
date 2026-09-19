@@ -1,0 +1,127 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+header {
+  flex: 0 0 auto;
+}
+
+.page_container {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  /* Reserve the scrollbar gutter so hiding it below does not shift the page. */
+  scrollbar-gutter: stable;
+}
+
+/* Bootstrap freezes the body while a modal is open, but this app scrolls
+   .page_container, whose scrollbar would stay live behind the backdrop. */
+body.modal-open .page_container {
+  overflow: hidden;
+}
+
+.scroll-to-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 5rem;
+  z-index: 1030;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background-color: #1b6ec2;
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+  transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+}
+
+.scroll-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.scroll-to-top:focus-visible {
+  outline: 2px solid #258cfb;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top {
+    transition: none;
+  }
+}
+
+footer {
+  flex: 0 0 auto;
+  position: static;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+.table-sticky-wrap {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.375rem;
+}
+
+.table-sticky-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--bs-body-bg);
+  box-shadow: 0 1px 0 var(--bs-border-color);
+}
+
+.table-col-fit {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.logElement {
+    /*color:royalblue;*/
+    font-weight :bold;
+}
+

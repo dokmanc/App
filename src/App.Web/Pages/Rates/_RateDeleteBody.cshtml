@@ -1,0 +1,61 @@
+@using RazorApp.Domain
+@model RazorApp.Web.Pages.Rates.RateDeleteBody
+
+@* Swapped as a unit when the dialog loads current values or reports a stale
+   row. data-rate-missing tells the dialog to disable its Delete button. *@
+<div data-rate-delete-body data-rate-missing="@(Model.Delete.Missing ? "true" : "false")">
+    @if (Model.Delete.Missing || Model.Delete.Conflict)
+    {
+        <div class="alert @(Model.Delete.Missing ? "alert-danger" : "alert-warning")" role="alert">
+            <p class="mb-0">@Model.Delete.StaleMessage</p>
+            @if (!Model.Delete.Missing && !string.IsNullOrEmpty(Model.Delete.ReloadUrl))
+            {
+                <hr />
+                <p class="mb-0">
+                    <a class="btn btn-sm btn-outline-dark"
+                       href="@Model.Delete.ReloadUrl"
+                       data-rate-reload>
+                        Reload the current values
+                    </a>
+                    <span class="ms-2 small">Review them before deleting.</span>
+                </p>
+            }
+        </div>
+    }
+
+    <input type="hidden" name="name" value="@Model.Delete.Name" data-rate-delete-field="name" />
+    <input type="hidden"
+           name="effectiveDate"
+           value="@(Model.Delete.EffectiveDate is { } effective ? RateRules.Format(effective) : string.Empty)"
+           data-rate-delete-field="effective" />
+    <input type="hidden" name="version" value="@Model.Delete.Version" />
+    <input type="hidden" asp-for="Search" />
+    <input type="hidden" asp-for="Scroll" data-scroll-input />
+
+    @if (!Model.Delete.Missing)
+    {
+        <p>Delete this rate? This cannot be undone.</p>
+
+        @* The whole row is shown read-only: a delete must not depend on the
+           stored values passing today's validation rules. *@
+        <dl class="row mb-0">
+            <dt class="col-5">Rate name</dt>
+            <dd class="col-7 text-break">@Model.Delete.Name</dd>
+
+            <dt class="col-5">Amount</dt>
+            <dd class="col-7">@Model.Delete.Amount?.ToString("N2")</dd>
+
+            <dt class="col-5">Effective date</dt>
+            <dd class="col-7">
+                @(Model.Delete.EffectiveDate is { } date ? RateRules.Format(date) : string.Empty)
+            </dd>
+
+            <dt class="col-5">Cancel date</dt>
+            <dd class="col-7 mb-0">
+                @(Model.Delete.NeverCancels || Model.Delete.CancelDate is null
+                    ? "Never"
+                    : RateRules.Format(Model.Delete.CancelDate.Value))
+            </dd>
+        </dl>
+    }
+</div>

@@ -1,0 +1,38 @@
+@model RazorApp.Web.Pages.Rates.RateFormModel
+
+@* data-rate-field lets the list page fill this form from a table row without
+   knowing the model binding prefix. *@
+<input type="hidden" asp-for="OriginalName" data-rate-field="original-name" />
+<input type="hidden" asp-for="OriginalEffectiveDate" data-rate-field="original-effective" />
+<input type="hidden" asp-for="Version" data-rate-field="version" />
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" autocomplete="off" maxlength="100"
+           data-rate-field="name" aria-describedby="rate-name-help" readonly="@Model.IsEdit" />
+    <div id="rate-name-help" class="form-text" data-rate-field="name-note" hidden="@(!Model.IsEdit)">
+        @RazorApp.Domain.RateRules.NameImmutableMessage
+    </div>
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Amount" class="form-label"></label>
+    <input asp-for="Amount" class="form-control" type="number" step="0.01" inputmode="decimal" autocomplete="off" data-rate-field="amount" />
+    <span asp-validation-for="Amount" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="EffectiveDate" class="form-label"></label>
+    <input asp-for="EffectiveDate" class="form-control" data-rate-field="effective" />
+    <span asp-validation-for="EffectiveDate" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="CancelDate" class="form-label"></label>
+    <input asp-for="CancelDate" class="form-control" aria-describedby="cancel-date-help" data-rate-field="cancel" />
+    <div id="cancel-date-help" class="form-text">Leave blank if the rate never cancels.</div>
+    <span asp-validation-for="CancelDate" class="text-danger"></span>
+</div>

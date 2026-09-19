@@ -1,0 +1,237 @@
+using Microsoft.Extensions.Logging;
+using RazorApp.Application.Abstractions;
+using RazorApp.Domain;
+
+namespace RazorApp.Application.Rates;
+
+public sealed class RateService : IRateService
+{
+    // Unexpected failures are logged in full; the caller gets a message that
+    // does not carry database or driver detail to the browser.
+    private const string LoadFailed = "See the Logs page for details.";
+    private const string SaveFailed = "The rate could not be saved. See the Logs page for details.";
+    private const string DeleteFailed = "The rate could not be deleted. See the Logs page for details.";
+
+    private const string UpdateConflictMessage =
+        "This rate was changed by someone else since you opened it. " +
+        "Your changes were not saved.";
+
+    private const string UpdateMissingMessage =
+        "This rate no longer exists. Refresh the page to see the current list.";
+
+    private const string DeleteConflictMessage =
+        "This rate was changed by someone else since you opened it, so it was not deleted.";
+
+    private const string DeleteMissingMessage =
+        "This rate had already been deleted by someone else.";
+
+    private readonly IRateRepository _repository;
+    private readonly TimeProvider _timeProvider;
+    private readonly ILogger<RateService> _logger;
+
+    public RateService(
+        IRateRepository repository,
+        TimeProvider timeProvider,
+        ILogger<RateService> logger)
+    {
+        _repository = repository;
+        _timeProvider = timeProvider;
+        _logger = logger;
+    }
+
+    public async Task<RateListResult> GetRatesAsync(
+        string? nameFilter,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var page = await _repository.ListAsync(Normalize(nameFilter), cancellationToken);
+            return RateListResult.From(page);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Loading rates failed.");
+            return RateListResult.Failed(LoadFailed);
+        }
+    }
+
+    public async Task<RateSnapshot?> GetRateAsync(
+        RateKey key,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _repository.FindAsync(key, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Loading rate {RateName} failed.", key.Name);
+            return null;
+        }
+    }
+
+    public async Task<RateSaveResult> CreateAsync(
+        Rate rate,
+        CancellationToken cancellationToken = default)
+    {
+        rate = Clean(rate);
+
+        var violations = Validate(rate);
+        if (violations.Count > 0)
+        {
+            return RateSaveResult.Invalid(violations);
+        }
+
+        try
+        {
+            if (await _repository.CountAsync(rate.Key, cancellationToken) > 0)
+            {
+                return DuplicateKey(rate.Key);
+            }
+
+            var inserted = await _repository.InsertAsync(rate, NextVersion(), cancellationToken);
+            return inserted == 1
+                ? RateSaveResult.Success
+                : RateSaveResult.Failed($"Insert affected {inserted} rows instead of 1.");
+        }
+        catch (DuplicateRateException)
+        {
+            return DuplicateKey(rate.Key);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Creating rate {RateName} failed.", rate.Name);
+            return RateSaveResult.Failed(SaveFailed);
+        }
+    }
+
+    public async Task<RateSaveResult> UpdateAsync(
+        RateKey originalKey,
+        Rate rate,
+        RateVersion expected,
+        CancellationToken cancellationToken = default)
+    {
+        rate = Clean(rate);
+
+        var violations = new List<RateRuleViolation>(Validate(rate));
+        if (!RateRules.IsSameName(originalKey.Name, rate.Name))
+        {
+            violations.Add(new RateRuleViolation(RateFields.Name, RateRules.NameImmutableMessage));
+        }
+
+        if (violations.Count > 0)
+        {
+            return RateSaveResult.Invalid(violations);
+        }
+
+        try
+        {
+            var keyChanged = originalKey != rate.Key;
+            if (keyChanged && await _repository.CountAsync(rate.Key, cancellationToken) > 0)
+            {
+                return DuplicateKey(rate.Key);
+            }
+
+            // The version is checked by the update itself, so nothing can slip
+            // in between a check and the write.
+            var updated = await _repository.UpdateAsync(
+                originalKey,
+                rate,
+                expected,
+                NextVersion(),
+                cancellationToken);
+
+            return updated switch
+            {
+                1 => RateSaveResult.Success,
+                0 => await ExplainMissedWriteAsync(
+                    originalKey,
+                    UpdateConflictMessage,
+                    UpdateMissingMessage,
+                    cancellationToken),
+                _ => RateSaveResult.Failed($"Update affected {updated} rows instead of 1.")
+            };
+        }
+        catch (DuplicateRateException)
+        {
+            return DuplicateKey(rate.Key);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Updating rate {RateName} failed.", originalKey.Name);
+            return RateSaveResult.Failed(SaveFailed);
+        }
+    }
+
+    public async Task<RateSaveResult> DeleteAsync(
+        RateKey key,
+        RateVersion expected,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var deleted = await _repository.DeleteAsync(key, expected, cancellationToken);
+
+            return deleted switch
+            {
+                1 => RateSaveResult.Success,
+                0 => await ExplainMissedWriteAsync(
+                    key,
+                    DeleteConflictMessage,
+                    DeleteMissingMessage,
+                    cancellationToken),
+                _ => RateSaveResult.Failed($"Delete affected {deleted} rows instead of 1.")
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Deleting rate {RateName} failed.", key.Name);
+            return RateSaveResult.Failed(DeleteFailed);
+        }
+    }
+
+    private IReadOnlyList<RateRuleViolation> Validate(Rate rate)
+    {
+        var violations = new List<RateRuleViolation>(
+            RateRules.Validate(rate.EffectiveDate, rate.CancelDate, Today()));
+
+        if (string.IsNullOrWhiteSpace(rate.Name))
+        {
+            violations.Add(new RateRuleViolation(RateFields.Name, "Rate name is required."));
+        }
+
+        return violations;
+    }
+
+    /// <summary>
+    /// A write that touched no rows means either the key or the version failed
+    /// to match, so one read tells a deleted row apart from one that another
+    /// session saved first.
+    /// </summary>
+    private async Task<RateSaveResult> ExplainMissedWriteAsync(
+        RateKey key,
+        string conflictMessage,
+        string missingMessage,
+        CancellationToken cancellationToken)
+    {
+        var current = await _repository.FindAsync(key, cancellationToken);
+
+        return current is null
+            ? RateSaveResult.Missing(missingMessage)
+            : RateSaveResult.Conflict(conflictMessage);
+    }
+
+    private RateVersion NextVersion() => RateVersion.Stamp(_timeProvider.GetUtcNow());
+
+    private static RateSaveResult DuplicateKey(RateKey key) =>
+        RateSaveResult.Invalid(
+            RateFields.EffectiveDate,
+            $"Rate '{key.Name}' already has an effective date of {RateRules.Format(key.EffectiveDate)}.");
+
+    private static Rate Clean(Rate rate) => rate with { Name = rate.Name?.Trim() ?? string.Empty };
+
+    private static string? Normalize(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetLocalNow().Date);
+}

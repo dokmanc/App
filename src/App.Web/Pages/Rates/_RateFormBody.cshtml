@@ -1,0 +1,32 @@
+@model RazorApp.Web.Pages.Rates.RateFormBody
+
+@* Swapped as a unit when the dialog loads fresh values or redisplays errors.
+   data-rate-missing tells the dialog to disable its Save button. *@
+<div data-rate-form-body data-rate-missing="@(Model.Form.Missing ? "true" : "false")">
+    @if (Model.Form.Missing || Model.Form.Conflict)
+    {
+        <div class="alert @(Model.Form.Missing ? "alert-danger" : "alert-warning")" role="alert">
+            <p class="mb-0">@Model.Form.StaleMessage</p>
+            @if (!Model.Form.Missing && !string.IsNullOrEmpty(Model.Form.ReloadUrl))
+            {
+                <hr />
+                <p class="mb-0">
+                    <a class="btn btn-sm btn-outline-dark"
+                       href="@Model.Form.ReloadUrl"
+                       data-rate-reload>
+                        Reload the current values
+                    </a>
+                    <span class="ms-2 small">This discards the changes above.</span>
+                </p>
+            }
+        </div>
+    }
+
+    <input type="hidden" asp-for="Search" />
+    <input type="hidden" asp-for="Scroll" data-scroll-input />
+
+    @if (!Model.Form.Missing)
+    {
+        <partial name="_RateForm" for="Form" />
+    }
+</div>
