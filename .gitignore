@@ -481,5 +481,6 @@ $RECYCLE.BIN/
 *.swp
 
 //My files that aren't from the above template
-/src/RazorApp.Web/logs
-/src/RazorApp.Web/wwwroot/js/*
+/src/App.Web/logs
+/src/App.Web/wwwroot/js/*
+/src/App.Web/appsettings.Development.json

@@ -1,6 +1,6 @@
-using RazorApp.Application.Logging;
+using App.Application.Logging;
 
-namespace RazorApp.Application.Abstractions;
+namespace App.Application.Abstractions;
 
 public interface ILogReader
 {

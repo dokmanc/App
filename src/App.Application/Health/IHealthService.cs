@@ -1,8 +1,8 @@
-using RazorApp.Domain;
+using App.Domain;
 
-namespace RazorApp.Application.Health;
+namespace App.Application.Health;
 
 public interface IHealthService
 {
-    Task<DatabaseHealth> GetStatusAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<DatabaseHealth>> GetStatusAsync(CancellationToken cancellationToken = default);
 }

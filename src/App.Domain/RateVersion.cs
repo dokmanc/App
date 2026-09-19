@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace RazorApp.Domain;
+namespace App.Domain;
 
 /// <summary>
 /// Version of a stored rate row, taken from its UPD_TS column. A form carries

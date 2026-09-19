@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using RazorApp.Application.Rates;
-using RazorApp.Domain;
+using App.Application.Rates;
+using App.Domain;
 
-namespace RazorApp.Web.Pages.Rates;
+namespace App.Web.Pages.Rates;
 
 /// <summary>
 /// Full-page host for the shared _RateForm partial. The list page uses a modal,

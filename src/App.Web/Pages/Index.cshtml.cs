@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using RazorApp.Application.Health;
-using RazorApp.Domain;
+using App.Application.Health;
+using App.Domain;
 
-namespace RazorApp.Web.Pages;
+namespace App.Web.Pages;
 
 public class IndexModel : PageModel
 {
@@ -13,10 +13,12 @@ public class IndexModel : PageModel
         _healthService = healthService;
     }
 
-    public DatabaseHealth? Health { get; private set; }
+    public IReadOnlyList<DatabaseHealth> HealthChecks { get; private set; } = [];
+
+    public bool AllReachable => HealthChecks.Count > 0 && HealthChecks.All(health => health.IsReachable);
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        Health = await _healthService.GetStatusAsync(cancellationToken);
+        HealthChecks = await _healthService.GetStatusAsync(cancellationToken);
     }
 }

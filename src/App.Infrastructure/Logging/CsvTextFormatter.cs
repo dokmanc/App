@@ -3,7 +3,7 @@ using System.Text;
 using Serilog.Events;
 using Serilog.Formatting;
 
-namespace RazorApp.Infrastructure.Logging;
+namespace App.Infrastructure.Logging;
 
 public sealed class CsvTextFormatter : ITextFormatter
 {

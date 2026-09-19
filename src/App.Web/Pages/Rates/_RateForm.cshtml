@@ -1,4 +1,4 @@
-@model RazorApp.Web.Pages.Rates.RateFormModel
+@model App.Web.Pages.Rates.RateFormModel
 
 @* data-rate-field lets the list page fill this form from a table row without
    knowing the model binding prefix. *@
@@ -13,7 +13,7 @@
     <input asp-for="Name" class="form-control" autocomplete="off" maxlength="100"
            data-rate-field="name" aria-describedby="rate-name-help" readonly="@Model.IsEdit" />
     <div id="rate-name-help" class="form-text" data-rate-field="name-note" hidden="@(!Model.IsEdit)">
-        @RazorApp.Domain.RateRules.NameImmutableMessage
+        @App.Domain.RateRules.NameImmutableMessage
     </div>
     <span asp-validation-for="Name" class="text-danger"></span>
 </div>

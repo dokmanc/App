@@ -1,43 +1,63 @@
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
-using RazorApp.Application.Abstractions;
-using RazorApp.Domain;
+using App.Application.Abstractions;
+using App.Domain;
 
-namespace RazorApp.Infrastructure.Data;
+namespace App.Infrastructure.Data;
 
 public sealed class HealthRepository2 : IHealthRepository
 {
-    private const string ProbeSql = "SELECT :probe FROM dual";
+    private readonly IReadOnlyList<IDbConnectionFactory> _factories;
 
-    private readonly IDbConnectionFactory _connectionFactory;
-
-    public HealthRepository2(IDbConnectionFactory connectionFactory)
+    public HealthRepository2(IEnumerable<IDbConnectionFactory> factories)
     {
-        _connectionFactory = connectionFactory;
+        _factories = factories.ToList();
     }
 
-    public async Task<DatabaseHealth> CheckAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
-        using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
-        using var command = connection.CreateCommand();
-        command.CommandText = ProbeSql;
+        var results = new List<DatabaseHealth>(_factories.Count);
+        foreach (var factory in _factories)
+        {
+            results.Add(await CheckOneAsync(factory, cancellationToken));
+        }
 
-        var parameter = command.CreateParameter();
-        parameter.ParameterName = "probe";
-        parameter.Value = 1;
-        command.Parameters.Add(parameter);
+        return results;
+    }
 
-        var scalar = command is DbCommand dbCommand
-            ? await dbCommand.ExecuteScalarAsync(cancellationToken)
-            : command.ExecuteScalar();
+    private static async Task<DatabaseHealth> CheckOneAsync(
+        IDbConnectionFactory factory,
+        CancellationToken cancellationToken)
+    {
+        var checkedAt = DateTimeOffset.UtcNow;
 
-        var result = Convert.ToInt32(scalar, CultureInfo.InvariantCulture);
-        var reachable = result == 1;
-        var message = reachable
-            ? "Oracle responded to SELECT :probe FROM dual (ADO.NET)."
-            : $"Unexpected result from dual: {result}.";
+        try
+        {
+            using var connection = await factory.OpenConnectionAsync(cancellationToken);
+            using var command = connection.CreateCommand();
+            command.CommandText = factory.HealthProbeSql;
 
-        return new DatabaseHealth(reachable, DateTimeOffset.UtcNow, message);
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "probe";
+            parameter.Value = 1;
+            command.Parameters.Add(parameter);
+
+            var scalar = command is DbCommand dbCommand
+                ? await dbCommand.ExecuteScalarAsync(cancellationToken)
+                : command.ExecuteScalar();
+
+            var result = Convert.ToInt32(scalar, CultureInfo.InvariantCulture);
+            var reachable = result == 1;
+            var message = reachable
+                ? $"Database responded to {factory.HealthProbeSql}."
+                : $"Unexpected health probe result: {result}.";
+
+            return new DatabaseHealth(factory.StoreName, factory.Provider, reachable, checkedAt, message);
+        }
+        catch (Exception ex)
+        {
+            return new DatabaseHealth(factory.StoreName, factory.Provider, false, checkedAt, ex.Message);
+        }
     }
 }

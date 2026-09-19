@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace RazorApp.Domain;
+namespace App.Domain;
 
 /// <summary>
 /// The single source of truth for rate business rules. Server validation, the

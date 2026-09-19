@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Options;
-using RazorApp.Application;
-using RazorApp.Application.Logging;
-using RazorApp.Infrastructure;
-using RazorApp.Infrastructure.Logging;
+using App.Application;
+using App.Application.Logging;
+using App.Infrastructure;
+using App.Infrastructure.Logging;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
 

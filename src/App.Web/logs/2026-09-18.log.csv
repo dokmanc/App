@@ -291,3 +291,476 @@ ORDER BY RATE_NAME, EFF_DT DESC",0,nameFilter=<null>,ListAsync,src\App.Infrastru
 2026-09-18T20:10:31.6102748-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.081,probe=1,CheckAsync,src\RazorApp.Infrastructure\Data\HealthRepository2.cs,31
 2026-09-18T20:10:31.6102730-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.072,probe=1,CheckAsync,src\RazorApp.Infrastructure\Data\HealthRepository2.cs,31
 2026-09-18T20:10:31.9494998-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.005,probe=1,CheckAsync,src\RazorApp.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:18:04.1727328-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T20:18:04.2825635-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T20:18:11.7698563-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.069,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:18:16.9550090-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:18:24.7124796-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.006,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:18:51.8928264-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0.002,"name=NEWRATe, effectiveDate=09/25/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,82
+2026-09-18T20:19:03.4824078-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0.001,"name=NEWRATe, effectiveDate=09/25/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,82
+2026-09-18T20:19:16.0989363-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0,"name=NEWRATe, effectiveDate=09/25/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,82
+2026-09-18T20:20:43.6089475-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T20:20:43.7874114-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T20:20:44.2960890-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.073,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:20:46.0643696-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.006,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:20:53.8089637-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT COUNT(*) FROM FDS_APPS.RATE WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate,0.003,"name=22, effectiveDate=10/01/2026 00:00:00",CountAsync,src\App.Infrastructure\Data\RateRepository.cs,94
+2026-09-18T20:20:53.8421759-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"INSERT INTO FDS_APPS.RATE (RATE_NAME, RATE_AMT, EFF_DT, CANCEL_DT, UPD_TS)
+VALUES (:name, :amount, :effectiveDate, :cancelDate, :updatedAt)",0.028,"name=22, amount=2, effectiveDate=10/01/2026 00:00:00, cancelDate=12/31/9999 00:00:00, updatedAt=09/19/2026 00:20:53",InsertAsync,src\App.Infrastructure\Data\RateRepository.cs,115
+2026-09-18T20:20:53.8579018-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.001,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:22:14.2993837-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:23:04.9295288-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T20:23:05.1003633-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T20:23:05.5939558-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.071,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:24:01.0723079-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.006,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:25:36.4290194-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.001,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:45:32.4276657-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T20:45:32.5343068-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T20:45:42.8373485-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host 127.0.0.1 port 1521. (CONNECTION_ID=5Q5YhLZl3UqwZzP9lpH/pg==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 25
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T20:45:51.3054391-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host ::1 port 1521. (CONNECTION_ID=Z7P/tHBPGEi/Zsb4NfmLYg==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 25
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T20:45:58.2066852-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host ::1 port 1521. (CONNECTION_ID=hjUgDfEJU02O8kxedWui8Q==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 25
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T20:46:09.0502512-04:00,Error,Loading rates failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host ::1 port 1521. (CONNECTION_ID=TPZQ08L0q026WwHq1j9b2A==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.RateRepository.ListAsync(String nameFilter, CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\RateRepository.cs:line 49
+   at App.Application.Rates.RateService.GetRatesAsync(String nameFilter, CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Rates\RateService.cs:line 48",App.Application.Rates.RateService,,,,,,
+2026-09-18T21:03:18.2688963-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:03:18.4995852-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:03:18.5010806-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:03:19.3242752-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.073,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:03:27.3177937-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.01,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,51
+2026-09-18T21:03:30.4378589-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0.006,"name=22, effectiveDate=10/01/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,84
+2026-09-18T21:03:35.7931358-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0.002,"name=22, effectiveDate=10/01/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,84
+2026-09-18T21:03:38.1829348-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"UPDATE FDS_APPS.RATE
+SET RATE_NAME = :name,
+    RATE_AMT = :amount,
+    EFF_DT = :effectiveDate,
+    CANCEL_DT = :cancelDate,
+    UPD_TS = :updatedAt
+WHERE RATE_NAME = :originalName
+  AND EFF_DT = :originalEffectiveDate
+  AND UPD_TS = :expectedUpdatedAt",0.038,"name=22, amount=23, effectiveDate=10/01/2026 00:00:00, cancelDate=12/31/9999 00:00:00, updatedAt=09/19/2026 01:03:38, originalName=22, originalEffectiveDate=10/01/2026 00:00:00, expectedUpdatedAt=09/19/2026 00:20:53",UpdateAsync,src\App.Infrastructure\Data\RateRepository.cs,157
+2026-09-18T21:03:38.2008182-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,51
+2026-09-18T21:03:54.9521321-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,51
+2026-09-18T21:03:57.7267869-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0,"name=22, effectiveDate=10/01/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,84
+2026-09-18T21:04:00.3488605-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"UPDATE FDS_APPS.RATE
+SET RATE_NAME = :name,
+    RATE_AMT = :amount,
+    EFF_DT = :effectiveDate,
+    CANCEL_DT = :cancelDate,
+    UPD_TS = :updatedAt
+WHERE RATE_NAME = :originalName
+  AND EFF_DT = :originalEffectiveDate
+  AND UPD_TS = :expectedUpdatedAt",0.009,"name=22, amount=44, effectiveDate=10/01/2026 00:00:00, cancelDate=12/31/9999 00:00:00, updatedAt=09/19/2026 01:04:00, originalName=22, originalEffectiveDate=10/01/2026 00:00:00, expectedUpdatedAt=09/19/2026 01:03:38",UpdateAsync,src\App.Infrastructure\Data\RateRepository.cs,157
+2026-09-18T21:04:00.3648507-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,51
+2026-09-18T21:10:18.1179018-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:10:18.4029735-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:10:18.4045994-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:10:19.0982147-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.076,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:10:57.1685016-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:10:57.4158456-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:10:57.4174358-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:10:58.4842613-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.077,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:11:24.6851486-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:11:24.9300070-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:11:24.9316009-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:12:56.9304540-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:12:57.2148536-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:12:57.2163931-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:35:34.3712195-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:35:34.7165712-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:35:34.7181624-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:36:44.2472926-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host 127.0.0.1 port 1521. (CONNECTION_ID=fpkoxShmBUWLFgLKpGfXtQ==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 24
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T21:36:48.4825153-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host ::1 port 1521. (CONNECTION_ID=a0XgXgIpVkmtTY9hHLtCXQ==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 24
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T21:36:59.0223862-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host ::1 port 1521. (CONNECTION_ID=YpnVLTxU/UqgcD/cuCXUpQ==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 24
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T21:37:07.6608108-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:37:07.9065080-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:37:07.9087434-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:37:12.9261719-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host 127.0.0.1 port 1521. (CONNECTION_ID=hPdpIyCKWk2nRV6Pp1knJA==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 24
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T21:37:12.9261728-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host 127.0.0.1 port 1521. (CONNECTION_ID=YrcvnsSiWUCsZtA3sWimzw==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 24
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T21:37:17.0831588-04:00,Error,Database health check failed.,"Oracle.ManagedDataAccess.Client.OracleException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-50201: Oracle Communication: Failed to connect to server or failed to parse connect string
+ ---> OracleInternal.Network.NetworkException (0x80004005): ORA-12541: Cannot connect. No listener at  host ::1 port 1521. (CONNECTION_ID=1gNebpLugUmT5jH9n52/Xg==)
+https://docs.oracle.com/error-help/db/ora-12541/
+   at OracleInternal.Network.TcpTransportAdapter.ConnectIterate()
+   at OracleInternal.Network.OracleCommunication.ConnectViaCO(ConnectionOption connOption, AddressResolution addrRes, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.DoConnect(String tnsDescriptor, Boolean bAsync)
+   at OracleInternal.Network.OracleCommunication.Connect(String tnsDescriptor, Boolean doNAHandshake, String IName, ConnectionOption CO, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionImpl.Connect(ConnectionString cs, Boolean bOpenEndUserSession, OracleConnection connRefForCriteria, String instanceName, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.Get(ConnectionString csWithDiffOrNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.OraclePoolManager.Get(ConnectionString csWithNewPassw, Boolean bGetForApp, OracleConnection connRefForCriteria, String affinityInstanceName, Boolean bForceMatch, Boolean bAsync)
+   at OracleInternal.ConnectionPool.PoolManager`3.WaitForPendingGet()
+--- End of stack trace from previous location ---
+   at OracleInternal.ConnectionPool.OracleConnectionDispenser`3.GetAsync(ConnectionString cs, PM conPM, ConnectionString pmCS, OracleOpaqueString opaquePassw, OracleOpaqueString securedProxyPassw, OracleConnection connRefForCriteria, Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenInternalAsync(Boolean bAsync)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsyncHelper(CancellationToken cancellationToken)
+   at OracleInternal.ServiceObjects.OracleConnectionInternal.OpenAsync(CancellationToken cancellationToken)
+   at App.Infrastructure.Data.OracleConnectionFactory.OpenConnectionAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\OracleConnectionFactory.cs:line 43
+   at App.Infrastructure.Data.HealthRepository2.CheckAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Infrastructure\Data\HealthRepository2.cs:line 24
+   at App.Application.Health.HealthService.GetStatusAsync(CancellationToken cancellationToken) in D:\Temp2\App\src\App.Application\Health\HealthService.cs:line 22",App.Application.Health.HealthService,,,,,,
+2026-09-18T21:37:25.6744120-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:37:25.9049103-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:37:25.9066375-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:39:14.4526990-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:39:14.7001663-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:39:14.7019116-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:41:06.7459397-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:41:07.0097300-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:41:07.0111494-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:42:39.3015688-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:42:39.5471825-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:42:39.5487701-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:42:42.2376508-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.095,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:42:42.3382594-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:42:42.3799497-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.01,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:42:42.4158813-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:42:44.1304151-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:42:44.1341587-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:42:44.1351727-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:42:45.0165720-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:42:46.1513678-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,33
+2026-09-18T21:48:41.0222305-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:48:41.1274811-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:48:45.9247573-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.068,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:41.1514641-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:49:41.4753615-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:49:41.4784166-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:49:44.0571139-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.078,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:44.2558787-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.008,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:44.3199868-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:46.1678257-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:46.2051237-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:46.2799957-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.074,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:47.1060536-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:48.2397219-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:49:48.3061578-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:50:06.1080119-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:10.6130200-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T21:53:10.8768560-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T21:53:10.8785417-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T21:53:12.8080789-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.103,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:12.9913243-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0.057,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:13.0209714-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.008,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:13.0245801-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0.002,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:13.0641045-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:13.0652858-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:15.1578317-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.001,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:15.1589394-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:15.1636373-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:15.1644484-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:15.1674937-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:15.1682733-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:16.2902373-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:16.2913598-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:17.2266553-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:17.2275206-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:17.2308280-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:17.2315654-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:17.2350745-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:17.2361677-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:32.5162344-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:32.5184089-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,SELECT @probe,0.001,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository2.cs,46
+2026-09-18T21:53:52.6026275-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.007,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,51
+2026-09-18T21:53:58.2257513-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0.003,"name=22, effectiveDate=10/01/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,84
+2026-09-18T21:54:01.2487916-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0.001,"name=NEWRATe, effectiveDate=09/25/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,84

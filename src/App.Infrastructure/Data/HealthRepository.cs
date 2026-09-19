@@ -1,32 +1,52 @@
 using Dapper;
-using RazorApp.Application.Abstractions;
-using RazorApp.Domain;
+using App.Application.Abstractions;
+using App.Domain;
 
-namespace RazorApp.Infrastructure.Data;
+namespace App.Infrastructure.Data;
 
 public sealed class HealthRepository : IHealthRepository
 {
-    private const string ProbeSql = "SELECT :probe \r\n FROM dual";
+    private readonly IReadOnlyList<IDbConnectionFactory> _factories;
 
-    private readonly IDbConnectionFactory _connectionFactory;
-
-    public HealthRepository(IDbConnectionFactory connectionFactory)
+    public HealthRepository(IEnumerable<IDbConnectionFactory> factories)
     {
-        _connectionFactory = connectionFactory;
+        _factories = factories.ToList();
     }
 
-    public async Task<DatabaseHealth> CheckAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
-        using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
-        
-        var result = await connection.ExecuteScalarAsync<int>(
-            new CommandDefinition(ProbeSql, new { probe = 1 }, cancellationToken: cancellationToken));
+        var results = new List<DatabaseHealth>(_factories.Count);
+        foreach (var factory in _factories)
+        {
+            results.Add(await CheckOneAsync(factory, cancellationToken));
+        }
 
-        var reachable = result == 1;
-        var message = reachable
-            ? "Oracle responded to SELECT :probe FROM dual."
-            : $"Unexpected result from dual: {result}.";
+        return results;
+    }
 
-        return new DatabaseHealth(reachable, DateTimeOffset.UtcNow, message);
+    private static async Task<DatabaseHealth> CheckOneAsync(
+        IDbConnectionFactory factory,
+        CancellationToken cancellationToken)
+    {
+        var checkedAt = DateTimeOffset.UtcNow;
+
+        try
+        {
+            using var connection = await factory.OpenConnectionAsync(cancellationToken);
+
+            var result = await connection.ExecuteScalarAsync<int>(
+                new CommandDefinition(factory.HealthProbeSql, new { probe = 1 }, cancellationToken: cancellationToken));
+
+            var reachable = result == 1;
+            var message = reachable
+                ? $"Database responded to {factory.HealthProbeSql}."
+                : $"Unexpected health probe result: {result}.";
+
+            return new DatabaseHealth(factory.StoreName, factory.Provider, reachable, checkedAt, message);
+        }
+        catch (Exception ex)
+        {
+            return new DatabaseHealth(factory.StoreName, factory.Provider, false, checkedAt, ex.Message);
+        }
     }
 }

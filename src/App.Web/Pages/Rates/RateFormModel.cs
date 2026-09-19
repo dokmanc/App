@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using RazorApp.Domain;
-using RazorApp.Web.Validation;
+using App.Domain;
+using App.Web.Validation;
 
-namespace RazorApp.Web.Pages.Rates;
+namespace App.Web.Pages.Rates;
 
 /// <summary>
 /// Create and edit form for a rate. Hosted by the modal on the list page and by

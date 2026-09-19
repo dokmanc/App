@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using RazorApp.Application.Abstractions;
-using RazorApp.Infrastructure.Data;
-using RazorApp.Infrastructure.Logging;
+using App.Application.Abstractions;
+using App.Infrastructure.Data;
+using App.Infrastructure.Logging;
 
-namespace RazorApp.Infrastructure;
+namespace App.Infrastructure;
 
 public static class DependencyInjection
 {
@@ -22,8 +22,8 @@ public static class DependencyInjection
             }
         });
 
-        services.AddSingleton<IDbConnectionFactory, OracleConnectionFactory>();
-        
+        services.AddDatabaseStores(configuration);
+
         services.AddScoped<IHealthRepository, HealthRepository2>();
         services.AddScoped<IRateRepository, RateRepository>();
         

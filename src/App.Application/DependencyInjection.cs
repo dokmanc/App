@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using RazorApp.Application.Health;
-using RazorApp.Application.Logs;
-using RazorApp.Application.Rates;
+using App.Application.Health;
+using App.Application.Logs;
+using App.Application.Rates;
 
-namespace RazorApp.Application;
+namespace App.Application;
 
 public static class DependencyInjection
 {

@@ -1,5 +1,6 @@
 "use strict";
 document.addEventListener("DOMContentLoaded", () => {
+    var _a, _b;
     const editModal = document.getElementById("rate-modal");
     const deleteModal = document.getElementById("rate-delete-modal");
     const pageContainer = document.getElementById("page-container");
@@ -10,18 +11,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const related = event.relatedTarget;
         return related instanceof HTMLElement ? related : null;
     };
-    const fnScrollOffset = () => String(Math.round(pageContainer?.scrollTop ?? 0));
+    const fnScrollOffset = () => { var _a; return String(Math.round((_a = pageContainer === null || pageContainer === void 0 ? void 0 : pageContainer.scrollTop) !== null && _a !== void 0 ? _a : 0)); };
     /**
      * Both dialogs work the same way: they read current values from the server
      * when they open, swap that markup in, and post through fetch so a refused
      * write can redisplay without the dialog closing.
      */
     const fnCreateDialog = (options) => {
+        var _a;
         const modal = options.modal;
         const form = modal.querySelector("form");
         const body = modal.querySelector(".modal-body");
         const action = modal.querySelector('button[type="submit"]');
-        const url = modal.dataset.rateFormUrl ?? window.location.pathname;
+        const url = (_a = modal.dataset.rateFormUrl) !== null && _a !== void 0 ? _a : window.location.pathname;
         let pending = false;
         const fnField = (name) => modal.querySelector(`[data-rate-field="${name}"], [data-rate-delete-field="${name}"]`);
         // A row that is gone cannot be written, so the button follows the markup.
@@ -35,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 : true;
         };
         const fnSwap = (html, selector) => {
+            var _a;
             const parsed = new DOMParser().parseFromString(html, "text/html");
             const replacement = parsed.querySelector(selector);
             if (!replacement || !body) {
@@ -42,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             body.innerHTML = replacement.outerHTML;
             fnSyncAction();
-            options.afterSwap?.();
+            (_a = options.afterSwap) === null || _a === void 0 ? void 0 : _a.call(options);
             return true;
         };
         const fnShowMessage = (message) => {
@@ -100,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 fnShowMessage("The rate could not be loaded. See the Logs page for details.");
             });
         };
-        const fnReload = () => fnLoad(fnField("original-name")?.value ?? fnField("name")?.value ?? "", fnField("original-effective")?.value ?? fnField("effective")?.value ?? "");
+        const fnReload = () => { var _a, _b, _c, _d; var _e, _f, _g, _h; return fnLoad((_f = (_e = (_a = fnField("original-name")) === null || _a === void 0 ? void 0 : _a.value) !== null && _e !== void 0 ? _e : (_b = fnField("name")) === null || _b === void 0 ? void 0 : _b.value) !== null && _f !== void 0 ? _f : "", (_h = (_g = (_c = fnField("original-effective")) === null || _c === void 0 ? void 0 : _c.value) !== null && _g !== void 0 ? _g : (_d = fnField("effective")) === null || _d === void 0 ? void 0 : _d.value) !== null && _h !== void 0 ? _h : ""); };
         // The reload link works on its own without scripting, so it is only
         // hijacked here, where it can refill the open dialog.
         modal.addEventListener("click", (event) => {
@@ -157,8 +160,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         return;
                     }
                     const firstInvalid = modal.querySelector(".input-validation-error");
-                    firstInvalid?.focus();
-                    firstInvalid?.scrollIntoView({ block: "nearest" });
+                    firstInvalid === null || firstInvalid === void 0 ? void 0 : firstInvalid.focus();
+                    firstInvalid === null || firstInvalid === void 0 ? void 0 : firstInvalid.scrollIntoView({ block: "nearest" });
                 })
                     .catch(() => {
                     pending = false;
@@ -176,12 +179,15 @@ document.addEventListener("DOMContentLoaded", () => {
         let focusAfterLoad = false;
         const fnField = (name) => editModal.querySelector(`[data-rate-field="${name}"]`);
         const fnFocusFirstField = () => {
+            var _a;
             const name = fnField("name");
-            (name && !name.readOnly ? name : fnField("amount"))?.focus();
+            (_a = (name && !name.readOnly ? name : fnField("amount"))) === null || _a === void 0 ? void 0 : _a.focus();
         };
         // Point the escape hatch at the same rate and back to this list view,
         // including the current scroll offset.
         const fnUpdateFullPageLink = () => {
+            var _a, _b;
+            var _c, _d;
             if (!(fullPageLink instanceof HTMLAnchorElement)) {
                 return;
             }
@@ -190,8 +196,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
             const target = new URL(editUrl, window.location.origin);
-            const name = fnField("original-name")?.value ?? "";
-            const effective = fnField("original-effective")?.value ?? "";
+            const name = (_c = (_a = fnField("original-name")) === null || _a === void 0 ? void 0 : _a.value) !== null && _c !== void 0 ? _c : "";
+            const effective = (_d = (_b = fnField("original-effective")) === null || _b === void 0 ? void 0 : _b.value) !== null && _d !== void 0 ? _d : "";
             if (name && effective) {
                 target.searchParams.set("name", name);
                 target.searchParams.set("effectiveDate", effective);
@@ -206,10 +212,11 @@ document.addEventListener("DOMContentLoaded", () => {
             bodySelector: "[data-rate-form-body]",
             missingMessage: "This rate no longer exists. Refresh the page to see the current list.",
             afterSwap: () => {
+                var _a;
                 // Validation attributes come with the swapped markup, so the
                 // validator has to be rebuilt against the new inputs.
                 const jq = jquery();
-                if (form instanceof HTMLFormElement && jq?.validator?.unobtrusive) {
+                if (form instanceof HTMLFormElement && ((_a = jq === null || jq === void 0 ? void 0 : jq.validator) === null || _a === void 0 ? void 0 : _a.unobtrusive)) {
                     jq(form).removeData("validator").removeData("unobtrusiveValidation");
                     jq.validator.unobtrusive.parse(form);
                 }
@@ -221,6 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
         editModal.addEventListener("show.bs.modal", (event) => {
+            var _a, _b;
             const source = fnTrigger(event);
             // Without a trigger the server reopened the dialog, so the posted
             // values and their validation messages must stay.
@@ -234,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 title.textContent = editing ? "Edit rate" : "New rate";
             }
             focusAfterLoad = true;
-            dialog.load(editing ? source.dataset.rateName ?? "" : "", editing ? source.dataset.rateEffective ?? "" : "");
+            dialog.load(editing ? (_a = source.dataset.rateName) !== null && _a !== void 0 ? _a : "" : "", editing ? (_b = source.dataset.rateEffective) !== null && _b !== void 0 ? _b : "" : "");
         });
         editModal.addEventListener("shown.bs.modal", () => {
             // Fields already present means the server reopened the dialog.
@@ -243,8 +251,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
         if (editModal.dataset.rateOpen === "true") {
-            const modal = window.bootstrap?.Modal;
-            modal?.getOrCreateInstance(editModal).show();
+            const modal = (_a = window.bootstrap) === null || _a === void 0 ? void 0 : _a.Modal;
+            modal === null || modal === void 0 ? void 0 : modal.getOrCreateInstance(editModal).show();
         }
     }
     if (deleteModal instanceof HTMLElement) {
@@ -255,6 +263,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Refresh the page to see the current list."
         });
         deleteModal.addEventListener("show.bs.modal", (event) => {
+            var _a, _b;
             const source = fnTrigger(event);
             // Without a trigger the server reopened the dialog to report that
             // the row changed, so that markup must stay.
@@ -262,11 +271,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 dialog.syncAction();
                 return;
             }
-            dialog.load(source.dataset.rateName ?? "", source.dataset.rateEffective ?? "");
+            dialog.load((_a = source.dataset.rateName) !== null && _a !== void 0 ? _a : "", (_b = source.dataset.rateEffective) !== null && _b !== void 0 ? _b : "");
         });
         if (deleteModal.dataset.rateOpen === "true") {
-            const modal = window.bootstrap?.Modal;
-            modal?.getOrCreateInstance(deleteModal).show();
+            const modal = (_b = window.bootstrap) === null || _b === void 0 ? void 0 : _b.Modal;
+            modal === null || modal === void 0 ? void 0 : modal.getOrCreateInstance(deleteModal).show();
         }
     }
 });

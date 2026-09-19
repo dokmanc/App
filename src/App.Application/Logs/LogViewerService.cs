@@ -1,7 +1,7 @@
-using RazorApp.Application.Abstractions;
-using RazorApp.Application.Logging;
+using App.Application.Abstractions;
+using App.Application.Logging;
 
-namespace RazorApp.Application.Logs;
+namespace App.Application.Logs;
 
 public sealed class LogViewerService : ILogViewerService
 {

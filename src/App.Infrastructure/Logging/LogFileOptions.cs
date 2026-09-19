@@ -1,4 +1,4 @@
-namespace RazorApp.Infrastructure.Logging;
+namespace App.Infrastructure.Logging;
 
 public sealed class LogFileOptions
 {

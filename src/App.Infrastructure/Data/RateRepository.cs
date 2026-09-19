@@ -1,11 +1,12 @@
 using System.Data;
 using Dapper;
+using Microsoft.Extensions.DependencyInjection;
 using Oracle.ManagedDataAccess.Client;
-using RazorApp.Application.Abstractions;
-using RazorApp.Application.Rates;
-using RazorApp.Domain;
+using App.Application.Abstractions;
+using App.Application.Rates;
+using App.Domain;
 
-namespace RazorApp.Infrastructure.Data;
+namespace App.Infrastructure.Data;
 
 public sealed class RateRepository : IRateRepository
 {
@@ -28,7 +29,8 @@ public sealed class RateRepository : IRateRepository
 
     private readonly IDbConnectionFactory _connectionFactory;
 
-    public RateRepository(IDbConnectionFactory connectionFactory)
+    public RateRepository(
+        [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory)
     {
         _connectionFactory = connectionFactory;
     }
@@ -200,7 +202,6 @@ public sealed class RateRepository : IRateRepository
         return parameters;
     }
 
-    // The Oracle provider binds DateTime, not DateOnly.
     private static DateTime ToDateTime(DateOnly date) => date.ToDateTime(TimeOnly.MinValue);
 
     private sealed class RateRow

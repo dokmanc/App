@@ -1,6 +1,6 @@
-using RazorApp.Domain;
+using App.Domain;
 
-namespace RazorApp.Application.Rates;
+namespace App.Application.Rates;
 
 /// <summary>
 /// Thrown by a repository when the database rejects a write because the rate

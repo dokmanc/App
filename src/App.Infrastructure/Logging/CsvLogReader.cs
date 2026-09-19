@@ -1,10 +1,10 @@
 using System.Globalization;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualBasic.FileIO;
-using RazorApp.Application.Abstractions;
-using RazorApp.Application.Logging;
+using App.Application.Abstractions;
+using App.Application.Logging;
 
-namespace RazorApp.Infrastructure.Logging;
+namespace App.Infrastructure.Logging;
 
 public sealed class CsvLogReader : ILogReader
 {

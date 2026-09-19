@@ -1,3 +1,3 @@
-using RazorApp.Infrastructure.Data;
+using App.Infrastructure.Data;
 
 [assembly: SqlCaller]

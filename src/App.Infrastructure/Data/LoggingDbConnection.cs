@@ -2,19 +2,23 @@ using System.Data;
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
-using Oracle.ManagedDataAccess.Client;
 
-namespace RazorApp.Infrastructure.Data;
+namespace App.Infrastructure.Data;
 
 internal sealed class LoggingDbConnection : DbConnection
 {
     private readonly DbConnection dbConnection;
     private readonly ILogger logger;
+    private readonly Action<DbCommand>? configureCommand;
 
-    public LoggingDbConnection(DbConnection inner, ILogger logger)
+    public LoggingDbConnection(
+        DbConnection inner,
+        ILogger logger,
+        Action<DbCommand>? configureCommand = null)
     {
         dbConnection = inner;
         this.logger = logger;
+        this.configureCommand = configureCommand;
     }
 
     internal DbConnection Inner => dbConnection;
@@ -50,12 +54,7 @@ internal sealed class LoggingDbConnection : DbConnection
     protected override DbCommand CreateDbCommand()
     {
         var command = dbConnection.CreateCommand();
-
-        if (command is OracleCommand oracleCommand)
-        {
-            oracleCommand.BindByName = true;
-        }
-
+        configureCommand?.Invoke(command);
         return new LoggingDbCommand(command, this, logger);
     }
 

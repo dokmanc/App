@@ -1,3 +1,8 @@
-namespace RazorApp.Domain;
+namespace App.Domain;
 
-public sealed record DatabaseHealth(bool IsReachable, DateTimeOffset CheckedAt, string Message);
+public sealed record DatabaseHealth(
+    string Store,
+    string Provider,
+    bool IsReachable,
+    DateTimeOffset CheckedAt,
+    string Message);

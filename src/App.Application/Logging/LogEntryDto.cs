@@ -1,4 +1,4 @@
-namespace RazorApp.Application.Logging;
+namespace App.Application.Logging;
 
 using System.Web;
 

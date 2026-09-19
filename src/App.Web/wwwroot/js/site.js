@@ -17,7 +17,8 @@ document.addEventListener("DOMContentLoaded", () => {
         container.scrollTop = requestedScroll;
     }
     document.querySelectorAll("input[data-scroll-input]").forEach((input) => {
-        input.form?.addEventListener("submit", () => {
+        var _a;
+        (_a = input.form) === null || _a === void 0 ? void 0 : _a.addEventListener("submit", () => {
             input.value = String(Math.round(container.scrollTop));
         });
     });

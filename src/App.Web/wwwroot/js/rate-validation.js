@@ -3,8 +3,9 @@
 // server through data-val-ratecancel-* attributes, so the business values live
 // only in RateRules.
 (() => {
+    var _a;
     const jq = window.jQuery;
-    if (!jq?.validator?.unobtrusive) {
+    if (!((_a = jq === null || jq === void 0 ? void 0 : jq.validator) === null || _a === void 0 ? void 0 : _a.unobtrusive)) {
         return;
     }
     const rule = "ratecancel";
@@ -12,7 +13,8 @@
     // parsing or time zone handling is needed.
     const isIsoDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
     const isBeforeEffective = (value, params) => {
-        const effective = params.other?.value;
+        var _a;
+        const effective = (_a = params.other) === null || _a === void 0 ? void 0 : _a.value;
         return isIsoDate(effective) && value <= effective;
     };
     const isBeyondHorizon = (value, params) => value !== params.sentinel && isIsoDate(params.max) && value > params.max;

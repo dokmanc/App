@@ -1,6 +1,6 @@
-using RazorApp.Domain;
+using App.Domain;
 
-namespace RazorApp.Web.Pages.Rates;
+namespace App.Web.Pages.Rates;
 
 /// <summary>
 /// Confirmation state for deleting a rate. Built from a fresh read so the

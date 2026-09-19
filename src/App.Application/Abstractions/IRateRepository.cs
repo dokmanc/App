@@ -1,7 +1,7 @@
-using RazorApp.Application.Rates;
-using RazorApp.Domain;
+using App.Application.Rates;
+using App.Domain;
 
-namespace RazorApp.Application.Abstractions;
+namespace App.Application.Abstractions;
 
 public interface IRateRepository
 {

@@ -1,6 +1,6 @@
-using RazorApp.Domain;
+using App.Domain;
 
-namespace RazorApp.Application.Rates;
+namespace App.Application.Rates;
 
 /// <summary>
 /// Rates that carry a usable key, plus the count of rows skipped because

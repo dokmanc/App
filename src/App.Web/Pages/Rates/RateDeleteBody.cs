@@ -1,4 +1,4 @@
-namespace RazorApp.Web.Pages.Rates;
+namespace App.Web.Pages.Rates;
 
 /// <summary>
 /// What the delete dialog swaps in: the confirmation plus the list state it has

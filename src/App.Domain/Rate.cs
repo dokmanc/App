@@ -1,4 +1,4 @@
-namespace RazorApp.Domain;
+namespace App.Domain;
 
 /// <summary>
 /// Identifies a rate row. Rates are effective dated, so a name may appear once

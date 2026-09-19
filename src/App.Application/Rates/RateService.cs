@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
-using RazorApp.Application.Abstractions;
-using RazorApp.Domain;
+using App.Application.Abstractions;
+using App.Domain;
 
-namespace RazorApp.Application.Rates;
+namespace App.Application.Rates;
 
 public sealed class RateService : IRateService
 {

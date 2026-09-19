@@ -1,4 +1,4 @@
-namespace RazorApp.Web.Pages.Rates;
+namespace App.Web.Pages.Rates;
 
 /// <summary>
 /// What the rate dialog swaps in: the form plus the list state it has to post

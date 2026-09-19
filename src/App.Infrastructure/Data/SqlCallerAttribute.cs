@@ -1,4 +1,4 @@
-namespace RazorApp.Infrastructure.Data;
+namespace App.Infrastructure.Data;
 
 /// <summary>
 /// Marks an assembly whose methods should be treated as the SQL call site when

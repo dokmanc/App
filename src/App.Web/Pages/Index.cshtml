@@ -5,31 +5,42 @@
 }
 
 @section Heading {
-    <h1 class="h3 mb-1">Oracle Health!</h1>
-    <p class="text-muted mb-0">Sample Dapper query against Oracle (<code>SELECT :probe FROM dual</code>). SQL and parameters are written to the CSV log when the minimum level is Debug.</p>
+    <h1 class="h3 mb-1">Database Health</h1>
+    <p class="text-muted mb-0">Each store in <code>Databases</code> is probed. SQL and parameters are written to the CSV log when the minimum level is Debug.</p>
 }
 
-@if (Model.Health is { } health)
+@if (Model.HealthChecks.Count == 0)
 {
-    <div class="alert @(health.IsReachable ? "alert-success" : "alert-warning")" role="status">
-        @(health.IsReachable ? "Reachable" : "Unreachable")
+    <div class="alert alert-warning" role="status">No database stores are configured.</div>
+}
+else
+{
+    <div class="alert @(Model.AllReachable ? "alert-success" : "alert-warning")" role="status">
+        @(Model.AllReachable ? "All stores reachable" : "One or more stores unreachable")
     </div>
 
     <div class="table-sticky-wrap">
-        <table class="table table-striped table-hover mb-0">
+        <table class="table table-hover mb-0">
             <thead>
                 <tr>
+                    <th scope="col">Store</th>
+                    <th scope="col">Provider</th>
                     <th scope="col">Checked (UTC)</th>
                     <th scope="col">Reachable</th>
                     <th scope="col">Message</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>@health.CheckedAt.UtcDateTime.ToString("u")</td>
-                    <td>@(health.IsReachable ? "Yes" : "No")</td>
-                    <td>@health.Message</td>
-                </tr>
+                @foreach (var health in Model.HealthChecks)
+                {
+                    <tr>
+                        <td>@health.Store</td>
+                        <td>@health.Provider</td>
+                        <td>@health.CheckedAt.UtcDateTime.ToString("u")</td>
+                        <td>@(health.IsReachable ? "Yes" : "No")</td>
+                        <td>@health.Message</td>
+                    </tr>
+                }
             </tbody>
         </table>
     </div>

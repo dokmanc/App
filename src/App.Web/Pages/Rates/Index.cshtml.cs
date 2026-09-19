@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using RazorApp.Application.Rates;
-using RazorApp.Domain;
+using App.Application.Rates;
+using App.Domain;
 
-namespace RazorApp.Web.Pages.Rates;
+namespace App.Web.Pages.Rates;
 
 public class IndexModel : PageModel
 {

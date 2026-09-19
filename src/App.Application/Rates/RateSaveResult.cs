@@ -1,6 +1,6 @@
-using RazorApp.Domain;
+using App.Domain;
 
-namespace RazorApp.Application.Rates;
+namespace App.Application.Rates;
 
 public sealed record RateSaveResult
 {

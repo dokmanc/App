@@ -2,10 +2,10 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using RazorApp.Application.Logging;
-using RazorApp.Application.Logs;
+using App.Application.Logging;
+using App.Application.Logs;
 
-namespace RazorApp.Web.Pages;
+namespace App.Web.Pages;
 
 public class LogsModel : PageModel
 {

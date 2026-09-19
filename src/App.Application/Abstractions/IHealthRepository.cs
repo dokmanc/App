@@ -1,8 +1,8 @@
-using RazorApp.Domain;
+using App.Domain;
 
-namespace RazorApp.Application.Abstractions;
+namespace App.Application.Abstractions;
 
 public interface IHealthRepository
 {
-    Task<DatabaseHealth> CheckAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default);
 }

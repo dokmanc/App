@@ -1,4 +1,4 @@
-namespace RazorApp.Application.Rates;
+namespace App.Application.Rates;
 
 public enum RateSaveStatus
 {

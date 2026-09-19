@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
-using RazorApp.Application.Logging;
+using App.Application.Logging;
 
-namespace RazorApp.Infrastructure.Logging;
+namespace App.Infrastructure.Logging;
 
 public static class LogFileRetention
 {

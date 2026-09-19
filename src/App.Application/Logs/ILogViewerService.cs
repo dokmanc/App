@@ -1,6 +1,6 @@
-using RazorApp.Application.Logging;
+using App.Application.Logging;
 
-namespace RazorApp.Application.Logs;
+namespace App.Application.Logs;
 
 public interface ILogViewerService
 {

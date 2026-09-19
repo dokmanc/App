@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace RazorApp.Application.Logging;
+namespace App.Application.Logging;
 
 public static class LogFileNames
 {

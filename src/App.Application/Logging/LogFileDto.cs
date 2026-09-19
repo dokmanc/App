@@ -1,3 +1,3 @@
-namespace RazorApp.Application.Logging;
+namespace App.Application.Logging;
 
 public sealed record LogFileDto(DateOnly Date, string FileName);

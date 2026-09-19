@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
-using RazorApp.Domain;
+using App.Domain;
 
-namespace RazorApp.Web.Validation;
+namespace App.Web.Validation;
 
 /// <summary>
 /// Applies the cancel-date rules from <see cref="RateRules"/> on the server and

@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Serilog.Context;
 
-namespace RazorApp.Infrastructure.Data;
+namespace App.Infrastructure.Data;
 
 internal sealed class LoggingDbCommand : DbCommand
 {

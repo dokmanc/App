@@ -7,6 +7,6 @@
         "**/Thumbs.db": true
     },
     "dotrush.roslyn.projectOrSolutionFiles": [
-        "d:\\Temp\\Razor\\Razor.sln"
+        "${workspaceFolder}/App.sln"
     ]
 }
