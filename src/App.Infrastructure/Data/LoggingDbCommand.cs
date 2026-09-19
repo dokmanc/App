@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Serilog.Context;
+using App.Application.Logging;
 
 namespace App.Infrastructure.Data;
 
@@ -190,7 +191,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
             return new CallerInfo(
                 GetCallerMethodName(method),
-                RelativizeFile(frame!.GetFileName()),
+                CallerFile.Relativize(frame!.GetFileName()),
                 frame.GetFileLineNumber());
         }
 
@@ -255,28 +256,6 @@ internal sealed class LoggingDbCommand : DbCommand
         }
 
         return string.IsNullOrEmpty(methodName) ? "Unknown" : methodName;
-    }
-
-    /// <summary>
-    /// Turns an absolute PDB path into a repo-relative one when it contains src\.
-    /// </summary>
-    private static string RelativizeFile(string? fullPath)
-    {
-        if (string.IsNullOrWhiteSpace(fullPath))
-        {
-            return "Unknown";
-        }
-
-        var normalized = fullPath.Replace('/', '\\');
-        var marker = "\\src\\";
-        var index = normalized.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-
-        if (index >= 0)
-        {
-            return normalized[(index + 1)..];
-        }
-
-        return normalized;
     }
 
     private string FormatParameters()

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using App.Application.Abstractions;
 using App.Domain;
+using App.Application.Logging;
 
 namespace App.Application.Health;
 
@@ -13,13 +14,15 @@ public sealed class HealthService : IHealthService
     {
         this.repository = repository;
         this.logger = logger;
+        logger.LogHere("HealthService initialized.");
     }
 
     public async Task<IReadOnlyList<DatabaseHealth>> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         try
         {
-            return await this.repository.CheckAllAsync(cancellationToken);
+            logger.LogHere("Getting Health status...");
+            return await this.repository.CheckAllAsync(cancellationToken);            
         }
         catch (Exception ex)
         {
