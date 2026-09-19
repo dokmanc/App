@@ -23,6 +23,7 @@ internal static class DatabaseStoreRegistration
             services.AddKeyedSingleton<IDbConnectionFactory>(
                 storeName,
                 (sp, _) => CreateFactory(storeName, provider, connectionString, sp));
+                
             services.AddSingleton<IDbConnectionFactory>(
                 sp => sp.GetRequiredKeyedService<IDbConnectionFactory>(storeName));
         }

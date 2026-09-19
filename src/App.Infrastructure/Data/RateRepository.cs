@@ -13,18 +13,18 @@ public sealed class RateRepository : IRateRepository
     // ORA-00001, raised by the primary key on (RATE_NAME, EFF_DT).
     private const int UniqueConstraintViolated = 1;
 
-    private readonly IDbConnectionFactory _connectionFactory;
-    private readonly ISqlScriptReader _sql;
+    private readonly IDbConnectionFactory connectionFactory;
+    private readonly ISqlScriptReader sql;
 
     public RateRepository(
         [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory,
         ISqlScriptReader sql)
     {
-        _connectionFactory = connectionFactory;
-        _sql = sql;
+        this.connectionFactory = connectionFactory;
+        this.sql = sql;
     }
 
-    private string Script(string name) => _sql.Read(DatabaseStores.Fds, name);
+    private string Script(string name) => this.sql.Read(DatabaseStores.Fds, name);
 
     public async Task<RatePage> ListAsync(
         string? nameFilter,
@@ -32,7 +32,7 @@ public sealed class RateRepository : IRateRepository
     {
         var sql = Script(SqlScripts.RateList);
 
-        using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
+        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         var rows = await connection.QueryAsync<RateRow>(
             new CommandDefinition(sql, new { nameFilter }, cancellationToken: cancellationToken));
@@ -62,7 +62,7 @@ public sealed class RateRepository : IRateRepository
     {
         var sql = Script(SqlScripts.RateFind);
 
-        using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
+        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         var row = await connection.QueryFirstOrDefaultAsync<RateRow>(
             new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken));
@@ -74,7 +74,7 @@ public sealed class RateRepository : IRateRepository
     {
         var sql = Script(SqlScripts.RateCount);
 
-        using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
+        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         return await connection.ExecuteScalarAsync<int>(
             new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken));
@@ -90,7 +90,7 @@ public sealed class RateRepository : IRateRepository
         var parameters = RateParameters(rate);
         parameters.Add("updatedAt", version.ToTimestamp(), DbType.DateTime);
 
-        using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
+        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         try
         {
@@ -120,7 +120,7 @@ public sealed class RateRepository : IRateRepository
         parameters.Add("originalEffectiveDate", ToDateTime(originalKey.EffectiveDate), DbType.Date);
         parameters.Add("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
 
-        using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
+        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         try
         {
@@ -145,7 +145,7 @@ public sealed class RateRepository : IRateRepository
         var parameters = KeyParameters(key);
         parameters.Add("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
 
-        using var connection = await _connectionFactory.OpenConnectionAsync(cancellationToken);
+        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         return await connection.ExecuteAsync(
             new CommandDefinition(sql, parameters, cancellationToken: cancellationToken));

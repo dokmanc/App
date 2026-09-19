@@ -8,22 +8,22 @@ namespace App.Infrastructure.Data;
 
 public sealed class HealthRepository : IHealthRepository
 {
-    private readonly IReadOnlyList<IDbConnectionFactory> _factories;
-    private readonly ISqlScriptReader _sql;
+    private readonly IReadOnlyList<IDbConnectionFactory> factories;
+    private readonly ISqlScriptReader sql;
 
     public HealthRepository(
         IEnumerable<IDbConnectionFactory> factories,
         ISqlScriptReader sql)
     {
-        _factories = factories.ToList();
-        _sql = sql;
+        this.factories = factories.ToList();
+        this.sql = sql;
     }
 
     public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
-        var results = new List<DatabaseHealth>(_factories.Count);
+        var results = new List<DatabaseHealth>(this.factories.Count);
 
-        foreach (var factory in _factories)
+        foreach (var factory in this.factories)
         {
             results.Add(await CheckOneAsync(factory, cancellationToken));
         }
@@ -39,7 +39,7 @@ public sealed class HealthRepository : IHealthRepository
 
         try
         {
-            var probeSql = _sql.Read(factory.StoreName, SqlScripts.HealthProbe);
+            var probeSql = this.sql.Read(factory.StoreName, SqlScripts.HealthProbe);
             using var connection = await factory.OpenConnectionAsync(cancellationToken);
             using var command = connection.CreateCommand();
             command.CommandText = probeSql;
@@ -55,6 +55,7 @@ public sealed class HealthRepository : IHealthRepository
 
             var result = Convert.ToInt32(scalar, CultureInfo.InvariantCulture);
             var reachable = result == 1;
+            
             var message = reachable
                 ? $"Database responded to {probeSql}."
                 : $"Unexpected health probe result: {result}.";

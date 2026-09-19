@@ -16,53 +16,53 @@ internal sealed class LoggingDbConnection : DbConnection
         ILogger logger,
         Action<DbCommand>? configureCommand = null)
     {
-        dbConnection = inner;
+        this.dbConnection = inner;
         this.logger = logger;
         this.configureCommand = configureCommand;
     }
 
-    internal DbConnection Inner => dbConnection;
+    internal DbConnection Inner => this.dbConnection;
 
     [AllowNull]
     public override string ConnectionString
     {
-        get => dbConnection.ConnectionString ?? string.Empty;
-        set => dbConnection.ConnectionString = value;
+        get => this.dbConnection.ConnectionString ?? string.Empty;
+        set => this.dbConnection.ConnectionString = value;
     }
 
-    public override string Database => dbConnection.Database;
+    public override string Database => this.dbConnection.Database;
 
-    public override string DataSource => dbConnection.DataSource;
+    public override string DataSource => this.dbConnection.DataSource;
 
-    public override string ServerVersion => dbConnection.ServerVersion;
+    public override string ServerVersion => this.dbConnection.ServerVersion;
 
-    public override ConnectionState State => dbConnection.State;
+    public override ConnectionState State => this.dbConnection.State;
 
-    public override void ChangeDatabase(string databaseName) => dbConnection.ChangeDatabase(databaseName);
+    public override void ChangeDatabase(string databaseName) => this.dbConnection.ChangeDatabase(databaseName);
 
-    public override void Close() => dbConnection.Close();
+    public override void Close() => this.dbConnection.Close();
 
-    public override void Open() => dbConnection.Open();
+    public override void Open() => this.dbConnection.Open();
 
-    public override Task OpenAsync(CancellationToken cancellationToken) => dbConnection.OpenAsync(cancellationToken);
+    public override Task OpenAsync(CancellationToken cancellationToken) => this.dbConnection.OpenAsync(cancellationToken);
 
-    public override Task CloseAsync() => dbConnection.CloseAsync();
+    public override Task CloseAsync() => this.dbConnection.CloseAsync();
 
     protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) =>
-        dbConnection.BeginTransaction(isolationLevel);
+        this.dbConnection.BeginTransaction(isolationLevel);
 
     protected override DbCommand CreateDbCommand()
     {
-        var command = dbConnection.CreateCommand();
-        configureCommand?.Invoke(command);
-        return new LoggingDbCommand(command, this, logger);
+        var command = this.dbConnection.CreateCommand();
+        this.configureCommand?.Invoke(command);
+        return new LoggingDbCommand(command, this, this.logger);
     }
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
-            dbConnection.Dispose();
+            this.dbConnection.Dispose();
         }
 
         base.Dispose(disposing);
@@ -70,7 +70,7 @@ internal sealed class LoggingDbConnection : DbConnection
 
     public override async ValueTask DisposeAsync()
     {
-        await dbConnection.DisposeAsync();
+        await this.dbConnection.DisposeAsync();
         await base.DisposeAsync();
     }
 }

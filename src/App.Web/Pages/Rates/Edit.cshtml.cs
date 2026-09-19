@@ -12,11 +12,11 @@ namespace App.Web.Pages.Rates;
 /// </summary>
 public class EditModel : PageModel
 {
-    private readonly IRateService _rateService;
+    private readonly IRateService rateService;
 
     public EditModel(IRateService rateService)
     {
-        _rateService = rateService;
+        this.rateService = rateService;
     }
 
     [BindProperty]
@@ -45,7 +45,7 @@ public class EditModel : PageModel
         }
 
         var key = new RateKey(name, effectiveDate.Value);
-        var snapshot = await _rateService.GetRateAsync(key, cancellationToken);
+        var snapshot = await this.rateService.GetRateAsync(key, cancellationToken);
 
         if (snapshot is null)
         {
@@ -66,8 +66,8 @@ public class EditModel : PageModel
 
         var rate = Form.ToRate();
         var result = Form.OriginalKey is { } originalKey
-            ? await _rateService.UpdateAsync(originalKey, rate, Form.LoadedVersion, cancellationToken)
-            : await _rateService.CreateAsync(rate, cancellationToken);
+            ? await this.rateService.UpdateAsync(originalKey, rate, Form.LoadedVersion, cancellationToken)
+            : await this.rateService.CreateAsync(rate, cancellationToken);
 
         if (!result.Succeeded)
         {

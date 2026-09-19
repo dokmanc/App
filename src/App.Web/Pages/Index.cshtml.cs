@@ -6,11 +6,11 @@ namespace App.Web.Pages;
 
 public class IndexModel : PageModel
 {
-    private readonly IHealthService _healthService;
+    private readonly IHealthService healthService;
 
     public IndexModel(IHealthService healthService)
     {
-        _healthService = healthService;
+        this.healthService = healthService;
     }
 
     public IReadOnlyList<DatabaseHealth> HealthChecks { get; private set; } = [];
@@ -19,6 +19,6 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        HealthChecks = await _healthService.GetStatusAsync(cancellationToken);
+        HealthChecks = await this.healthService.GetStatusAsync(cancellationToken);
     }
 }

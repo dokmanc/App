@@ -33,6 +33,7 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
             : new[] { validationContext.MemberName };
 
         var effectiveDate = ReadEffectiveDate(validationContext);
+
         if (effectiveDate is { } effective &&
             !RateRules.IsCancelAfterEffective(effective, cancelDate))
         {

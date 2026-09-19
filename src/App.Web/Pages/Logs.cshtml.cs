@@ -9,16 +9,16 @@ namespace App.Web.Pages;
 
 public class LogsModel : PageModel
 {
-    private static readonly string[] Levels =
+    private static readonly string[] levels =
     [
         "All", "Verbose", "Debug", "Information", "Warning", "Error", "Fatal"
     ];
 
-    private readonly ILogViewerService _logViewerService;
+    private readonly ILogViewerService logViewerService;
 
     public LogsModel(ILogViewerService logViewerService)
     {
-        _logViewerService = logViewerService;
+        this.logViewerService = logViewerService;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -36,11 +36,11 @@ public class LogsModel : PageModel
         LogFiles.Select(file => new SelectListItem(file.FileName, file.FileName));
 
     public IEnumerable<SelectListItem> LevelOptions =>
-        Levels.Select(level => new SelectListItem(level, level, level == Level));
+        levels.Select(level => new SelectListItem(level, level, level == Level));
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        LogFiles = _logViewerService.ListLogFiles();
+        LogFiles = this.logViewerService.ListLogFiles();
 
         if (string.IsNullOrWhiteSpace(Level))
         {
@@ -63,6 +63,6 @@ public class LogsModel : PageModel
             LogFile = selected.FileName;
         }
 
-        Entries = await _logViewerService.GetLogsAsync(selected.FileName, Level, cancellationToken);
+        Entries = await this.logViewerService.GetLogsAsync(selected.FileName, Level, cancellationToken);
     }
 }

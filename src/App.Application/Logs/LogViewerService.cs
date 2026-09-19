@@ -5,21 +5,21 @@ namespace App.Application.Logs;
 
 public sealed class LogViewerService : ILogViewerService
 {
-    private readonly ILogReader _logReader;
+    private readonly ILogReader logReader;
 
     public LogViewerService(ILogReader logReader)
     {
-        _logReader = logReader;
+        this.logReader = logReader;
     }
 
-    public IReadOnlyList<LogFileDto> ListLogFiles() => _logReader.ListFiles();
+    public IReadOnlyList<LogFileDto> ListLogFiles() => this.logReader.ListFiles();
 
     public async Task<IReadOnlyList<LogEntryDto>> GetLogsAsync(
         string fileName,
         string? level,
         CancellationToken cancellationToken = default)
     {
-        var entries = await _logReader.ReadAsync(fileName, cancellationToken);
+        var entries = await this.logReader.ReadAsync(fileName, cancellationToken);
 
         if (TryGetMinimumRank(level, out var minimumRank))
         {
@@ -36,6 +36,7 @@ public sealed class LogViewerService : ILogViewerService
     private static bool TryGetMinimumRank(string? level, out int rank)
     {
         rank = 0;
+
         if (string.IsNullOrWhiteSpace(level) || level.Equals("All", StringComparison.OrdinalIgnoreCase))
         {
             return false;

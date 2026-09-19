@@ -8,11 +8,11 @@ namespace App.Web.Pages;
 [IgnoreAntiforgeryToken]
 public class ErrorModel : PageModel
 {
-    private readonly ILogger<ErrorModel> _logger;
+    private readonly ILogger<ErrorModel> logger;
 
     public ErrorModel(ILogger<ErrorModel> logger)
     {
-        _logger = logger;
+        this.logger = logger;
     }
 
     public string? RequestId { get; set; }
@@ -22,6 +22,6 @@ public class ErrorModel : PageModel
     public void OnGet()
     {
         RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
-        _logger.LogError("Unhandled request error. RequestId: {RequestId}", RequestId);
+        this.logger.LogError("Unhandled request error. RequestId: {RequestId}", RequestId);
     }
 }

@@ -8,25 +8,26 @@ namespace App.Infrastructure.Logging;
 
 public sealed class CsvLogReader : ILogReader
 {
-    private readonly LogFileOptions _options;
+    private readonly LogFileOptions options;
 
     public CsvLogReader(IOptions<LogFileOptions> options)
     {
-        _options = options.Value;
+        this.options = options.Value;
     }
 
     public IReadOnlyList<LogFileDto> ListFiles()
     {
-        if (!Directory.Exists(_options.Directory))
+        if (!Directory.Exists(this.options.Directory))
         {
             return [];
         }
 
         var files = new List<LogFileDto>();
 
-        foreach (var path in Directory.EnumerateFiles(_options.Directory, "*.csv"))
+        foreach (var path in Directory.EnumerateFiles(this.options.Directory, "*.csv"))
         {
             var fileName = Path.GetFileName(path);
+
             if (!LogFileNames.TryParse(fileName, out var date))
             {
                 continue;
@@ -44,12 +45,14 @@ public sealed class CsvLogReader : ILogReader
     public Task<IReadOnlyList<LogEntryDto>> ReadAsync(string fileName, CancellationToken cancellationToken = default)
     {
         fileName = Path.GetFileName(fileName);
+
         if (!LogFileNames.TryParse(fileName, out _))
         {
             return Task.FromResult<IReadOnlyList<LogEntryDto>>([]);
         }
 
-        var path = Path.Combine(_options.Directory, fileName);
+        var path = Path.Combine(this.options.Directory, fileName);
+
         if (!File.Exists(path))
         {
             return Task.FromResult<IReadOnlyList<LogEntryDto>>([]);
@@ -91,6 +94,7 @@ public sealed class CsvLogReader : ILogReader
             if (isHeader)
             {
                 isHeader = false;
+
                 if (record.Length > 0 &&
                     record[0].Equals("Timestamp", StringComparison.OrdinalIgnoreCase))
                 {

@@ -5,11 +5,11 @@ namespace App.Web.Pages;
 
 public class PrivacyModel : PageModel
 {
-    private readonly ILogger<PrivacyModel> _logger;
+    private readonly ILogger<PrivacyModel> logger;
 
     public PrivacyModel(ILogger<PrivacyModel> logger)
     {
-        _logger = logger;
+        this.logger = logger;
     }
 
     public void OnGet()
@@ -34,8 +34,7 @@ public class PrivacyModel : PageModel
         catch (Exception e)
         {
             //log the exception here if needed
-            _logger.LogError("An error occurred while processing the request." + e);
+            this.logger.LogError("An error occurred while processing the request." + e);
         }
     }
 }
-

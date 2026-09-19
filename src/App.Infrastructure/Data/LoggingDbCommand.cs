@@ -12,101 +12,101 @@ namespace App.Infrastructure.Data;
 
 internal sealed class LoggingDbCommand : DbCommand
 {
-    private static readonly string[] SensitiveNameParts =
+    private static readonly string[] sensitiveNameParts =
     [
         "password", "pwd", "secret", "token", "apikey", "key"
     ];
 
-    private static readonly Regex AsyncStateMachineMethod =
+    private static readonly Regex asyncStateMachineMethod =
         new(@"^<(.+)>d__", RegexOptions.Compiled);
 
-    private readonly DbCommand _inner;
-    private readonly LoggingDbConnection _owner;
-    private readonly ILogger _logger;
+    private readonly DbCommand inner;
+    private readonly LoggingDbConnection owner;
+    private readonly ILogger logger;
 
     public LoggingDbCommand(DbCommand inner, LoggingDbConnection owner, ILogger logger)
     {
-        _inner = inner;
-        _owner = owner;
-        _logger = logger;
+        this.inner = inner;
+        this.owner = owner;
+        this.logger = logger;
     }
 
     [AllowNull]
     public override string CommandText
     {
-        get => _inner.CommandText ?? string.Empty;
-        set => _inner.CommandText = value ?? string.Empty;
+        get => this.inner.CommandText ?? string.Empty;
+        set => this.inner.CommandText = value ?? string.Empty;
     }
 
     public override int CommandTimeout
     {
-        get => _inner.CommandTimeout;
-        set => _inner.CommandTimeout = value;
+        get => this.inner.CommandTimeout;
+        set => this.inner.CommandTimeout = value;
     }
 
     public override CommandType CommandType
     {
-        get => _inner.CommandType;
-        set => _inner.CommandType = value;
+        get => this.inner.CommandType;
+        set => this.inner.CommandType = value;
     }
 
     public override bool DesignTimeVisible
     {
-        get => _inner.DesignTimeVisible;
-        set => _inner.DesignTimeVisible = value;
+        get => this.inner.DesignTimeVisible;
+        set => this.inner.DesignTimeVisible = value;
     }
 
     public override UpdateRowSource UpdatedRowSource
     {
-        get => _inner.UpdatedRowSource;
-        set => _inner.UpdatedRowSource = value;
+        get => this.inner.UpdatedRowSource;
+        set => this.inner.UpdatedRowSource = value;
     }
 
     protected override DbConnection? DbConnection
     {
-        get => _inner.Connection;
-        set => _inner.Connection = value is LoggingDbConnection logging ? logging.Inner : value;
+        get => this.inner.Connection;
+        set => this.inner.Connection = value is LoggingDbConnection logging ? logging.Inner : value;
     }
 
-    protected override DbParameterCollection DbParameterCollection => _inner.Parameters;
+    protected override DbParameterCollection DbParameterCollection => this.inner.Parameters;
 
     protected override DbTransaction? DbTransaction
     {
-        get => _inner.Transaction;
-        set => _inner.Transaction = value;
+        get => this.inner.Transaction;
+        set => this.inner.Transaction = value;
     }
 
-    public override void Cancel() => _inner.Cancel();
+    public override void Cancel() => this.inner.Cancel();
 
-    public override void Prepare() => _inner.Prepare();
+    public override void Prepare() => this.inner.Prepare();
 
     public override int ExecuteNonQuery() =>
-        ExecuteLogged(() => _inner.ExecuteNonQuery());
+        ExecuteLogged(() => this.inner.ExecuteNonQuery());
 
     public override object? ExecuteScalar() =>
-        ExecuteLogged(() => _inner.ExecuteScalar());
+        ExecuteLogged(() => this.inner.ExecuteScalar());
 
     protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior) =>
-        ExecuteLogged(() => _inner.ExecuteReader(behavior));
+        ExecuteLogged(() => this.inner.ExecuteReader(behavior));
 
     public override Task<int> ExecuteNonQueryAsync(CancellationToken cancellationToken) =>
-        ExecuteLoggedAsync(() => _inner.ExecuteNonQueryAsync(cancellationToken));
+        ExecuteLoggedAsync(() => this.inner.ExecuteNonQueryAsync(cancellationToken));
 
     public override Task<object?> ExecuteScalarAsync(CancellationToken cancellationToken) =>
-        ExecuteLoggedAsync(() => _inner.ExecuteScalarAsync(cancellationToken));
+        ExecuteLoggedAsync(() => this.inner.ExecuteScalarAsync(cancellationToken));
 
     protected override Task<DbDataReader> ExecuteDbDataReaderAsync(
         CommandBehavior behavior,
         CancellationToken cancellationToken) =>
-        ExecuteLoggedAsync(() => _inner.ExecuteReaderAsync(behavior, cancellationToken));
+        ExecuteLoggedAsync(() => this.inner.ExecuteReaderAsync(behavior, cancellationToken));
 
-    protected override DbParameter CreateDbParameter() => _inner.CreateParameter();
+    protected override DbParameter CreateDbParameter() => this.inner.CreateParameter();
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
-            _inner.Dispose();
+            this.inner.Dispose();
         }
 
         base.Dispose(disposing);
@@ -114,7 +114,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
     private T ExecuteLogged<T>(Func<T> execute)
     {
-        if (!_logger.IsEnabled(LogLevel.Trace))
+        if (!this.logger.IsEnabled(LogLevel.Trace))
         {
             return execute();
         }
@@ -136,7 +136,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
     private async Task<T> ExecuteLoggedAsync<T>(Func<Task<T>> execute)
     {
-        if (!_logger.IsEnabled(LogLevel.Trace))
+        if (!this.logger.IsEnabled(LogLevel.Trace))
         {
             return await execute();
         }
@@ -166,7 +166,7 @@ internal sealed class LoggingDbCommand : DbCommand
         using (LogContext.PushProperty("CallerFile", caller.File))
         using (LogContext.PushProperty("CallerLine", caller.Line))
         {
-            _logger.LogTrace("Executed SQL");
+            this.logger.LogTrace("Executed SQL");
         }
     }
 
@@ -245,7 +245,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
             if (declaringType is not null)
             {
-                var match = AsyncStateMachineMethod.Match(declaringType.Name);
+                var match = asyncStateMachineMethod.Match(declaringType.Name);
 
                 if (match.Success)
                 {
@@ -287,6 +287,7 @@ internal sealed class LoggingDbCommand : DbCommand
         }
 
         var parts = new List<string>(Parameters.Count);
+
         foreach (DbParameter parameter in Parameters)
         {
             var name = string.IsNullOrWhiteSpace(parameter.ParameterName)
@@ -307,7 +308,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
         var name = parameter.ParameterName ?? string.Empty;
 
-        if (SensitiveNameParts.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)))
+        if (sensitiveNameParts.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)))
         {
             return "***";
         }

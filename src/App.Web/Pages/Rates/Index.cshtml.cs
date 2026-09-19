@@ -8,11 +8,11 @@ namespace App.Web.Pages.Rates;
 
 public class IndexModel : PageModel
 {
-    private readonly IRateService _rateService;
+    private readonly IRateService rateService;
 
     public IndexModel(IRateService rateService)
     {
-        _rateService = rateService;
+        this.rateService = rateService;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -68,7 +68,7 @@ public class IndexModel : PageModel
             return FormPartial(new RateFormModel());
         }
 
-        var snapshot = await _rateService.GetRateAsync(
+        var snapshot = await this.rateService.GetRateAsync(
             new RateKey(name, effectiveDate.Value),
             cancellationToken);
 
@@ -91,7 +91,7 @@ public class IndexModel : PageModel
             return NotFound();
         }
 
-        var snapshot = await _rateService.GetRateAsync(
+        var snapshot = await this.rateService.GetRateAsync(
             new RateKey(name, effectiveDate.Value),
             cancellationToken);
 
@@ -111,8 +111,8 @@ public class IndexModel : PageModel
 
         var rate = Form.ToRate();
         var result = Form.OriginalKey is { } originalKey
-            ? await _rateService.UpdateAsync(originalKey, rate, Form.LoadedVersion, cancellationToken)
-            : await _rateService.CreateAsync(rate, cancellationToken);
+            ? await this.rateService.UpdateAsync(originalKey, rate, Form.LoadedVersion, cancellationToken)
+            : await this.rateService.CreateAsync(rate, cancellationToken);
 
         if (!result.Succeeded)
         {
@@ -145,7 +145,7 @@ public class IndexModel : PageModel
             return Page();
         }
 
-        var result = await _rateService.DeleteAsync(
+        var result = await this.rateService.DeleteAsync(
             new RateKey(name, effectiveDate.Value),
             RateVersion.Parse(version),
             cancellationToken);
@@ -246,7 +246,7 @@ public class IndexModel : PageModel
 
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        var result = await _rateService.GetRatesAsync(Search, cancellationToken);
+        var result = await this.rateService.GetRatesAsync(Search, cancellationToken);
 
         Rates = result.Rates;
         UnkeyedRows = result.UnkeyedRows;

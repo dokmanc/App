@@ -25,18 +25,18 @@ public sealed class RateService : IRateService
     private const string DeleteMissingMessage =
         "This rate had already been deleted by someone else.";
 
-    private readonly IRateRepository _repository;
-    private readonly TimeProvider _timeProvider;
-    private readonly ILogger<RateService> _logger;
+    private readonly IRateRepository repository;
+    private readonly TimeProvider timeProvider;
+    private readonly ILogger<RateService> logger;
 
     public RateService(
         IRateRepository repository,
         TimeProvider timeProvider,
         ILogger<RateService> logger)
     {
-        _repository = repository;
-        _timeProvider = timeProvider;
-        _logger = logger;
+        this.repository = repository;
+        this.timeProvider = timeProvider;
+        this.logger = logger;
     }
 
     public async Task<RateListResult> GetRatesAsync(
@@ -45,12 +45,12 @@ public sealed class RateService : IRateService
     {
         try
         {
-            var page = await _repository.ListAsync(Normalize(nameFilter), cancellationToken);
+            var page = await this.repository.ListAsync(Normalize(nameFilter), cancellationToken);
             return RateListResult.From(page);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Loading rates failed.");
+            this.logger.LogError(ex, "Loading rates failed.");
             return RateListResult.Failed(LoadFailed);
         }
     }
@@ -61,11 +61,11 @@ public sealed class RateService : IRateService
     {
         try
         {
-            return await _repository.FindAsync(key, cancellationToken);
+            return await this.repository.FindAsync(key, cancellationToken);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Loading rate {RateName} failed.", key.Name);
+            this.logger.LogError(ex, "Loading rate {RateName} failed.", key.Name);
             return null;
         }
     }
@@ -77,6 +77,7 @@ public sealed class RateService : IRateService
         rate = Clean(rate);
 
         var violations = Validate(rate);
+
         if (violations.Count > 0)
         {
             return RateSaveResult.Invalid(violations);
@@ -84,12 +85,12 @@ public sealed class RateService : IRateService
 
         try
         {
-            if (await _repository.CountAsync(rate.Key, cancellationToken) > 0)
+            if (await this.repository.CountAsync(rate.Key, cancellationToken) > 0)
             {
                 return DuplicateKey(rate.Key);
             }
 
-            var inserted = await _repository.InsertAsync(rate, NextVersion(), cancellationToken);
+            var inserted = await this.repository.InsertAsync(rate, NextVersion(), cancellationToken);
             return inserted == 1
                 ? RateSaveResult.Success
                 : RateSaveResult.Failed($"Insert affected {inserted} rows instead of 1.");
@@ -100,7 +101,7 @@ public sealed class RateService : IRateService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Creating rate {RateName} failed.", rate.Name);
+            this.logger.LogError(ex, "Creating rate {RateName} failed.", rate.Name);
             return RateSaveResult.Failed(SaveFailed);
         }
     }
@@ -114,6 +115,7 @@ public sealed class RateService : IRateService
         rate = Clean(rate);
 
         var violations = new List<RateRuleViolation>(Validate(rate));
+
         if (!RateRules.IsSameName(originalKey.Name, rate.Name))
         {
             violations.Add(new RateRuleViolation(RateFields.Name, RateRules.NameImmutableMessage));
@@ -127,14 +129,15 @@ public sealed class RateService : IRateService
         try
         {
             var keyChanged = originalKey != rate.Key;
-            if (keyChanged && await _repository.CountAsync(rate.Key, cancellationToken) > 0)
+
+            if (keyChanged && await this.repository.CountAsync(rate.Key, cancellationToken) > 0)
             {
                 return DuplicateKey(rate.Key);
             }
 
             // The version is checked by the update itself, so nothing can slip
             // in between a check and the write.
-            var updated = await _repository.UpdateAsync(
+            var updated = await this.repository.UpdateAsync(
                 originalKey,
                 rate,
                 expected,
@@ -158,7 +161,7 @@ public sealed class RateService : IRateService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Updating rate {RateName} failed.", originalKey.Name);
+            this.logger.LogError(ex, "Updating rate {RateName} failed.", originalKey.Name);
             return RateSaveResult.Failed(SaveFailed);
         }
     }
@@ -170,7 +173,7 @@ public sealed class RateService : IRateService
     {
         try
         {
-            var deleted = await _repository.DeleteAsync(key, expected, cancellationToken);
+            var deleted = await this.repository.DeleteAsync(key, expected, cancellationToken);
 
             return deleted switch
             {
@@ -185,7 +188,7 @@ public sealed class RateService : IRateService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Deleting rate {RateName} failed.", key.Name);
+            this.logger.LogError(ex, "Deleting rate {RateName} failed.", key.Name);
             return RateSaveResult.Failed(DeleteFailed);
         }
     }
@@ -214,14 +217,14 @@ public sealed class RateService : IRateService
         string missingMessage,
         CancellationToken cancellationToken)
     {
-        var current = await _repository.FindAsync(key, cancellationToken);
+        var current = await this.repository.FindAsync(key, cancellationToken);
 
         return current is null
             ? RateSaveResult.Missing(missingMessage)
             : RateSaveResult.Conflict(conflictMessage);
     }
 
-    private RateVersion NextVersion() => RateVersion.Stamp(_timeProvider.GetUtcNow());
+    private RateVersion NextVersion() => RateVersion.Stamp(this.timeProvider.GetUtcNow());
 
     private static RateSaveResult DuplicateKey(RateKey key) =>
         RateSaveResult.Invalid(
@@ -233,5 +236,5 @@ public sealed class RateService : IRateService
     private static string? Normalize(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetLocalNow().Date);
+    private DateOnly Today() => DateOnly.FromDateTime(this.timeProvider.GetLocalNow().Date);
 }
