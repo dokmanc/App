@@ -241,3 +241,53 @@ ORDER BY RATE_NAME, EFF_DT DESC",0.03,nameFilter=ww,ListAsync,src\RazorApp.Infra
 FROM FDS_APPS.RATE
 WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
 ORDER BY RATE_NAME, EFF_DT DESC",0,nameFilter=<null>,ListAsync,src\RazorApp.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:06:37.2974961-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T20:06:37.5317432-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T20:06:37.5335620-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T20:06:38.3357581-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.073,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:06:51.9674092-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.007,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:06:54.0812128-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name AND EFF_DT = :effectiveDate",0.002,"name=NEWRATe, effectiveDate=09/25/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,82
+2026-09-18T20:06:56.2780794-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,"UPDATE FDS_APPS.RATE
+SET RATE_NAME = :name,
+    RATE_AMT = :amount,
+    EFF_DT = :effectiveDate,
+    CANCEL_DT = :cancelDate,
+    UPD_TS = :updatedAt
+WHERE RATE_NAME = :originalName
+  AND EFF_DT = :originalEffectiveDate
+  AND UPD_TS = :expectedUpdatedAt",0.028,"name=NEWRATe, amount=1133, effectiveDate=09/25/2026 00:00:00, cancelDate=10/03/2026 00:00:00, updatedAt=09/19/2026 00:06:56, originalName=NEWRATe, originalEffectiveDate=09/25/2026 00:00:00, expectedUpdatedAt=09/18/2026 21:08:31",UpdateAsync,src\App.Infrastructure\Data\RateRepository.cs,155
+2026-09-18T20:06:56.2959600-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0.001,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:07:32.5993368-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.001,probe=1,CheckAsync,src\App.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:07:33.8718340-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC",0,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,49
+2026-09-18T20:10:30.7999926-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T20:10:30.9740413-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T20:10:31.6102748-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.081,probe=1,CheckAsync,src\RazorApp.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:10:31.6102730-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.072,probe=1,CheckAsync,src\RazorApp.Infrastructure\Data\HealthRepository2.cs,31
+2026-09-18T20:10:31.9494998-04:00,Verbose,Executed SQL,,RazorApp.Infrastructure.Data.LoggingDbConnection,SELECT :probe FROM dual,0.005,probe=1,CheckAsync,src\RazorApp.Infrastructure\Data\HealthRepository2.cs,31

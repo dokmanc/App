@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\RazorApp.Application\RazorApp.Application.csproj" />
-    <ProjectReference Include="..\RazorApp.Domain\RazorApp.Domain.csproj" />
+    <ProjectReference Include="..\App.Application\App.Application.csproj" />
+    <ProjectReference Include="..\App.Domain\App.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
