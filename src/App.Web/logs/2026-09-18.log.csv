@@ -890,3 +890,111 @@ FROM FDS_APPS.RATE
 WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
 ORDER BY RATE_NAME, EFF_DT DESC
 ",0.007,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,37
+2026-09-18T22:07:00.5560032-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T22:07:00.7944250-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T22:07:00.7959259-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T22:07:13.6208474-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0.104,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,51
+2026-09-18T22:07:13.6208473-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0.104,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,51
+2026-09-18T22:18:11.7990280-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T22:18:12.1014179-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T22:18:12.1029608-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T22:18:18.0973599-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0.123,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:18:18.0973640-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0.123,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:18:18.2868068-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0.036,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:18:18.2868069-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0.036,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:18:18.3062861-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:18:18.3160894-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0.008,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:18:21.1219314-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC
+",0.011,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,37
+2026-09-18T22:18:23.1377705-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name
+  AND EFF_DT = :effectiveDate
+",0.017,"name=22, effectiveDate=10/01/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,67
+2026-09-18T22:18:31.8065811-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE RATE_NAME = :name
+  AND EFF_DT = :effectiveDate
+",0,"name=22, effectiveDate=10/01/2026 00:00:00",FindAsync,src\App.Infrastructure\Data\RateRepository.cs,67
+2026-09-18T22:18:56.3706365-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC
+",0,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,37
+2026-09-18T22:18:58.6010433-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0.002,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:18:58.6031258-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0.001,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:19:11.3138406-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC
+",0.002,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,37
+2026-09-18T22:27:53.8574726-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:27:53.8862341-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:30:22.5117421-04:00,Information,Starting web host,,,,,,,,
+2026-09-18T22:30:22.7560578-04:00,Information,"Web host ready at ""https://localhost:7193""",,,,,,,,
+2026-09-18T22:30:22.7575551-04:00,Information,"Web host ready at ""http://localhost:5144""",,,,,,,,
+2026-09-18T22:30:24.3440411-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0.081,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:30:24.4882669-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0.031,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:30:24.5050652-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:30:24.5091171-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0.002,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:30:26.1576885-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT :probe FROM dual
+",0.009,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:30:26.1590344-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT @probe
+",0,probe=1,CheckOneAsync,src\App.Infrastructure\Data\HealthRepository.cs,52
+2026-09-18T22:30:45.3335512-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC
+",0.004,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,37
+2026-09-18T22:32:31.4260471-04:00,Verbose,Executed SQL,,App.Infrastructure.Data.LoggingDbConnection,"SELECT RATE_NAME     AS Name,
+       RATE_AMT      AS Amount,
+       EFF_DT        AS EffectiveDate,
+       CANCEL_DT     AS CancelDate,
+       UPD_TS        AS UpdatedAt
+FROM FDS_APPS.RATE
+WHERE (:nameFilter IS NULL OR UPPER(RATE_NAME) LIKE '%' || UPPER(:nameFilter) || '%')
+ORDER BY RATE_NAME, EFF_DT DESC
+",0.001,nameFilter=<null>,ListAsync,src\App.Infrastructure\Data\RateRepository.cs,37

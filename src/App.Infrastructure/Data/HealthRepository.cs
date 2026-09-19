@@ -22,6 +22,7 @@ public sealed class HealthRepository : IHealthRepository
     public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
         var results = new List<DatabaseHealth>(_factories.Count);
+
         foreach (var factory in _factories)
         {
             results.Add(await CheckOneAsync(factory, cancellationToken));

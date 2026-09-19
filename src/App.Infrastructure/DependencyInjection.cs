@@ -27,7 +27,7 @@ public static class DependencyInjection
         {
             if (!Path.IsPathRooted(options.Directory))
             {
-                options.Directory = Path.GetFullPath(Path.Combine(contentRootPath, options.Directory));
+                options.Directory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, options.Directory));
             }
         });
 
