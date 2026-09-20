@@ -58,7 +58,14 @@ else
                         @if (!string.IsNullOrWhiteSpace(entry.CallerFile))
                         {
                                 <br /><span class="logElement">CallerFile:</span>
-                                @entry.CallerFile
+                                @if (Model.SourceUrl(entry) is { } fileUrl)
+                                {
+                                    <a href="@fileUrl" target="_blank" rel="noopener noreferrer">@entry.CallerFile</a>
+                                }
+                                else
+                                {
+                                    @entry.CallerFile
+                                }
                         }
 
                         @if (!string.IsNullOrWhiteSpace(entry.CallerMethod))
@@ -70,7 +77,14 @@ else
                         @if (entry.CallerLine is not null)
                         {
                             <br /><span class="logElement">CallerLine:</span>
-                            @entry.CallerLine
+                            @if (Model.SourceUrl(entry) is { } lineUrl)
+                            {
+                                <a href="@lineUrl" target="_blank" rel="noopener noreferrer">@entry.CallerLine</a>
+                            }
+                            else
+                            {
+                                @entry.CallerLine
+                            }
                         }
 
                         @if (!string.IsNullOrWhiteSpace(entry.Sql))

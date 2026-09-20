@@ -2,8 +2,10 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Options;
 using App.Application.Logging;
 using App.Application.Logs;
+using App.Infrastructure.Logging;
 
 namespace App.Web.Pages;
 
@@ -15,10 +17,12 @@ public class LogsModel : PageModel
     ];
 
     private readonly ILogViewerService logViewerService;
+    private readonly string? repositoryPrefix;
 
-    public LogsModel(ILogViewerService logViewerService)
+    public LogsModel(ILogViewerService logViewerService, IOptions<LogFileOptions> logFileOptions)
     {
         this.logViewerService = logViewerService;
+        this.repositoryPrefix = logFileOptions.Value.RepositoryPrefix;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -64,5 +68,31 @@ public class LogsModel : PageModel
         }
 
         Entries = await this.logViewerService.GetLogsAsync(selected.FileName, Level, cancellationToken);
+    }
+
+    public string? SourceUrl(LogEntryDto entry)
+    {
+        if (string.IsNullOrWhiteSpace(this.repositoryPrefix) ||
+            string.IsNullOrWhiteSpace(entry.CallerFile) ||
+            entry.CallerFile.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var path = entry.CallerFile.Replace('\\', '/').TrimStart('/');
+
+        if (!path.StartsWith("src/", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var url = this.repositoryPrefix.TrimEnd('/') + "/" + path;
+
+        if (entry.CallerLine is { } line && line > 0)
+        {
+            url += "#L" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return url;
     }
 }
