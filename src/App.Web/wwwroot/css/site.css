@@ -141,3 +141,23 @@ td.text-break code {
   padding: 0;
 }
 
+.log-sql-keyword {
+  color: #0550ae;
+}
+
+.log-sql-string {
+  color: #0a7f3f;
+}
+
+.log-sql-param {
+  color: #9a6700;
+}
+
+.log-sql-comment {
+  color: #6e7781;
+}
+
+.log-sql-number {
+  color: #0550ae;
+}
+
