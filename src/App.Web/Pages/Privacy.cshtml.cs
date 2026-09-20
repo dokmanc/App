@@ -16,12 +16,11 @@ public class PrivacyModel : PageModel
     {
         try
         {
-
+            throw new InvalidOperationException("Temporary test exception for the Logs page.");
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-
-            
+            this.logger.LogError(ex, "Temporary test exception.");
         }
     }
 

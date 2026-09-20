@@ -18,7 +18,40 @@
         <label asp-for="Level" class="form-label">Level or higher</label>
         <select asp-for="Level" asp-items="Model.LevelOptions" class="form-select"></select>
     </div>
+    <div class="col-auto">
+        <label asp-for="Q" class="form-label"></label>
+        <input type="search" id="Q" name="q" value="@Model.Q" class="form-control" size="32" placeholder="Message, SQL, caller…" autocomplete="off" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+    </div>
+    <input type="hidden" asp-for="RequestId" />
+    <input type="hidden" asp-for="SessionId" />
+    @if (!string.IsNullOrWhiteSpace(Model.LogFile))
+    {
+        <div class="col-auto">
+            <a class="btn btn-outline-secondary"
+               asp-page="/Logs"
+               asp-page-handler="Download"
+               asp-route-logFile="@Model.LogFile">Download CSV</a>
+        </div>
+    }
 </form>
+
+@if (!string.IsNullOrWhiteSpace(Model.RequestId) || !string.IsNullOrWhiteSpace(Model.SessionId))
+{
+    <p class="small mb-3">
+        @if (!string.IsNullOrWhiteSpace(Model.RequestId))
+        {
+            <span>Showing request <code class="log-parameters">@Model.RequestId</code></span>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.SessionId))
+        {
+            <span>Showing session <code class="log-parameters">@Model.SessionId</code></span>
+        }
+        <a asp-page="/Logs" asp-route-logFile="@Model.LogFile" asp-route-level="@Model.Level" asp-route-q="@Model.Q">Clear</a>
+    </p>
+}
 
 @if (Model.LogFiles.Count == 0)
 {
@@ -54,6 +87,24 @@ else
                     </td>
                     <td class="text-break">
                         @entry.Message
+
+                        @if (!string.IsNullOrWhiteSpace(entry.RequestId))
+                        {
+                            <br /><span class="logElement">RequestId:</span>
+                            <a asp-page="/Logs"
+                               asp-route-logFile="@Model.LogFile"
+                               asp-route-level="@Model.Level"
+                               asp-route-requestId="@entry.RequestId">@entry.RequestId</a>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(entry.SessionId))
+                        {
+                            <br /><span class="logElement">SessionId:</span>
+                            <a asp-page="/Logs"
+                               asp-route-logFile="@Model.LogFile"
+                               asp-route-level="@Model.Level"
+                               asp-route-sessionId="@entry.SessionId">@entry.SessionId</a>
+                        }
 
                         @if (!string.IsNullOrWhiteSpace(entry.CallerFile))
                         {
@@ -110,7 +161,13 @@ else
                         }
                         @if (!string.IsNullOrWhiteSpace(entry.Exception))
                         {
-                            <br /><span class="logElement">Exception:</span> @entry.Exception
+                            <details class="log-exception">
+                                <summary>
+                                    <span class="logElement">Exception:</span>
+                                    <code class="log-parameters">@ExceptionSummary(entry.Exception)</code>
+                                </summary>
+                                <pre>@entry.Exception</pre>
+                            </details>
                         }
                     </td>
                 </tr>
@@ -131,5 +188,11 @@ else
         "Fatal" => "text-bg-dark",
         _ => "text-bg-secondary"
     };
+
+    private static string ExceptionSummary(string exception)
+    {
+        var newline = exception.IndexOfAny(['\r', '\n']);
+        return newline < 0 ? exception : exception[..newline];
+    }
 }
 

@@ -165,3 +165,18 @@ footer {
   white-space: pre-wrap;
 }
 
+.log-exception {
+  margin: 0.25rem 0 0;
+}
+
+.log-exception summary {
+  cursor: pointer;
+}
+
+.log-exception pre {
+  white-space: pre-wrap;
+  margin: 0.25rem 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1em;
+}
+

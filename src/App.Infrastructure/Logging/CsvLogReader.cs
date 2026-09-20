@@ -133,7 +133,9 @@ public sealed class CsvLogReader : ILogReader
                 EmptyToNull(Get(record, 7)),
                 EmptyToNull(Get(record, 8)),
                 EmptyToNull(Get(record, 9)),
-                int.TryParse(Get(record, 10), out var callerLine) ? callerLine : null));
+                int.TryParse(Get(record, 10), out var callerLine) ? callerLine : null,
+                EmptyToNull(Get(record, 11)),
+                EmptyToNull(Get(record, 12))));
         }
 
         

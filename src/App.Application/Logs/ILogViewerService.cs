@@ -9,5 +9,8 @@ public interface ILogViewerService
     Task<IReadOnlyList<LogEntryDto>> GetLogsAsync(
         string fileName,
         string? level,
+        string? requestId = null,
+        string? sessionId = null,
+        string? q = null,
         CancellationToken cancellationToken = default);
 }

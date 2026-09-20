@@ -7,7 +7,7 @@ namespace App.Infrastructure.Logging;
 
 public sealed class CsvTextFormatter : ITextFormatter
 {
-    public const string Header = "Timestamp,Level,Message,Exception,SourceContext,Sql,ElapsedSeconds,Parameters,CallerMethod,CallerFile,CallerLine";
+    public const string Header = "Timestamp,Level,Message,Exception,SourceContext,Sql,ElapsedSeconds,Parameters,CallerMethod,CallerFile,CallerLine,RequestId,SessionId";
 
     public void Format(LogEvent logEvent, TextWriter output)
     {
@@ -55,6 +55,14 @@ public sealed class CsvTextFormatter : ITextFormatter
 
         //10
         output.Write(Escape(GetScalar(logEvent, "CallerLine")));
+        output.Write(',');
+
+        //11
+        output.Write(Escape(GetScalar(logEvent, "RequestId")));
+        output.Write(',');
+
+        //12
+        output.Write(Escape(GetScalar(logEvent, "SessionId")));
         output.WriteLine();
     }
 

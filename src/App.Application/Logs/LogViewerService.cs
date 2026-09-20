@@ -1,3 +1,4 @@
+using System.Globalization;
 using App.Application.Abstractions;
 using App.Application.Logging;
 
@@ -17,6 +18,9 @@ public sealed class LogViewerService : ILogViewerService
     public async Task<IReadOnlyList<LogEntryDto>> GetLogsAsync(
         string fileName,
         string? level,
+        string? requestId = null,
+        string? sessionId = null,
+        string? q = null,
         CancellationToken cancellationToken = default)
     {
         var entries = await this.logReader.ReadAsync(fileName, cancellationToken);
@@ -28,10 +32,48 @@ public sealed class LogViewerService : ILogViewerService
                 .ToList();
         }
 
+        if (!string.IsNullOrWhiteSpace(requestId))
+        {
+            entries = entries
+                .Where(entry => string.Equals(entry.RequestId, requestId, StringComparison.Ordinal))
+                .ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(sessionId))
+        {
+            entries = entries
+                .Where(entry => string.Equals(entry.SessionId, sessionId, StringComparison.Ordinal))
+                .ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            entries = entries
+                .Where(entry => Matches(entry, term))
+                .ToList();
+        }
+
         return entries
             .OrderByDescending(entry => entry.Timestamp)
             .ToList();
     }
+
+    private static bool Matches(LogEntryDto entry, string q) =>
+        Contains(entry.Message, q)
+        || Contains(entry.Sql, q)
+        || Contains(entry.Parameters, q)
+        || Contains(entry.CallerMethod, q)
+        || Contains(entry.CallerFile, q)
+        || Contains(entry.Exception, q)
+        || Contains(entry.RequestId, q)
+        || Contains(entry.SessionId, q)
+        || Contains(entry.SourceContext, q)
+        || Contains(entry.CallerLine?.ToString(CultureInfo.InvariantCulture), q);
+
+    private static bool Contains(string? value, string q) =>
+        !string.IsNullOrEmpty(value)
+        && value.Contains(q, StringComparison.OrdinalIgnoreCase);
 
     private static bool TryGetMinimumRank(string? level, out int rank)
     {

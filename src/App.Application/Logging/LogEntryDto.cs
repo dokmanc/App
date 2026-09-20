@@ -13,7 +13,9 @@ public sealed record LogEntryDto(
     string? Parameters,             //7
     string? CallerMethod,           //8
     string? CallerFile,             //9
-    int? CallerLine)                //10
+    int? CallerLine,                //10
+    string? RequestId,              //11
+    string? SessionId)              //12
 {
 
 }

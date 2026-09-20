@@ -18,11 +18,13 @@ public class LogsModel : PageModel
 
     private readonly ILogViewerService logViewerService;
     private readonly string? repositoryPrefix;
+    private readonly string logDirectory;
 
     public LogsModel(ILogViewerService logViewerService, IOptions<LogFileOptions> logFileOptions)
     {
         this.logViewerService = logViewerService;
         this.repositoryPrefix = logFileOptions.Value.RepositoryPrefix;
+        this.logDirectory = logFileOptions.Value.Directory;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -31,6 +33,16 @@ public class LogsModel : PageModel
 
     [BindProperty(SupportsGet = true)]
     public string Level { get; set; } = "All";
+
+    [BindProperty(SupportsGet = true)]
+    public string? RequestId { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? SessionId { get; set; }
+
+    [BindProperty(SupportsGet = true, Name = "q")]
+    [Display(Name = "Search")]
+    public string? Q { get; set; }
 
     public IReadOnlyList<LogFileDto> LogFiles { get; private set; } = [];
 
@@ -67,7 +79,33 @@ public class LogsModel : PageModel
             LogFile = selected.FileName;
         }
 
-        Entries = await this.logViewerService.GetLogsAsync(selected.FileName, Level, cancellationToken);
+        Entries = await this.logViewerService.GetLogsAsync(
+            selected.FileName,
+            Level,
+            RequestId,
+            SessionId,
+            Q,
+            cancellationToken);
+    }
+
+    public IActionResult OnGetDownload(string? logFile)
+    {
+        var fileName = Path.GetFileName(logFile);
+
+        if (!LogFileNames.TryParse(fileName, out _))
+        {
+            return NotFound();
+        }
+
+        var path = Path.Combine(this.logDirectory, fileName!);
+
+        if (!System.IO.File.Exists(path))
+        {
+            return NotFound();
+        }
+
+        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        return File(stream, "text/csv", fileName);
     }
 
     public string? SourceUrl(LogEntryDto entry)

@@ -3,6 +3,7 @@ using App.Application;
 using App.Application.Logging;
 using App.Infrastructure;
 using App.Infrastructure.Logging;
+using App.Web.Logging;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
 
@@ -67,6 +68,7 @@ try
         app.UseHsts();
     }
 
+    app.UseLogCorrelation();
     app.UseSerilogRequestLogging();
     app.UseHttpsRedirection();
     app.UseRouting();
