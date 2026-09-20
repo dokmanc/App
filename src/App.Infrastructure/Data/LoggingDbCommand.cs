@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Serilog.Context;
@@ -265,24 +266,33 @@ internal sealed class LoggingDbCommand : DbCommand
             return string.Empty;
         }
 
-        var parts = new List<string>(Parameters.Count);
+        var map = new Dictionary<string, object?>(Parameters.Count, StringComparer.Ordinal);
 
         foreach (DbParameter parameter in Parameters)
         {
-            var name = string.IsNullOrWhiteSpace(parameter.ParameterName)
-                ? "?"
-                : parameter.ParameterName;
-            parts.Add($"{name}={FormatValue(parameter)}");
+            map[JsonName(parameter.ParameterName)] = JsonValue(parameter);
         }
 
-        return string.Join(", ", parts);
+        return JsonSerializer.Serialize(map);
     }
 
-    private static string FormatValue(IDataParameter parameter)
+    private static string JsonName(string? parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(parameterName))
+        {
+            return "?";
+        }
+
+        return parameterName[0] is ':' or '@'
+            ? parameterName[1..]
+            : parameterName;
+    }
+
+    private static object? JsonValue(IDataParameter parameter)
     {
         if (parameter.Value is null or DBNull)
         {
-            return "<null>";
+            return null;
         }
 
         var name = parameter.ParameterName ?? string.Empty;
@@ -292,7 +302,21 @@ internal sealed class LoggingDbCommand : DbCommand
             return "***";
         }
 
-        return Convert.ToString(parameter.Value, CultureInfo.InvariantCulture) ?? string.Empty;
+        return parameter.Value switch
+        {
+            DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+
+            DateTime dateTime when parameter.DbType == DbType.Date || dateTime.TimeOfDay == TimeSpan.Zero
+                => DateOnly.FromDateTime(dateTime).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+
+            DateTime dateTime => dateTime.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
+            DateTimeOffset offset => offset.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
+
+            bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal
+                => parameter.Value,
+            string text => text,
+            _ => Convert.ToString(parameter.Value, CultureInfo.InvariantCulture)
+        };
     }
 
     private readonly record struct CallerInfo(string Method, string File, int Line)

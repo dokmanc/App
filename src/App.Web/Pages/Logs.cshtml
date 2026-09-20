@@ -96,8 +96,8 @@ else
 
                         @if (!string.IsNullOrWhiteSpace(entry.Parameters))
                         {
-                            <br /><span class="logElement">Parameters:</span> 
-                            @entry.Parameters
+                            <br /><span class="logElement">Parameters:</span>
+                            <code class="log-parameters">@entry.Parameters</code>
                         }
 
                         @if (entry.ElapsedSeconds.HasValue)
