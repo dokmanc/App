@@ -19,13 +19,17 @@ public class LogsModel : PageModel
     private readonly ILogViewerService logViewerService;
     private readonly string? repositoryPrefix;
     private readonly string logDirectory;
+    private readonly int retainedDays;
 
     public LogsModel(ILogViewerService logViewerService, IOptions<LogFileOptions> logFileOptions)
     {
         this.logViewerService = logViewerService;
         this.repositoryPrefix = logFileOptions.Value.RepositoryPrefix;
         this.logDirectory = logFileOptions.Value.Directory;
+        this.retainedDays = logFileOptions.Value.RetainedDays;
     }
+
+    public int RetainedDays => this.retainedDays;
 
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Log file")]
