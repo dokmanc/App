@@ -8,5 +8,6 @@
     },
     "dotrush.roslyn.projectOrSolutionFiles": [
         "${workspaceFolder}/App.sln"
-    ]
+    ],
+    "dotnet.defaultSolution": "App.sln"
 }
