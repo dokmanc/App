@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using App.Web.Logging;
 using Serilog;
 using Serilog.Core;
+using Serilog.Events;
 
 namespace App.Web.Pages;
 
@@ -41,8 +42,10 @@ public class AdminModel : PageModel
             return Page();
         }
 
+        var previous = this.levelSwitch.MinimumLevel;
+        this.levelSwitch.MinimumLevel = LogEventLevel.Warning;
+        Log.Warning("Minimum log level changed from {PreviousLevel} to {Level}", previous, parsed);
         this.levelSwitch.MinimumLevel = parsed;
-        Log.Warning("Minimum log level set to {Level}", parsed);
         StatusMessage = $"Minimum log level is now {parsed}. Restarting the app restores the value from configuration.";
         return RedirectToPage();
     }
