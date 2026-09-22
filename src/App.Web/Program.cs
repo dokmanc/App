@@ -16,6 +16,9 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
+    var minimumLevelSwitch = LoggingLevelControl.CreateSwitch(builder.Configuration);
+    builder.Services.AddSingleton(minimumLevelSwitch);
+
     builder.Host.UseSerilog((context, services, loggerConfiguration) =>
     {
         var logDirectorySetting = context.Configuration[$"{LogFileOptions.SectionName}:Directory"] ?? "logs";
@@ -28,6 +31,7 @@ try
 
         loggerConfiguration
             .ReadFrom.Configuration(context.Configuration)
+            .MinimumLevel.ControlledBy(minimumLevelSwitch)
             .Enrich.FromLogContext()
             .WriteTo.Console(theme: AnsiConsoleTheme.Code)
             .WriteTo.Map(
