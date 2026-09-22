@@ -11,10 +11,7 @@ namespace App.Web.Pages;
 
 public class LogsModel : PageModel
 {
-    private static readonly string[] levels =
-    [
-        "All", "Verbose", "Debug", "Information", "Warning", "Error", "Fatal"
-    ];
+    private static readonly string[] levels = ["All", .. Enum.GetNames<LogSeverity>()];
 
     private readonly ILogViewerService logViewerService;
     private readonly string? repositoryPrefix;

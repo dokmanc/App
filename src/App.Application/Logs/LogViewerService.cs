@@ -88,14 +88,14 @@ public sealed class LogViewerService : ILogViewerService
         return true;
     }
 
-    private static int GetRank(string? level) => level?.ToUpperInvariant() switch
+    private static int GetRank(string? level)
     {
-        "VERBOSE" => 0,
-        "DEBUG" => 1,
-        "INFORMATION" => 2,
-        "WARNING" => 3,
-        "ERROR" => 4,
-        "FATAL" => 5,
-        _ => -1
-    };
+        if (Enum.TryParse<LogSeverity>(level, ignoreCase: true, out var parsed) &&
+            Enum.IsDefined(parsed))
+        {
+            return (int)parsed;
+        }
+
+        return -1;
+    }
 }

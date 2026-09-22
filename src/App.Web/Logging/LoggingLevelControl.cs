@@ -5,10 +5,7 @@ namespace App.Web.Logging;
 
 internal static class LoggingLevelControl
 {
-    public static readonly string[] LevelNames =
-    [
-        "Verbose", "Debug", "Information", "Warning", "Error", "Fatal"
-    ];
+    public static readonly string[] LevelNames = Enum.GetNames<LogEventLevel>();
 
     public static LoggingLevelSwitch CreateSwitch(IConfiguration configuration)
     {
@@ -17,23 +14,13 @@ internal static class LoggingLevelControl
 
     public static bool TryParse(string? value, out LogEventLevel level)
     {
-        level = LogEventLevel.Information;
-
         if (string.IsNullOrWhiteSpace(value))
         {
+            level = default;
             return false;
         }
 
-        foreach (var name in LevelNames)
-        {
-            if (name.Equals(value, StringComparison.OrdinalIgnoreCase))
-            {
-                level = Enum.Parse<LogEventLevel>(name);
-                return true;
-            }
-        }
-
-        return false;
+        return Enum.TryParse(value, ignoreCase: true, out level) && Enum.IsDefined(level);
     }
 
     private static LogEventLevel ReadConfiguredLevel(IConfiguration configuration)
