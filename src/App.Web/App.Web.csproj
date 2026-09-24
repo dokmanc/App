@@ -28,6 +28,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>razorapp-web-local</UserSecretsId>
+	<enableTypeScriptNuget>true</enableTypeScriptNuget>
   </PropertyGroup>
 
   <!-- Static web assets are resolved before CoreCompile. Compile TypeScript first so

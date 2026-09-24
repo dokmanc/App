@@ -4,7 +4,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const deleteModal = document.getElementById("rate-delete-modal");
     const pageContainer = document.getElementById("page-container");
 
-    const jquery = (): any => (window as unknown as { jQuery?: any }).jQuery;
+    const validation = (): { parse(root?: ParentNode): void; valid(form: HTMLFormElement): boolean } | undefined =>
+        (window as unknown as {
+            unobtrusiveValidation?: { parse(root?: ParentNode): void; valid(form: HTMLFormElement): boolean };
+        }).unobtrusiveValidation;
 
     const fnTrigger = (event: Event): HTMLElement | null => {
         if (!('relatedTarget' in event)) return null;
@@ -166,9 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             form.addEventListener("submit", (event) => {
 
-                const jq = jquery();
-
-                if (jq && typeof jq(form).valid === "function" && !jq(form).valid()) {
+                if (validation() && !validation()!.valid(form)) {
                     event.preventDefault();
                     return;
                 }
@@ -285,11 +286,8 @@ document.addEventListener("DOMContentLoaded", () => {
             afterSwap: () => {
                 // Validation attributes come with the swapped markup, so the
                 // validator has to be rebuilt against the new inputs.
-                const jq = jquery();
-
-                if (form instanceof HTMLFormElement && jq?.validator?.unobtrusive) {
-                    jq(form).removeData("validator").removeData("unobtrusiveValidation");
-                    jq.validator.unobtrusive.parse(form);
+                if (form instanceof HTMLFormElement) {
+                    validation()?.parse(form);
                 }
 
                 fnUpdateFullPageLink();
