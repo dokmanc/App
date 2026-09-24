@@ -50,6 +50,7 @@ public sealed class HealthRepository : IHealthRepository
             command.Parameters.Add(parameter);
 
             //I added a comment above to change the line number of the next line so I can test to see if the logging works correctly. I want to see if the logging captures the correct line number in the stack trace.
+            //I added another line
             var scalar = command is DbCommand dbCommand
                 ? await dbCommand.ExecuteScalarAsync(cancellationToken)
                 : command.ExecuteScalar();
