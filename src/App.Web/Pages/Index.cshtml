@@ -25,7 +25,7 @@ else
                 <tr>
                     <th scope="col">Store</th>
                     <th scope="col">Provider</th>
-                    <th scope="col">Checked (UTC)</th>
+                    <th scope="col">Checked</th>
                     <th scope="col">Reachable</th>
                     <th scope="col">Message</th>
                 </tr>
@@ -36,7 +36,7 @@ else
                     <tr>
                         <td>@health.Store</td>
                         <td>@health.Provider</td>
-                        <td>@health.CheckedAt.UtcDateTime.ToString("u")</td>
+                        <td>@LocalTimestamp.Format(health.CheckedAt, LocalTimestamp.Seconds)</td>
                         <td>@(health.IsReachable ? "Yes" : "No")</td>
                         <td>@health.Message</td>
                     </tr>

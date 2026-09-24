@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
+    <SolutionBuildStampFile>$(MSBuildThisFileDirectory)artifacts\build-stamp.txt</SolutionBuildStampFile>
   </PropertyGroup>
 
   <Target Name="SetSourceRevisionIdFromGit"

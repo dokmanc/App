@@ -24,3 +24,32 @@
         <button type="submit" class="btn btn-primary">Apply</button>
     </div>
 </form>
+
+<dl class="row mt-4 mb-0">
+    <dt class="col-sm-3">Commit</dt>
+    <dd class="col-sm-9">
+        @if (Model.CommitUrl is { } commitUrl)
+        {
+            <a href="@commitUrl" target="_blank" rel="noopener noreferrer"><code>@Model.Commit</code></a>
+        }
+        else if (Model.Commit is { } commit)
+        {
+            <code>@commit</code>
+        }
+        else
+        {
+            <span class="text-muted">Unknown</span>
+        }
+    </dd>
+    <dt class="col-sm-3">Last build</dt>
+    <dd class="col-sm-9">
+        @if (Model.LastBuildUtc is { } lastBuild && Model.LastBuildDisplay is { } lastBuildDisplay)
+        {
+            <time datetime="@lastBuild.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ")">@lastBuildDisplay</time>
+        }
+        else
+        {
+            <span class="text-muted">Unknown</span>
+        }
+    </dd>
+</dl>
