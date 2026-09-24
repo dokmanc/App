@@ -29,10 +29,13 @@ try
 
         Directory.CreateDirectory(logDirectory);
 
+        var commit = CommitSha.Resolve(context.HostingEnvironment.ContentRootPath);
+
         loggerConfiguration
             .ReadFrom.Configuration(context.Configuration)
             .MinimumLevel.ControlledBy(minimumLevelSwitch)
             .Enrich.FromLogContext()
+            .Enrich.WithProperty("Commit", commit ?? "")
             .WriteTo.Console(theme: AnsiConsoleTheme.Code)
             .WriteTo.Map(
                 keySelector: logEvent => DateOnly.FromDateTime(logEvent.Timestamp.LocalDateTime),

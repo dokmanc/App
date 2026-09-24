@@ -9,8 +9,8 @@ public sealed class LogFileOptions
     public int RetainedDays { get; set; } = 31;
 
     /// <summary>
-    /// GitHub blob prefix, including branch, e.g. https://github.com/dokmanc/App/blob/master/
-    /// Logged caller files are appended and #L{line} is added when a line is present.
+    /// GitHub repository root, e.g. https://github.com/dokmanc/App
+    /// Source links append /blob/{commit-or-master}/{path}#L{line}.
     /// </summary>
-    public string? RepositoryPrefix { get; set; }
+    public string? RepositoryRoot { get; set; }
 }
