@@ -1,0 +1,10 @@
+<Project>
+  <Target Name="WriteSolutionBuildStamp" BeforeTargets="BeforeBuild">
+    <MakeDir Directories="$(MSBuildThisFileDirectory)artifacts" />
+    <WriteLinesToFile
+        File="$(SolutionBuildStampFile)"
+        Lines="$([System.DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))"
+        Overwrite="true"
+        Encoding="UTF-8" />
+  </Target>
+</Project>

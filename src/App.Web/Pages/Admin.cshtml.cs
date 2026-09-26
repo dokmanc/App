@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Options;
+using App.Infrastructure.Logging;
 using App.Web.Logging;
 using Serilog;
 using Serilog.Core;
@@ -12,10 +14,17 @@ namespace App.Web.Pages;
 public class AdminModel : PageModel
 {
     private readonly LoggingLevelSwitch levelSwitch;
+    private readonly BuildInfo buildInfo;
+    private readonly string? repositoryRoot;
 
-    public AdminModel(LoggingLevelSwitch levelSwitch)
+    public AdminModel(
+        LoggingLevelSwitch levelSwitch,
+        BuildInfo buildInfo,
+        IOptions<LogFileOptions> logFileOptions)
     {
         this.levelSwitch = levelSwitch;
+        this.buildInfo = buildInfo;
+        this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
     }
 
     [BindProperty]
@@ -28,6 +37,28 @@ public class AdminModel : PageModel
 
     public IEnumerable<SelectListItem> LevelOptions =>
         LoggingLevelControl.LevelNames.Select(level => new SelectListItem(level, level, level == Level));
+
+    public string? Commit => this.buildInfo.Commit;
+
+    public DateTimeOffset? LastBuildUtc => this.buildInfo.LastBuildUtc;
+
+    public string? CommitUrl
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(this.repositoryRoot) || !CommitSha.IsSha(Commit))
+            {
+                return null;
+            }
+
+            return this.repositoryRoot.TrimEnd('/') + "/tree/" + Commit;
+        }
+    }
+
+    public string? LastBuildDisplay =>
+        LastBuildUtc is { } lastBuild
+            ? LocalTimestamp.Format(lastBuild, LocalTimestamp.Seconds)
+            : null;
 
     public void OnGet()
     {

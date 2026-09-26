@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <Folder Include="logs\" />
+    <UpToDateCheckInput Include="$(SolutionBuildStampFile)" />
+    <UpToDateCheckInput Include="..\App.Infrastructure\sql\**\*.sql" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -35,6 +37,22 @@
        both the JavaScript file and its source map exist when the SDK scans wwwroot.
        Skip until Microsoft.TypeScript.MSBuild props/targets are imported (e.g. after
        deleting obj, before Restore finishes). -->
-  <Target Name="CompileTypeScriptBeforeStaticWebAssets" BeforeTargets="ResolveProjectStaticWebAssets" DependsOnTargets="SetTscExecutable;RunTscCompile" Condition="'$(TypeScriptMSBuildVersion)' != ''" />
+  <Target 
+    Name="CompileTypeScriptBeforeStaticWebAssets" 
+    BeforeTargets="ResolveProjectStaticWebAssets" 
+    DependsOnTargets="SetTscExecutable;RunTscCompile" 
+    Condition="'$(TypeScriptMSBuildVersion)' != ''" />
 
+  <Target Name="IncludeSolutionBuildStamp"
+          BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems"
+          DependsOnTargets="WriteSolutionBuildStamp">
+    <ItemGroup Condition="Exists('$(SolutionBuildStampFile)')">
+      <ContentWithTargetPath Include="$(SolutionBuildStampFile)">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <TargetPath>build-stamp.txt</TargetPath>
+      </ContentWithTargetPath>
+    </ItemGroup>
+  </Target>
 </Project>
+

@@ -15,7 +15,8 @@ public sealed record LogEntryDto(
     string? CallerFile,             //9
     int? CallerLine,                //10
     string? RequestId,              //11
-    string? SessionId)              //12
+    string? SessionId,              //12
+    string? Commit)                 //13
 {
 
 }

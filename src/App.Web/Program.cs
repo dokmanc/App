@@ -19,6 +19,11 @@ try
     var minimumLevelSwitch = LoggingLevelControl.CreateSwitch(builder.Configuration);
     builder.Services.AddSingleton(minimumLevelSwitch);
 
+    var buildInfo = new BuildInfo(
+        CommitSha.Resolve(builder.Environment.ContentRootPath),
+        SolutionBuildStamp.Resolve(builder.Environment.ContentRootPath));
+    builder.Services.AddSingleton(buildInfo);
+
     builder.Host.UseSerilog((context, services, loggerConfiguration) =>
     {
         var logDirectorySetting = context.Configuration[$"{LogFileOptions.SectionName}:Directory"] ?? "logs";
@@ -33,6 +38,7 @@ try
             .ReadFrom.Configuration(context.Configuration)
             .MinimumLevel.ControlledBy(minimumLevelSwitch)
             .Enrich.FromLogContext()
+            .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
             .WriteTo.Console(theme: AnsiConsoleTheme.Code)
             .WriteTo.Map(
                 keySelector: logEvent => DateOnly.FromDateTime(logEvent.Timestamp.LocalDateTime),

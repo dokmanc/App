@@ -81,7 +81,7 @@ else
             @foreach (var entry in Model.Entries)
             {                        
                 <tr>
-                    <td class="table-col-fit">@entry.Timestamp.ToString("yyyy-MM-dd hh:mm:ss.fff tt")</td>
+                    <td class="table-col-fit">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12h)</td>
                     <td class="table-col-fit">
                         <span class="badge @LevelBadgeClass(entry.Level)">@entry.Level</span>
                     </td>

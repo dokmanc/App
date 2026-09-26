@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using App.Application.Logging;
 using App.Application.Logs;
 using App.Infrastructure.Logging;
+using App.Web.Logging;
 
 namespace App.Web.Pages;
 
@@ -14,14 +15,14 @@ public class LogsModel : PageModel
     private static readonly string[] levels = ["All", .. Enum.GetNames<LogSeverity>()];
 
     private readonly ILogViewerService logViewerService;
-    private readonly string? repositoryPrefix;
+    private readonly string? repositoryRoot;
     private readonly string logDirectory;
     private readonly int retainedDays;
 
     public LogsModel(ILogViewerService logViewerService, IOptions<LogFileOptions> logFileOptions)
     {
         this.logViewerService = logViewerService;
-        this.repositoryPrefix = logFileOptions.Value.RepositoryPrefix;
+        this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
         this.logDirectory = logFileOptions.Value.Directory;
         this.retainedDays = logFileOptions.Value.RetainedDays;
     }
@@ -111,7 +112,7 @@ public class LogsModel : PageModel
 
     public string? SourceUrl(LogEntryDto entry)
     {
-        if (string.IsNullOrWhiteSpace(this.repositoryPrefix) ||
+        if (string.IsNullOrWhiteSpace(this.repositoryRoot) ||
             string.IsNullOrWhiteSpace(entry.CallerFile) ||
             entry.CallerFile.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
         {
@@ -125,7 +126,8 @@ public class LogsModel : PageModel
             return null;
         }
 
-        var url = this.repositoryPrefix.TrimEnd('/') + "/" + path;
+        var revision = CommitSha.IsSha(entry.Commit) ? entry.Commit : "master";
+        var url = this.repositoryRoot.TrimEnd('/') + "/blob/" + revision + "/" + path;
 
         if (entry.CallerLine is { } line && line > 0)
         {
