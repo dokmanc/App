@@ -76,12 +76,11 @@ function bindScrollToTop(): void {                                              
     }
 
     const threshold = 80;
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReducedMotion :boolean = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const updateVisibility = () => {
-        const show = container.scrollTop > threshold;
 
-        if (show) {
+        if (container.scrollTop > threshold) {
             button.hidden = false;
             requestAnimationFrame(() => button.classList.add("is-visible"));
             return;
@@ -100,7 +99,7 @@ function bindScrollToTop(): void {                                              
         }
     });
 
-    container.addEventListener("scroll", updateVisibility, { passive: true });
+    container.addEventListener("scroll", updateVisibility, { passive: true });                                              // {NOTE} unfiled/g65o4zypXsoVBEG2kFtxWb.md {EDIT} {DELETE}
     updateVisibility();
 
     button.addEventListener("click", () => {
