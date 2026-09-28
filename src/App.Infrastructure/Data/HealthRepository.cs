@@ -3,6 +3,7 @@ using System.Data.Common;
 using System.Globalization;
 using App.Application.Abstractions;
 using App.Domain;
+using Dapper;
 
 namespace App.Infrastructure.Data;
 
@@ -12,10 +13,10 @@ public sealed class HealthRepository : IHealthRepository
     private readonly ISqlScriptReader sql;
 
     public HealthRepository(
-        IEnumerable<IDbConnectionFactory> factories,
+        IReadOnlyList<IDbConnectionFactory> factories,
         ISqlScriptReader sql)
     {
-        this.factories = factories.ToList();
+        this.factories = factories;
         this.sql = sql;
     }
 
@@ -41,21 +42,26 @@ public sealed class HealthRepository : IHealthRepository
         {
             var probeSql = this.sql.Read(factory.StoreName, SqlScripts.HealthProbe);
             using var connection = await factory.OpenConnectionAsync(cancellationToken);
-            using var command = connection.CreateCommand();
-            command.CommandText = probeSql;
+            
+            // using var command = connection.CreateCommand();
+            // command.CommandText = probeSql;
 
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = "probe";
-            parameter.Value = 1;
-            command.Parameters.Add(parameter);
+            // var parameter = command.CreateParameter();
+            // parameter.ParameterName = "probe";
+            // parameter.Value = 1;
+            // command.Parameters.Add(parameter);
 
-            //I added a comment above to change the line number of the next line so I can test to see if the logging works correctly. I want to see if the logging captures the correct line number in the stack trace.
-            //I added another line
-            var scalar = command is DbCommand dbCommand
-                ? await dbCommand.ExecuteScalarAsync(cancellationToken)
-                : command.ExecuteScalar();
+            // //I added a comment above to change the line number of the next line so I can test to see if the logging works correctly. I want to see if the logging captures the correct line number in the stack trace.
+            // //I added another line
+            // var scalar = command is DbCommand dbCommand
+            //     ? await dbCommand.ExecuteScalarAsync(cancellationToken)
+            //     : command.ExecuteScalar();
 
-            var result = Convert.ToInt32(scalar, CultureInfo.InvariantCulture);
+            // var result = Convert.ToInt32(scalar, CultureInfo.InvariantCulture);
+
+            var result = await connection.ExecuteScalarAsync<int>(
+                new CommandDefinition(probeSql, new { probe = 1 }, cancellationToken: cancellationToken));
+
             var reachable = result == 1;
             
             var message = reachable
