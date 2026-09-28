@@ -6,7 +6,7 @@
 
 @section Heading {
     <h1 class="h3 mb-1">Database Health</h1>
-    <p class="text-muted mb-0">Each store in <code>Databases</code> is probed with SQL from <code>sql/{store}/HealthProbe.sql</code>. SQL and parameters are written to the CSV log when the minimum level is Debug.</p>
+    <p class="text-muted mb-0">Each store in <code>Databases</code> is probed with SQL from <code>sql/{store}/HealthProbe.sql</code>. SQL and parameters are written to the CSV log when the logging level is Verbose.</p>
 }
 
 @if (Model.HealthChecks.Count == 0)
