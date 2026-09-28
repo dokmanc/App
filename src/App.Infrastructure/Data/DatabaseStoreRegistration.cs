@@ -13,6 +13,7 @@ internal static class DatabaseStoreRegistration
         IConfiguration configuration)
     {
         var section = configuration.GetSection(SectionName);
+        var storeNames = new List<string>();
 
         foreach (var store in section.GetChildren())
         {
@@ -20,13 +21,16 @@ internal static class DatabaseStoreRegistration
             var provider = store["Provider"] ?? string.Empty;
             var connectionString = store["ConnectionString"];
 
+            storeNames.Add(storeName);
             services.AddKeyedSingleton<IDbConnectionFactory>(
                 storeName,
                 (sp, _) => CreateFactory(storeName, provider, connectionString, sp));
-                
-            services.AddSingleton<IDbConnectionFactory>(
-                sp => sp.GetRequiredKeyedService<IDbConnectionFactory>(storeName));
         }
+
+        services.AddSingleton<IReadOnlyList<IDbConnectionFactory>>(sp =>
+            storeNames
+                .Select(name => sp.GetRequiredKeyedService<IDbConnectionFactory>(name))
+                .ToList());
 
         return services;
     }
