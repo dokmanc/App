@@ -14,14 +14,6 @@ public class PrivacyModel : PageModel
 
     public void OnGet()
     {
-        try
-        {
-            throw new InvalidOperationException("Temporary test exception for the Logs page.");
-        }
-        catch (Exception ex)
-        {
-            this.logger.LogError(ex, "Temporary test exception.");
-        }
     }
 
     public void OnPost()
@@ -33,7 +25,7 @@ public class PrivacyModel : PageModel
         catch (Exception e)
         {
             //log the exception here if needed
-            this.logger.LogError("An error occurred while processing the request." + e);
+            this.logger.LogError(e, "An error occurred while processing the request.");
         }
     }
 }

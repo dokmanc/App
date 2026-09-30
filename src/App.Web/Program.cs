@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 using App.Application;
-using App.Application.Logging;
 using App.Infrastructure;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
@@ -34,6 +33,14 @@ try
 
         Directory.CreateDirectory(logDirectory);
 
+        var maxFileKB = context.Configuration.GetValue(
+            $"{LogFileOptions.SectionName}:MaxFileKB",
+            LogFileOptions.DefaultMaxFileKB);
+        var maxFolderKB = context.Configuration.GetValue(
+            $"{LogFileOptions.SectionName}:MaxFolderKB",
+            LogFileOptions.DefaultMaxFolderKB);
+        var roller = new LogFileRoller(logDirectory, maxFileKB, maxFolderKB);
+
         loggerConfiguration
             .ReadFrom.Configuration(context.Configuration)
             .MinimumLevel.ControlledBy(minimumLevelSwitch)
@@ -41,10 +48,10 @@ try
             .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
             .WriteTo.Console(theme: AnsiConsoleTheme.Code)
             .WriteTo.Map(
-                keySelector: logEvent => DateOnly.FromDateTime(logEvent.Timestamp.LocalDateTime),
-                configure: (date, writeTo) => writeTo.File(
+                keySelector: logEvent => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
+                configure: (fileName, writeTo) => writeTo.File(
                     formatter: new CsvTextFormatter(),
-                    path: Path.Combine(logDirectory, LogFileNames.Create(date)),
+                    path: Path.Combine(logDirectory, fileName),
                     shared: true),
                 sinkMapCountLimit: 1);
     });
@@ -59,9 +66,9 @@ try
 
     LogFileOptions? logFileOptions = app.Services.GetRequiredService<IOptions<LogFileOptions>>().Value;
 
-    LogFileRetention.DeleteExpired(
+    LogFileRetention.TrimToBudget(
         logFileOptions.Directory,
-        logFileOptions.RetainedDays,
+        (logFileOptions.MaxFolderKB > 0 ? logFileOptions.MaxFolderKB : LogFileOptions.DefaultMaxFolderKB) * 1024,
         app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(LogFileRetention)));
 
     app.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(() =>

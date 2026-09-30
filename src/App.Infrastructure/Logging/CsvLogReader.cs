@@ -28,16 +28,21 @@ public sealed class CsvLogReader : ILogReader
         {
             var fileName = Path.GetFileName(path);
 
-            if (!LogFileNames.TryParse(fileName, out var date))
+            if (!LogFileNames.TryParse(fileName, out LogFileStamp stamp))
             {
                 continue;
             }
 
-            files.Add(new LogFileDto(date, fileName));
+            files.Add(new LogFileDto(
+                stamp.Date,
+                stamp.CreatedLocal,
+                stamp.Sequence,
+                stamp.FileName));
         }
 
         return files
-            .OrderByDescending(file => file.Date)
+            .OrderByDescending(file => file.CreatedLocal)
+            .ThenByDescending(file => file.Sequence)
             .ThenByDescending(file => file.FileName, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
@@ -46,7 +51,7 @@ public sealed class CsvLogReader : ILogReader
     {
         fileName = Path.GetFileName(fileName);
 
-        if (!LogFileNames.TryParse(fileName, out _))
+        if (!LogFileNames.TryParse(fileName, out DateOnly _))
         {
             return Task.FromResult<IReadOnlyList<LogEntryDto>>([]);
         }

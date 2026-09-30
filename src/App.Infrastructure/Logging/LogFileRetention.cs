@@ -6,52 +6,122 @@ namespace App.Infrastructure.Logging;
 public static class LogFileRetention
 {
     /// <summary>
-    /// Deletes log files whose date is outside the retention window. Call this
-    /// once the host is built: before that only the bootstrap console logger
-    /// exists, so the outcome would never reach a log file.
+    /// Deletes oldest parseable log files until the folder is at or under
+    /// <paramref name="maxFolderBytes"/>. The newest file is never deleted.
+    /// Call this once the host is built so the outcome can reach a log file,
+    /// and again when a part rolls.
     /// </summary>
-    public static void DeleteExpired(string directory, int retainedDays, ILogger logger)
+    public static void TrimToBudget(string directory, long maxFolderBytes, ILogger logger)
     {
-        if (!Directory.Exists(directory) || retainedDays <= 0)
+        if (!Directory.Exists(directory) || maxFolderBytes <= 0)
         {
             return;
         }
 
-        var cutoff = DateOnly.FromDateTime(DateTime.Today.AddDays(-retainedDays));
-        var deleted = 0;
-        var failed = 0;
+        var files = new List<LogFileSize>(16);
 
         foreach (var path in Directory.EnumerateFiles(directory, "*.csv"))
         {
             var name = Path.GetFileName(path);
 
-            if (!LogFileNames.TryParse(name, out var date) ||
-                date >= cutoff)
+            if (!LogFileNames.TryParse(name, out LogFileStamp stamp))
+            {
+                continue;
+            }
+
+            long length;
+
+            try
+            {
+                length = new FileInfo(path).Length;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogWarning(ex, "Could not read size of log file {LogFile}.", name);
+                continue;
+            }
+
+            files.Add(new LogFileSize(path, name, length, stamp.CreatedLocal, stamp.Sequence));
+        }
+
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        files.Sort(CompareOldestFirst);
+
+        var keepName = files[^1].FileName;
+        var total = 0L;
+
+        foreach (var file in files)
+        {
+            total += file.Length;
+        }
+
+        var deleted = 0;
+        var failed = 0;
+
+        foreach (var file in files)
+        {
+            if (total <= maxFolderBytes)
+            {
+                break;
+            }
+
+            if (file.FileName.Equals(keepName, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
 
             try
             {
-                File.Delete(path);
+                File.Delete(file.Path);
+                total -= file.Length;
                 deleted++;
-                logger.LogInformation("Deleted expired log file {LogFile}.", name);
+                logger.LogInformation("Deleted log file {LogFile} to stay under the folder size cap.", file.FileName);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 failed++;
-                logger.LogWarning(ex, "Could not delete expired log file {LogFile}.", name);
+                logger.LogWarning(ex, "Could not delete log file {LogFile}.", file.FileName);
             }
         }
 
         if (deleted > 0 || failed > 0)
         {
             logger.LogInformation(
-                "Log retention deleted {DeletedCount} file(s) older than {Cutoff:yyyy-MM-dd} from {LogDirectory}; {FailedCount} could not be deleted.",
+                "Log retention deleted {DeletedCount} file(s) from {LogDirectory} to fit {MaxFolderBytes} bytes; {FailedCount} could not be deleted.",
                 deleted,
-                cutoff,
                 directory,
+                maxFolderBytes,
                 failed);
         }
     }
+
+    private static int CompareOldestFirst(LogFileSize left, LogFileSize right)
+    {
+        var created = left.CreatedLocal.CompareTo(right.CreatedLocal);
+
+        if (created != 0)
+        {
+            return created;
+        }
+
+        var sequence = left.Sequence.CompareTo(right.Sequence);
+
+        if (sequence != 0)
+        {
+            return sequence;
+        }
+
+        return string.Compare(left.FileName, right.FileName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private sealed record LogFileSize(
+        string Path,
+        string FileName,
+        long Length,
+        DateTime CreatedLocal,
+        int Sequence);
 }

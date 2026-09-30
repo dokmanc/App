@@ -17,17 +17,33 @@ public class LogsModel : PageModel
     private readonly ILogViewerService logViewerService;
     private readonly string? repositoryRoot;
     private readonly string logDirectory;
-    private readonly int retainedDays;
+    private readonly long maxFolderKB;
+    private readonly long maxFileKB;
 
     public LogsModel(ILogViewerService logViewerService, IOptions<LogFileOptions> logFileOptions)
     {
         this.logViewerService = logViewerService;
         this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
         this.logDirectory = logFileOptions.Value.Directory;
-        this.retainedDays = logFileOptions.Value.RetainedDays;
+        this.maxFolderKB = logFileOptions.Value.MaxFolderKB;
+        this.maxFileKB = logFileOptions.Value.MaxFileKB;
     }
 
-    public int RetainedDays => this.retainedDays;
+    public string MaxFileSizeLabel => FormatKilobytes(this.maxFileKB);
+
+    public string MaxFolderSizeLabel => FormatKilobytes(this.maxFolderKB);
+
+    private static string FormatKilobytes(long kilobytes)
+    {
+        const long kilobytesPerMegabyte = 1024;
+
+        if (kilobytes > 0 && kilobytes % kilobytesPerMegabyte == 0)
+        {
+            return $"{kilobytes / kilobytesPerMegabyte} MB";
+        }
+
+        return $"{kilobytes} KB";
+    }
 
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Log file")]
@@ -94,7 +110,7 @@ public class LogsModel : PageModel
     {
         var fileName = Path.GetFileName(logFile);
 
-        if (!LogFileNames.TryParse(fileName, out _))
+        if (!LogFileNames.TryParse(fileName, out DateOnly _))
         {
             return NotFound();
         }
