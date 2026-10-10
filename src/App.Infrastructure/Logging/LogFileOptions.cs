@@ -8,11 +8,11 @@ public sealed class LogFileOptions
 
     public const long DefaultMaxFolderKB = 75L * 1024;
 
-    public long MaxFolderKB { get; set; } = DefaultMaxFolderKB;
+    public long MaxFolderKb { get; set; } = DefaultMaxFolderKB;
 
     public const long DefaultMaxFileKB = 3072;
 
-    public long MaxFileKB { get; set; } = DefaultMaxFileKB;
+    public long MaxFileKb { get; set; } = DefaultMaxFileKB;
 
     /// <summary>
     /// GitHub repository root, e.g. https://github.com/dokmanc/App

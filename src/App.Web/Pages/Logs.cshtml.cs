@@ -25,8 +25,8 @@ public class LogsModel : PageModel
         this.logViewerService = logViewerService;
         this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
         this.logDirectory = logFileOptions.Value.Directory;
-        this.maxFolderKB = logFileOptions.Value.MaxFolderKB;
-        this.maxFileKB = logFileOptions.Value.MaxFileKB;
+        this.maxFolderKB = logFileOptions.Value.MaxFolderKb;
+        this.maxFileKB = logFileOptions.Value.MaxFileKb;
     }
 
     public string MaxFileSizeLabel => FormatKilobytes(this.maxFileKB);

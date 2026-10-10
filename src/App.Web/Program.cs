@@ -13,37 +13,26 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    var builder = WebApplication.CreateBuilder(args);
+    WebApplicationBuilder? webApplicationBuilder = WebApplication.CreateBuilder(args);
 
-    var minimumLevelSwitch = LoggingLevelControl.CreateSwitch(builder.Configuration);
-    builder.Services.AddSingleton(minimumLevelSwitch);
+    var minimumLevelSwitch = LoggingLevelControl.CreateSwitch(webApplicationBuilder.Configuration);
+    webApplicationBuilder.Services.AddSingleton(minimumLevelSwitch);
 
     var buildInfo = new BuildInfo(
-        CommitSha.Resolve(builder.Environment.ContentRootPath),
-        SolutionBuildStamp.Resolve(builder.Environment.ContentRootPath));
+        CommitSha.Resolve(webApplicationBuilder.Environment.ContentRootPath),
+        SolutionBuildStamp.Resolve(webApplicationBuilder.Environment.ContentRootPath));
         
-    builder.Services.AddSingleton(buildInfo);
+    webApplicationBuilder.Services.AddSingleton(buildInfo);
 
-    builder.Host.UseSerilog((context, services, loggerConfiguration) =>
+    webApplicationBuilder.Host.UseSerilog((HostBuilderContext hostBuilderContext, IServiceProvider iServiceProvider, LoggerConfiguration loggerConfiguration) =>
     {
-        var logDirectorySetting = context.Configuration[$"{LogFileOptions.SectionName}:Directory"] ?? "logs";
-        
-        var logDirectory = Path.IsPathRooted(logDirectorySetting)
-            ? logDirectorySetting
-            : Path.Combine(context.HostingEnvironment.ContentRootPath, logDirectorySetting);
-
+        LogFileOptions logFileOptions = iServiceProvider.GetRequiredService<IOptions<LogFileOptions>>().Value;
+        string logDirectory = logFileOptions.Directory;
         Directory.CreateDirectory(logDirectory);
-
-        var maxFileKB = context.Configuration.GetValue(
-            $"{LogFileOptions.SectionName}:MaxFileKB",
-            LogFileOptions.DefaultMaxFileKB);
-        var maxFolderKB = context.Configuration.GetValue(
-            $"{LogFileOptions.SectionName}:MaxFolderKB",
-            LogFileOptions.DefaultMaxFolderKB);
-        var roller = new LogFileRoller(logDirectory, maxFileKB, maxFolderKB);
+        LogFileRoller roller = new(logDirectory, logFileOptions.MaxFileKb, logFileOptions.MaxFolderKb);
 
         loggerConfiguration
-            .ReadFrom.Configuration(context.Configuration)
+            .ReadFrom.Configuration(hostBuilderContext.Configuration)
             .MinimumLevel.ControlledBy(minimumLevelSwitch)
             .Enrich.FromLogContext()
             .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
@@ -57,11 +46,11 @@ try
                 sinkMapCountLimit: 1);
     });
 
-    builder.Services.AddApplication();
-    builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
-    builder.Services.AddRazorPages();
+    webApplicationBuilder.Services.AddApplication();
+    webApplicationBuilder.Services.AddInfrastructure(webApplicationBuilder.Configuration, webApplicationBuilder.Environment.ContentRootPath);
+    webApplicationBuilder.Services.AddRazorPages();
 
-    var app = builder.Build();
+    var app = webApplicationBuilder.Build();
 
     Log.Information("Starting web host");
 
@@ -69,7 +58,7 @@ try
 
     LogFileRetention.TrimToBudget(
         logFileOptions.Directory,
-        (logFileOptions.MaxFolderKB > 0 ? logFileOptions.MaxFolderKB : LogFileOptions.DefaultMaxFolderKB) * 1024,
+        (logFileOptions.MaxFolderKb > 0 ? logFileOptions.MaxFolderKb : LogFileOptions.DefaultMaxFolderKB) * 1024,
         app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(LogFileRetention)));
 
     app.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(() =>

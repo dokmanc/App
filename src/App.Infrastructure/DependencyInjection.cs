@@ -23,6 +23,7 @@ public static class DependencyInjection
         });
 
         services.Configure<SqlFileOptions>(configuration.GetSection(SqlFileOptions.SectionName));
+
         services.PostConfigure<SqlFileOptions>(options =>
         {
             if (!Path.IsPathRooted(options.Directory))
