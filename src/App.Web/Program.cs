@@ -21,6 +21,7 @@ try
     var buildInfo = new BuildInfo(
         CommitSha.Resolve(builder.Environment.ContentRootPath),
         SolutionBuildStamp.Resolve(builder.Environment.ContentRootPath));
+        
     builder.Services.AddSingleton(buildInfo);
 
     builder.Host.UseSerilog((context, services, loggerConfiguration) =>

@@ -12,7 +12,7 @@ public static class DependencyInjection
                                                        IConfiguration configuration,
                                                        string contentRootPath)
     {
-        services.Configure<LogFileOptions>(configuration.GetSection(LogFileOptions.SectionName));
+        services.Configure<LogFileOptions>(configuration.GetSection(LogFileOptions.SectionName));                       // {NOTE} unfiled/8qMRYq18cHTkDWhs2GB6DH.md {EDIT} {DELETE}
 
         services.PostConfigure<LogFileOptions>(options =>
         {
