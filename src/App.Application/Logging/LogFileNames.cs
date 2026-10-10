@@ -4,13 +4,13 @@ namespace App.Application.Logging;
 
 public static class LogFileNames
 {
-    public const string Suffix = ".log.csv";
+    public const string  LogFileSuffix = ".log.csv";
     public const string DateFormat = "yyyy-MM-dd";
     public const string StampFormat = "yyyyMMdd-HHmm";
 
     public static string Create(DateTime createdLocal, int sequence = 0)
     {
-        var minute = new DateTime(
+        DateTime minute = new DateTime(
             createdLocal.Year,
             createdLocal.Month,
             createdLocal.Day,
@@ -19,14 +19,14 @@ public static class LogFileNames
             0,
             createdLocal.Kind);
 
-        var stamp = minute.ToString(StampFormat, CultureInfo.InvariantCulture);
+        string? stamp = minute.ToString(StampFormat, CultureInfo.InvariantCulture);
 
         if (sequence > 0)
         {
             stamp += "-" + sequence.ToString("000", CultureInfo.InvariantCulture);
         }
 
-        return stamp + Suffix;
+        return stamp + LogFileSuffix;
     }
 
     public static bool TryParse(string? fileName, out DateOnly date)
@@ -52,19 +52,19 @@ public static class LogFileNames
 
         fileName = Path.GetFileName(fileName);
 
-        if (!fileName.EndsWith(Suffix, StringComparison.OrdinalIgnoreCase))
+        if (!fileName.EndsWith(LogFileSuffix, StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
 
-        var token = fileName[..^Suffix.Length];
+        string token = fileName[..^LogFileSuffix.Length];
 
         if (DateOnly.TryParseExact(
                 token,
                 DateFormat,
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
-                out var legacyDate))
+                out DateOnly legacyDate))
         {
             stamp = new LogFileStamp(
                 legacyDate,
@@ -74,7 +74,7 @@ public static class LogFileNames
             return true;
         }
 
-        var parts = token.Split('-');
+        string[]? parts = token.Split('-');
 
         if (parts.Length is not (2 or 3) ||
             parts[0].Length != 8 ||
@@ -103,7 +103,7 @@ public static class LogFileNames
             return false;
         }
 
-        var sequence = 0;
+        int sequence = 0;
 
         if (parts.Length == 3)
         {
@@ -121,6 +121,7 @@ public static class LogFileNames
             date.ToDateTime(time),
             sequence,
             fileName);
+
         return true;
     }
 }

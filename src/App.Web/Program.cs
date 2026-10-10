@@ -5,6 +5,8 @@ using App.Infrastructure.Logging;
 using App.Web.Logging;
 using Serilog;
 using Serilog.Sinks.SystemConsole.Themes;
+using Serilog.Configuration;
+using Serilog.Events;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -38,8 +40,8 @@ try
             .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
             .WriteTo.Console(theme: AnsiConsoleTheme.Code)
             .WriteTo.Map(
-                keySelector: logEvent => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
-                configure: (fileName, writeTo) => writeTo.File(
+                keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
+                configure: (string fileName, LoggerSinkConfiguration writeTo) => writeTo.File(
                     formatter: new CsvTextFormatter(),
                     path: Path.Combine(logDirectory, fileName),
                     shared: true),
@@ -50,42 +52,39 @@ try
     webApplicationBuilder.Services.AddInfrastructure(webApplicationBuilder.Configuration, webApplicationBuilder.Environment.ContentRootPath);
     webApplicationBuilder.Services.AddRazorPages();
 
-    var app = webApplicationBuilder.Build();
+    WebApplication? webApplication = webApplicationBuilder.Build();
 
     Log.Information("Starting web host");
 
-    LogFileOptions? logFileOptions = app.Services.GetRequiredService<IOptions<LogFileOptions>>().Value;
+    LogFileOptions? logFileOptions = webApplication.Services.GetRequiredService<IOptions<LogFileOptions>>().Value;
 
     LogFileRetention.TrimToBudget(
         logFileOptions.Directory,
         (logFileOptions.MaxFolderKb > 0 ? logFileOptions.MaxFolderKb : LogFileOptions.DefaultMaxFolderKB) * 1024,
-        app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(LogFileRetention)));
+        webApplication.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(LogFileRetention)));
 
-    app.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(() =>
+    webApplication.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(() =>
     {
         Log.Information("Stopping web host");
     });
-
-    //Log.Warning("Sample Warning");
-    //Log.Error("Sample Warning");
     
-    if (!app.Environment.IsDevelopment())
+    if (!webApplication.Environment.IsDevelopment())
     {
-        app.UseExceptionHandler("/Error");
-        app.UseHsts();
+        webApplication.UseExceptionHandler("/Error");
+        webApplication.UseHsts();
     }
 
-    app.UseLogCorrelation();
-    app.UseSerilogRequestLogging();
-    app.UseHttpsRedirection();
-    app.UseRouting();
-    app.UseAuthorization();
-    app.MapStaticAssets();
-    app.MapRazorPages().WithStaticAssets();
+    webApplication.UseLogCorrelation();
+    webApplication.UseSerilogRequestLogging();
+    webApplication.UseHttpsRedirection();
+    webApplication.UseRouting();
+    webApplication.UseAuthorization();
+    webApplication.MapStaticAssets();
+    webApplication.MapRazorPages().WithStaticAssets();
 
-    app.Lifetime.ApplicationStarted.Register(() =>
+    webApplication.Lifetime.ApplicationStarted.Register(() =>
     {
-        foreach (var url in app.Urls)
+        foreach (var url in webApplication.Urls)
         {
             Log.Information("Web host ready at {Url}", url);
             // Uncolored stdout so Cursor F5 can match serverReadyAction in Launch.json (Serilog ANSI is stripped in the UI only).
@@ -93,7 +92,7 @@ try
         }
     });
 
-    app.Run();
+    webApplication.Run();
 }
 catch (Exception ex)
 {

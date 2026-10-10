@@ -18,11 +18,11 @@ public static class LogFileRetention
             return;
         }
 
-        var files = new List<LogFileSize>(16);
+        List<LogFileSize> files = new List<LogFileSize>(16);
 
-        foreach (var path in Directory.EnumerateFiles(directory, "*.csv"))
+        foreach (string path in Directory.EnumerateFiles(directory, "*.csv"))
         {
-            var name = Path.GetFileName(path);
+            string? name = Path.GetFileName(path);
 
             if (!LogFileNames.TryParse(name, out LogFileStamp stamp))
             {
@@ -51,18 +51,18 @@ public static class LogFileRetention
 
         files.Sort(CompareOldestFirst);
 
-        var keepName = files[^1].FileName;
-        var total = 0L;
+        string keepName = files[^1].FileName;
+        long total = 0L;
 
-        foreach (var file in files)
+        foreach (LogFileSize file in files)
         {
             total += file.Length;
         }
 
-        var deleted = 0;
-        var failed = 0;
+        int deleted = 0;
+        int failed = 0;
 
-        foreach (var file in files)
+        foreach (LogFileSize file in files)
         {
             if (total <= maxFolderBytes)
             {
@@ -101,14 +101,14 @@ public static class LogFileRetention
 
     private static int CompareOldestFirst(LogFileSize left, LogFileSize right)
     {
-        var created = left.CreatedLocal.CompareTo(right.CreatedLocal);
+        int created = left.CreatedLocal.CompareTo(right.CreatedLocal);
 
         if (created != 0)
         {
             return created;
         }
 
-        var sequence = left.Sequence.CompareTo(right.Sequence);
+        int sequence = left.Sequence.CompareTo(right.Sequence);
 
         if (sequence != 0)
         {
