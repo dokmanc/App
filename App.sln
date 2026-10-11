@@ -24,6 +24,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.Tests", "tests\App.Tests\App.Tests.csproj", "{24AA320F-F1B4-4225-807A-6F090937FA91}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{DA74CFC6-574D-4797-9C6F-5B4E4F9374EF}"
+	ProjectSection(SolutionItems) = preProject
+		Documentation\possible-changes.md = Documentation\possible-changes.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -104,6 +109,7 @@ Global
 		{3FE66D9A-1958-4A79-1151-115A6F8D36CC} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{7F7944F2-6586-2F1E-8CC8-22F36E6068AE} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{24AA320F-F1B4-4225-807A-6F090937FA91} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{DA74CFC6-574D-4797-9C6F-5B4E4F9374EF} = {8F50843B-58AF-4768-B38B-BB0DA5260A47}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E7720399-F09E-4A3C-BB0E-0279DD6CB032}

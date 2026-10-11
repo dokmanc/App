@@ -1,0 +1,87 @@
+D:\Temp2\App\copilot-instructions.md
+
+
+# Copilot Instructions
+
+## Prefer explicit declaration types
+
+When declaring a variable, write the type on the declaration. Do not use `var` when the type has a name you can write. That includes locals, `foreach` variables, `using` declarations, and `out` parameters.
+
+```csharp
+// Bad
+var files = new List<LogFileSize>(16);
+foreach (var file in files)
+{
+    Save(file);
+}
+
+// Good
+List<LogFileSize> files = new(16);
+foreach (LogFileSize file in files)
+{
+    Save(file);
+}
+```
+
+Keep `var` when the type has no name you can write, as with anonymous types.
+
+```csharp
+var row = new { Name = file.Name, Length = file.Length };
+```
+
+
+## Instance field naming
+
+Do not prefix instance or static fields with an underscore. Use camelCase field names and refer to them with `this.` inside the type.
+
+```csharp
+// Bad
+private readonly IDbConnectionFactory _connectionFactory;
+
+public RateRepository(IDbConnectionFactory connectionFactory)
+{
+    _connectionFactory = connectionFactory;
+}
+
+// Good
+private readonly IDbConnectionFactory connectionFactory;
+
+public RateRepository(IDbConnectionFactory connectionFactory)
+{
+    this.connectionFactory = connectionFactory;
+    this.connectionFactory.OpenConnectionAsync();
+}
+```
+
+## Blank line before if and loops
+
+When generating or editing C#, put a blank line before an `if`, `for`, `foreach`, `while`, or `do` that follows another statement in the same block.
+
+Do not add that blank line when the if or loop is the first statement in the block. Do not insert a blank line between `else` and `if` in `else if`.
+
+```csharp
+// Bad
+int count = items.Count;
+
+if (count == 0)
+{
+    return;
+}
+foreach (var item in items)
+{
+    Save(item);
+}
+
+// Good
+int count = items.Count;
+
+if (count == 0)
+{
+    return;
+}
+
+foreach (int item in items)
+{
+    Save(item);
+}
+```
