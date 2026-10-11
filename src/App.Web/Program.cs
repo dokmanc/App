@@ -60,7 +60,7 @@ try
 
     LogFileRetention.TrimToBudget(
         logFileOptions.Directory,
-        (logFileOptions.MaxFolderKb > 0 ? logFileOptions.MaxFolderKb : LogFileOptions.DefaultMaxFolderKB) * 1024,
+        (logFileOptions.MaxFolderKb > 0 ? logFileOptions.MaxFolderKb : LogFileOptions.DefaultMaxFolderKb) * 1024,
         webApplication.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(LogFileRetention)));
 
     webApplication.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(() =>

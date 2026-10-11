@@ -13,12 +13,12 @@ public sealed class LogFileRoller
     private readonly object gate = new();
     private string? currentFileName;
 
-    public LogFileRoller(string directory, long maxFileKB, long maxFolderKB, ILogger? logger = null)
+    public LogFileRoller(string directory, long MaxFileKb, long MaxFolderKb, ILogger? logger = null)
     {
         this.directory = directory;
-        long fileKB = maxFileKB > 0 ? maxFileKB : LogFileOptions.DefaultMaxFileKB;
+        long fileKB = MaxFileKb > 0 ? MaxFileKb : LogFileOptions.DefaultMaxFileKb;
         this.maxFileBytes = fileKB * 1024;
-        long folderKB = maxFolderKB > 0 ? maxFolderKB : LogFileOptions.DefaultMaxFolderKB;
+        long folderKB = MaxFolderKb > 0 ? MaxFolderKb : LogFileOptions.DefaultMaxFolderKb;
         this.maxFolderBytes = folderKB * 1024;
         this.logger = logger ?? NullLogger.Instance;
         this.currentFileName = FindResumableFileName();

@@ -77,7 +77,7 @@ public static class LogFileNames
 
     /// <summary>
     /// Tries to parse a log file name and extract the timestamp and sequence. The log file name is
-    /// yyyyMMdd-HHmm[-N+].log.csv, where N+ is an optional sequence of digits, or the legacy form yyyy-MM-dd.log.csv.
+    /// yyyyMMdd-HHmm[-N+].log.csv, where N+ is an optional sequence of digits.
     /// If parsing succeeds, the extracted stamp is returned in the out parameter. Sequence is the numeric value, or 0 when the name has no sequence.
     /// </summary>
     /// <param name="fileName">The log file name to parse.</param>
@@ -103,21 +103,6 @@ public static class LogFileNames
         }
 
         string token = fileName[..^LogFileSuffix.Length];                                                               // {NOTE} unfiled/vJKT1UrErXqc4BZJFyRJka.md {EDIT} {DELETE}
-
-        if (DateOnly.TryParseExact(
-                token,
-                DateFormat,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out DateOnly legacyDate))
-        {
-            stamp = new LogFileStamp(
-                legacyDate,
-                legacyDate.ToDateTime(TimeOnly.MinValue),                                                               // {NOTE} unfiled/55xAnMENsbd1og3dtwR7iv.md {EDIT} {DELETE}
-                0,
-                fileName);
-            return true;
-        }
 
         string[]? parts = token.Split('-');
 

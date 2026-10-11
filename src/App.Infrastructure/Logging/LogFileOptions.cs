@@ -6,13 +6,13 @@ public sealed class LogFileOptions
 
     public string Directory { get; set; } = "logs";
 
-    public const long DefaultMaxFolderKB = 75L * 1024;
+    public const long DefaultMaxFolderKb = 75L * 1024;
 
-    public long MaxFolderKb { get; set; } = DefaultMaxFolderKB;
+    public long MaxFolderKb { get; set; } = DefaultMaxFolderKb;
 
-    public const long DefaultMaxFileKB = 3072;
+    public const long DefaultMaxFileKb = 3072;
 
-    public long MaxFileKb { get; set; } = DefaultMaxFileKB;
+    public long MaxFileKb { get; set; } = DefaultMaxFileKb;
 
     /// <summary>
     /// GitHub repository root, e.g. https://github.com/dokmanc/App
