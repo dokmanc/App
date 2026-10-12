@@ -17,21 +17,21 @@ public class LogsModel : PageModel
     private readonly ILogViewerService logViewerService;
     private readonly string? repositoryRoot;
     private readonly string logDirectory;
-    private readonly long maxFolderKB;
-    private readonly long maxFileKB;
+    private readonly long MaxFolderKb;
+    private readonly long MaxFileKb;
 
     public LogsModel(ILogViewerService logViewerService, IOptions<LogFileOptions> logFileOptions)
     {
         this.logViewerService = logViewerService;
         this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
         this.logDirectory = logFileOptions.Value.Directory;
-        this.maxFolderKB = logFileOptions.Value.MaxFolderKB;
-        this.maxFileKB = logFileOptions.Value.MaxFileKB;
+        this.MaxFolderKb = logFileOptions.Value.MaxFolderKb;
+        this.MaxFileKb = logFileOptions.Value.MaxFileKb;
     }
 
-    public string MaxFileSizeLabel => FormatKilobytes(this.maxFileKB);
+    public string MaxFileSizeLabel => FormatKilobytes(this.MaxFileKb);
 
-    public string MaxFolderSizeLabel => FormatKilobytes(this.maxFolderKB);
+    public string MaxFolderSizeLabel => FormatKilobytes(this.MaxFolderKb);
 
     private static string FormatKilobytes(long kilobytes)
     {
@@ -109,11 +109,6 @@ public class LogsModel : PageModel
     public IActionResult OnGetDownload(string? logFile)
     {
         var fileName = Path.GetFileName(logFile);
-
-        if (!LogFileNames.TryParse(fileName, out DateOnly _))
-        {
-            return NotFound();
-        }
 
         var path = Path.Combine(this.logDirectory, fileName!);
 

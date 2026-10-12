@@ -34,7 +34,6 @@ public sealed class CsvLogReader : ILogReader
             }
 
             files.Add(new LogFileDto(
-                stamp.Date,
                 stamp.CreatedLocal,
                 stamp.Sequence,
                 stamp.FileName));
@@ -50,11 +49,6 @@ public sealed class CsvLogReader : ILogReader
     public Task<IReadOnlyList<LogEntryDto>> ReadAsync(string fileName, CancellationToken cancellationToken = default)
     {
         fileName = Path.GetFileName(fileName);
-
-        if (!LogFileNames.TryParse(fileName, out DateOnly _))
-        {
-            return Task.FromResult<IReadOnlyList<LogEntryDto>>([]);
-        }
 
         var path = Path.Combine(this.options.Directory, fileName);
 

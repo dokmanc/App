@@ -13,23 +13,34 @@ public sealed class LogFileRoller
     private readonly object gate = new();
     private string? currentFileName;
 
-    public LogFileRoller(string directory, long maxFileKB, long maxFolderKB, ILogger? logger = null)
+    public LogFileRoller(string directory, long MaxFileKb, long MaxFolderKb, ILogger? logger = null)
     {
         this.directory = directory;
-        var fileKB = maxFileKB > 0 ? maxFileKB : LogFileOptions.DefaultMaxFileKB;
+        long fileKB = MaxFileKb > 0 ? MaxFileKb : LogFileOptions.DefaultMaxFileKb;
         this.maxFileBytes = fileKB * 1024;
-        var folderKB = maxFolderKB > 0 ? maxFolderKB : LogFileOptions.DefaultMaxFolderKB;
+        long folderKB = MaxFolderKb > 0 ? MaxFolderKb : LogFileOptions.DefaultMaxFolderKb;
         this.maxFolderBytes = folderKB * 1024;
         this.logger = logger ?? NullLogger.Instance;
         this.currentFileName = FindResumableFileName();
     }
 
+    /// <summary>
+    /// Resolves the log file name for the given local event time, creating a new file if necessary.
+    /// </summary>
+    /// <param name="eventLocal">The local time of the event.</param>
+    /// <returns>The resolved log file name.</returns>
+    /// <exception cref="ArgumentException">Thrown if the provided DateTime is not local.</exception>
     public string ResolveKey(DateTime eventLocal)
     {
+        if (eventLocal.Kind != DateTimeKind.Local)
+        {
+            throw new ArgumentException("Parameter must be a local time.", nameof(eventLocal));
+        }
+
         lock (this.gate)
         {
             if (this.currentFileName is not null &&
-                GetLength(this.currentFileName) < this.maxFileBytes)
+                GetFileByteLength(this.currentFileName) < this.maxFileBytes)
             {
                 return this.currentFileName;
             }
@@ -49,9 +60,9 @@ public sealed class LogFileRoller
 
         LogFileStamp? newest = null;
 
-        foreach (var path in Directory.EnumerateFiles(this.directory, "*.csv"))
+        foreach (string path in Directory.EnumerateFiles(this.directory, "*.csv"))
         {
-            var fileName = Path.GetFileName(path);
+            string? fileName = Path.GetFileName(path);
 
             if (!LogFileNames.TryParse(fileName, out LogFileStamp stamp))
             {
@@ -66,7 +77,7 @@ public sealed class LogFileRoller
             }
         }
 
-        if (newest is null || GetLength(newest.FileName) >= this.maxFileBytes)
+        if (newest is null || GetFileByteLength(newest.FileName) >= this.maxFileBytes)
         {
             return null;
         }
@@ -76,7 +87,7 @@ public sealed class LogFileRoller
 
     private string CreateNewFileName(DateTime eventLocal)
     {
-        var created = new DateTime(
+        DateTime created = new DateTime(
             eventLocal.Year,
             eventLocal.Month,
             eventLocal.Day,
@@ -84,19 +95,13 @@ public sealed class LogFileRoller
             eventLocal.Minute,
             0,
             eventLocal.Kind);
-        var sequence = 0;
+        int sequence = 0;
 
         while (true)
         {
-            if (sequence > 999)
-            {
-                created = created.AddMinutes(1);
-                sequence = 0;
-            }
-
             var name = LogFileNames.Create(created, sequence);
 
-            if (GetLength(name) < this.maxFileBytes)
+            if (GetFileByteLength(name) < this.maxFileBytes)
             {
                 return name;
             }
@@ -105,9 +110,9 @@ public sealed class LogFileRoller
         }
     }
 
-    private long GetLength(string fileName)
+    private long GetFileByteLength(string fileName)
     {
-        var path = Path.Combine(this.directory, fileName);
+        string? path = Path.Combine(this.directory, fileName);
 
         try
         {
