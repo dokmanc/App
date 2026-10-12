@@ -53,29 +53,6 @@ public static class LogFileNames
     }
 
     /// <summary>
-    /// Tries to parse a log file name and extract the date. THe log file name is expected to be in the format
-    /// yyyyMMdd-HHmm-NNN.log.csv or yyyy-MM-dd.log.csv. If the parsing succeeds, the extracted date is returned in the
-    /// out parameter.
-    /// </summary>
-    /// <param name="fileName">The log file name to parse.</param>
-    /// <param name="date">
-    /// When this method returns, contains the extracted date if the parsing succeeded, or the default value if the
-    /// parsing failed.
-    /// </param>
-    /// <returns>true if the parsing succeeded; otherwise, false.</returns>
-    public static bool TryParse(string? fileName, out DateOnly date)
-    {
-        if (TryParse(fileName, out LogFileStamp stamp))
-        {
-            date = stamp.Date;
-            return true;
-        }
-
-        date = default;
-        return false;
-    }
-
-    /// <summary>
     /// Tries to parse a log file name and extract the timestamp and sequence. The log file name is
     /// yyyyMMdd-HHmm[-N+].log.csv, where N+ is an optional sequence of digits.
     /// If parsing succeeds, the extracted stamp is returned in the out parameter. Sequence is the numeric value, or 0 when the name has no sequence.
@@ -147,7 +124,6 @@ public static class LogFileNames
         }
 
         stamp = new LogFileStamp(
-            date,
             date.ToDateTime(time),
             sequence,
             fileName);

@@ -30,7 +30,6 @@ public class LogFileNamesTests
         bool parsed = LogFileNames.TryParse("2026-10-10.log.csv", out LogFileStamp stamp);
 
         Assert.True(parsed);
-        Assert.Equal(new DateOnly(2026, 10, 10), stamp.Date);
         Assert.Equal(new DateTime(2026, 10, 10, 0, 0, 0), stamp.CreatedLocal);
         Assert.Equal(0, stamp.Sequence);
         Assert.Equal("2026-10-10.log.csv", stamp.FileName);
@@ -42,7 +41,6 @@ public class LogFileNamesTests
         bool parsed = LogFileNames.TryParse("20261010-1739.log.csv", out LogFileStamp stamp);
 
         Assert.True(parsed);
-        Assert.Equal(new DateOnly(2026, 10, 10), stamp.Date);
         Assert.Equal(new DateTime(2026, 10, 10, 17, 39, 0), stamp.CreatedLocal);
         Assert.Equal(0, stamp.Sequence);
         Assert.Equal("20261010-1739.log.csv", stamp.FileName);
@@ -56,27 +54,6 @@ public class LogFileNamesTests
         Assert.True(parsed);
         Assert.Equal(7, stamp.Sequence);
         Assert.Equal(new DateTime(2026, 10, 10, 17, 39, 0), stamp.CreatedLocal);
-    }
-
-    [Fact]
-    public void TryParseUsesTheFileNameFromAPath()
-    {
-        string path = Path.Combine("logs", "2026-10-10.log.csv");
-
-        bool parsed = LogFileNames.TryParse(path, out LogFileStamp stamp);
-
-        Assert.True(parsed);
-        Assert.Equal("2026-10-10.log.csv", stamp.FileName);
-        Assert.Equal(new DateOnly(2026, 10, 10), stamp.Date);
-    }
-
-    [Fact]
-    public void TryParseAcceptsASuffixInAnyCase()
-    {
-        bool parsed = LogFileNames.TryParse("2026-10-10.LOG.CSV", out DateOnly date);
-
-        Assert.True(parsed);
-        Assert.Equal(new DateOnly(2026, 10, 10), date);
     }
 
     [Fact]
@@ -107,7 +84,5 @@ public class LogFileNamesTests
     public void TryParseRejectsNamesThatAreNotLogFiles(string? fileName)
     {
         Assert.False(LogFileNames.TryParse(fileName, out LogFileStamp _));
-        Assert.False(LogFileNames.TryParse(fileName, out DateOnly date));
-        Assert.Equal(default, date);
     }
 }

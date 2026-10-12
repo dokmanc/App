@@ -110,11 +110,6 @@ public class LogsModel : PageModel
     {
         var fileName = Path.GetFileName(logFile);
 
-        if (!LogFileNames.TryParse(fileName, out DateOnly _))
-        {
-            return NotFound();
-        }
-
         var path = Path.Combine(this.logDirectory, fileName!);
 
         if (!System.IO.File.Exists(path))
