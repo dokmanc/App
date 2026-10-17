@@ -16,7 +16,7 @@ internal static class LogCorrelation
     {
         return app.Use(async (httpContext, next) =>
         {
-            var sessionId = EnsureSessionId(httpContext);
+            string sessionId = EnsureSessionId(httpContext);
 
             using (LogContext.PushProperty("RequestId", httpContext.TraceIdentifier))
             using (LogContext.PushProperty("SessionId", sessionId))
@@ -28,13 +28,13 @@ internal static class LogCorrelation
 
     private static string EnsureSessionId(HttpContext httpContext)
     {
-        if (httpContext.Request.Cookies.TryGetValue(SessionCookieName, out var existing) &&
-            Guid.TryParseExact(existing, "N", out var parsed))
+        if (httpContext.Request.Cookies.TryGetValue(SessionCookieName, out string? existing) &&
+            Guid.TryParseExact(existing, "N", out Guid parsed))
         {
             return parsed.ToString("N");
         }
 
-        var sessionId = Guid.NewGuid().ToString("N");
+        string sessionId = Guid.NewGuid().ToString("N");
         httpContext.Response.Cookies.Append(
             SessionCookieName,
             sessionId,

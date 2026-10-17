@@ -30,19 +30,19 @@ public sealed class RateRepository : IRateRepository
         string? nameFilter,
         CancellationToken cancellationToken = default)
     {
-        var sql = Script(SqlScripts.RateList);
+        string sql = Script(SqlScripts.RateList);
 
-        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
-        var rows = await connection.QueryAsync<RateRow>(
+        IEnumerable<RateRow> rows = await connection.QueryAsync<RateRow>(
             new CommandDefinition(sql, new { nameFilter }, cancellationToken: cancellationToken));
 
-        var rates = new List<Rate>();
-        var unkeyed = 0;
+        List<Rate> rates = new();
+        int unkeyed = 0;
 
-        foreach (var row in rows)
+        foreach (RateRow row in rows)
         {
-            var rate = row.ToRate();
+            Rate? rate = row.ToRate();
 
             if (rate is null)
             {
@@ -60,11 +60,11 @@ public sealed class RateRepository : IRateRepository
         RateKey key,
         CancellationToken cancellationToken = default)
     {
-        var sql = Script(SqlScripts.RateFind);
+        string sql = Script(SqlScripts.RateFind);
 
-        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
-        var row = await connection.QueryFirstOrDefaultAsync<RateRow>(
+        RateRow? row = await connection.QueryFirstOrDefaultAsync<RateRow>(
             new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken));
 
         return row?.ToSnapshot();
@@ -72,9 +72,9 @@ public sealed class RateRepository : IRateRepository
 
     public async Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default)
     {
-        var sql = Script(SqlScripts.RateCount);
+        string sql = Script(SqlScripts.RateCount);
 
-        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         return await connection.ExecuteScalarAsync<int>(
             new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken));
@@ -85,12 +85,12 @@ public sealed class RateRepository : IRateRepository
         RateVersion version,
         CancellationToken cancellationToken = default)
     {
-        var sql = Script(SqlScripts.RateInsert);
+        string sql = Script(SqlScripts.RateInsert);
 
-        var parameters = RateParameters(rate);
+        DynamicParameters parameters = RateParameters(rate);
         parameters.Add("updatedAt", version.ToTimestamp(), DbType.DateTime);
 
-        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         try
         {
@@ -112,15 +112,15 @@ public sealed class RateRepository : IRateRepository
     {
         // UPD_TS in the predicate is the concurrency check: the row is written
         // only while it still holds the version the form was loaded with.
-        var sql = Script(SqlScripts.RateUpdate);
+        string sql = Script(SqlScripts.RateUpdate);
 
-        var parameters = RateParameters(rate);
+        DynamicParameters parameters = RateParameters(rate);
         parameters.Add("updatedAt", next.ToTimestamp(), DbType.DateTime);
         parameters.Add("originalName", originalKey.Name, DbType.String);
         parameters.Add("originalEffectiveDate", ToDateTime(originalKey.EffectiveDate), DbType.Date);
         parameters.Add("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
 
-        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         try
         {
@@ -140,12 +140,12 @@ public sealed class RateRepository : IRateRepository
     {
         // Same concurrency check as the update: the row goes only while it
         // still holds the version the confirmation was built from.
-        var sql = Script(SqlScripts.RateDelete);
+        string sql = Script(SqlScripts.RateDelete);
 
-        var parameters = KeyParameters(key);
+        DynamicParameters parameters = KeyParameters(key);
         parameters.Add("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
 
-        using var connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         return await connection.ExecuteAsync(
             new CommandDefinition(sql, parameters, cancellationToken: cancellationToken));
@@ -156,7 +156,7 @@ public sealed class RateRepository : IRateRepository
     // gives up the index the midnight constraint earned.
     private static DynamicParameters KeyParameters(RateKey key)
     {
-        var parameters = new DynamicParameters();
+        DynamicParameters parameters = new();
         parameters.Add("name", key.Name, DbType.String);
         parameters.Add("effectiveDate", ToDateTime(key.EffectiveDate), DbType.Date);
         return parameters;
@@ -164,7 +164,7 @@ public sealed class RateRepository : IRateRepository
 
     private static DynamicParameters RateParameters(Rate rate)
     {
-        var parameters = new DynamicParameters();
+        DynamicParameters parameters = new();
         parameters.Add("name", rate.Name, DbType.String);
         parameters.Add("amount", rate.Amount, DbType.Decimal);
         parameters.Add("effectiveDate", ToDateTime(rate.EffectiveDate), DbType.Date);

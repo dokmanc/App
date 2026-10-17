@@ -32,8 +32,8 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
                 $"Oracle connection string is not configured. Set Databases:{this.storeName}:ConnectionString in appsettings or user secrets.");
         }
 
-        var oracleConnection = new OracleConnection(this.connectionString);
-        var connection = new LoggingDbConnection(
+        OracleConnection oracleConnection = new(this.connectionString);
+        LoggingDbConnection connection = new(
             oracleConnection,
             this.loggerFactory.CreateLogger(typeof(LoggingDbConnection).FullName!),
             command =>

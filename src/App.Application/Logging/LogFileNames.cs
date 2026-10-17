@@ -4,7 +4,7 @@ namespace App.Application.Logging;
 
 public static class LogFileNames
 {
-    public const string  LogFileSuffix = ".log.csv";
+    public const string  LogFileSuffix = ".log.json";
     public const string DateFormat = "yyyy-MM-dd";
     public const string StampFormat = "yyyyMMdd-HHmm";
 
@@ -54,7 +54,7 @@ public static class LogFileNames
 
     /// <summary>
     /// Tries to parse a log file name and extract the timestamp and sequence. The log file name is
-    /// yyyyMMdd-HHmm[-N+].log.csv, where N+ is an optional sequence of digits.
+    /// yyyyMMdd-HHmm[-N+].log.json, where N+ is an optional sequence of digits.
     /// If parsing succeeds, the extracted stamp is returned in the out parameter. Sequence is the numeric value, or 0 when the name has no sequence.
     /// </summary>
     /// <param name="fileName">The log file name to parse.</param>
@@ -95,7 +95,7 @@ public static class LogFileNames
                 "yyyyMMdd",
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
-                out var date))
+                out DateOnly date))
         {
             return false;
         }
@@ -105,7 +105,7 @@ public static class LogFileNames
                 "HHmm",
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
-                out var time))
+                out TimeOnly time))
         {
             return false;
         }

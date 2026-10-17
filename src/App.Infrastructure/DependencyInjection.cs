@@ -38,7 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IHealthRepository, HealthRepository>();
         services.AddScoped<IRateRepository, RateRepository>();
         
-        services.AddSingleton<ILogReader, CsvLogReader>();
+        services.AddSingleton<ILogReader, JsonLogReader>();
 
         return services;
     }

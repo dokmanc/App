@@ -24,21 +24,21 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
                 $"SQL script '{storeName}/{scriptName}' is not a valid store or file name.");
         }
 
-        var path = Path.GetFullPath(Path.Combine(this.options.Directory, storeName, scriptName + ".sql"));
+        string path = Path.GetFullPath(Path.Combine(this.options.Directory, storeName, scriptName + ".sql"));
 
         if (!File.Exists(path))
         {
             throw new FileNotFoundException($"SQL script not found: {path}", path);
         }
 
-        var lastWrite = File.GetLastWriteTimeUtc(path);
+        DateTime lastWrite = File.GetLastWriteTimeUtc(path);
 
-        if (this.cache.TryGetValue(path, out var cached) && cached.LastWriteUtc == lastWrite)
+        if (this.cache.TryGetValue(path, out CachedScript? cached) && cached.LastWriteUtc == lastWrite)
         {
             return cached.Text;
         }
 
-        var text = File.ReadAllText(path);
+        string text = File.ReadAllText(path);
         this.cache[path] = new CachedScript(lastWrite, text);
         return text;
     }

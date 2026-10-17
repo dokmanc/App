@@ -67,13 +67,13 @@ public class AdminModel : PageModel
 
     public IActionResult OnPost()
     {
-        if (!LoggingLevelControl.TryParse(Level, out var parsed))
+        if (!LoggingLevelControl.TryParse(Level, out LogEventLevel parsed))
         {
             ModelState.AddModelError(nameof(Level), "Choose a valid log level.");
             return Page();
         }
 
-        var previous = this.levelSwitch.MinimumLevel;
+        LogEventLevel previous = this.levelSwitch.MinimumLevel;
         this.levelSwitch.MinimumLevel = LogEventLevel.Warning;
         Log.Warning("Minimum log level changed from {PreviousLevel} to {Level}", previous, parsed);
         this.levelSwitch.MinimumLevel = parsed;

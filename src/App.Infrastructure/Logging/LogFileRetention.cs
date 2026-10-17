@@ -20,7 +20,7 @@ public static class LogFileRetention
 
         List<LogFileSize> files = new List<LogFileSize>(16);
 
-        foreach (string path in Directory.EnumerateFiles(directory, "*.csv"))
+        foreach (string path in Directory.EnumerateFiles(directory, "*" + LogFileNames.LogFileSuffix))
         {
             string? name = Path.GetFileName(path);
 

@@ -1,0 +1,84 @@
+using System.Text;
+using Microsoft.Extensions.Options;
+using Serilog.Events;
+using Serilog.Formatting.Json;
+using Serilog.Parsing;
+using App.Application.Logging;
+using App.Infrastructure.Logging;
+
+namespace App.Tests.Logging;
+
+public class JsonLogReaderTests
+{
+    [Fact]
+    public async Task ReadAsyncMapsJsonFormatterOutput()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "app-json-logs-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+
+        try
+        {
+            DateTimeOffset timestamp = new DateTimeOffset(2026, 10, 17, 11, 13, 0, TimeSpan.FromHours(-4));
+            const string sql = "select \"id\"\r\nfrom t";
+            InvalidOperationException exception = new InvalidOperationException("bad \"thing\"");
+            LogEvent logEvent = new LogEvent(
+                timestamp,
+                LogEventLevel.Error,
+                exception,
+                new MessageTemplateParser().Parse("Executed {Sql}"),
+                [
+                    new LogEventProperty("Sql", new ScalarValue(sql)),
+                    new LogEventProperty("ElapsedSeconds", new ScalarValue(1.5d)),
+                    new LogEventProperty("CallerLine", new ScalarValue(42)),
+                    new LogEventProperty("CallerMethod", new ScalarValue("ListAsync")),
+                    new LogEventProperty("CallerFile", new ScalarValue("src/App.Infrastructure/Data/RateRepository.cs")),
+                    new LogEventProperty("SourceContext", new ScalarValue("RateRepository")),
+                    new LogEventProperty("RequestId", new ScalarValue("req-1")),
+                    new LogEventProperty("SessionId", new ScalarValue("sess-1")),
+                    new LogEventProperty("Commit", new ScalarValue("abc123")),
+                    new LogEventProperty("Parameters", new ScalarValue(null)),
+                    new LogEventProperty("Extra", new ScalarValue("kept-in-file"))
+                ]);
+
+            StringWriter buffer = new StringWriter();
+            new JsonFormatter(renderMessage: true).Format(logEvent, buffer);
+            string formatted = buffer.ToString();
+
+            string fileName = LogFileNames.Create(new DateTime(2026, 10, 17, 11, 13, 45, DateTimeKind.Local));
+            await File.WriteAllTextAsync(
+                Path.Combine(directory, fileName),
+                formatted + "not-json" + Environment.NewLine + Environment.NewLine,
+                Encoding.UTF8);
+
+            Assert.Contains("\"Extra\":\"kept-in-file\"", formatted, StringComparison.Ordinal);
+
+            JsonLogReader reader = new JsonLogReader(new LogFileOptionsStub(new LogFileOptions { Directory = directory }));
+            IReadOnlyList<LogEntryDto> entries = await reader.ReadAsync(fileName);
+
+            LogEntryDto entry = Assert.Single(entries);
+            Assert.Equal(timestamp, entry.Timestamp);
+            Assert.Equal(nameof(LogEventLevel.Error), entry.Level);
+            Assert.Equal(logEvent.MessageTemplate.Render(logEvent.Properties), entry.Message);
+            Assert.Equal(exception.ToString(), entry.Exception);
+            Assert.Equal("RateRepository", entry.SourceContext);
+            Assert.Equal(sql, entry.Sql);
+            Assert.Equal(1.5d, entry.ElapsedSeconds);
+            Assert.Null(entry.Parameters);
+            Assert.Equal("ListAsync", entry.CallerMethod);
+            Assert.Equal("src/App.Infrastructure/Data/RateRepository.cs", entry.CallerFile);
+            Assert.Equal(42, entry.CallerLine);
+            Assert.Equal("req-1", entry.RequestId);
+            Assert.Equal("sess-1", entry.SessionId);
+            Assert.Equal("abc123", entry.Commit);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private sealed class LogFileOptionsStub(LogFileOptions value) : IOptions<LogFileOptions>
+    {
+        public LogFileOptions Value { get; } = value;
+    }
+}

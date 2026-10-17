@@ -4,9 +4,11 @@ using App.Infrastructure;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
 using Serilog;
+using Serilog.Formatting.Json;
 using Serilog.Sinks.SystemConsole.Themes;
 using Serilog.Configuration;
 using Serilog.Events;
+using Serilog.Core;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -17,10 +19,10 @@ try
 {
     WebApplicationBuilder? webApplicationBuilder = WebApplication.CreateBuilder(args);
 
-    var minimumLevelSwitch = LoggingLevelControl.CreateSwitch(webApplicationBuilder.Configuration);
+    LoggingLevelSwitch minimumLevelSwitch = LoggingLevelControl.CreateSwitch(webApplicationBuilder.Configuration);
     webApplicationBuilder.Services.AddSingleton(minimumLevelSwitch);
 
-    var buildInfo = new BuildInfo(
+    BuildInfo buildInfo = new(
         CommitSha.Resolve(webApplicationBuilder.Environment.ContentRootPath),
         SolutionBuildStamp.Resolve(webApplicationBuilder.Environment.ContentRootPath));
         
@@ -31,7 +33,12 @@ try
         LogFileOptions logFileOptions = iServiceProvider.GetRequiredService<IOptions<LogFileOptions>>().Value;
         string logDirectory = logFileOptions.Directory;
         Directory.CreateDirectory(logDirectory);
-        LogFileRoller roller = new(logDirectory, logFileOptions.MaxFileKb, logFileOptions.MaxFolderKb);
+
+        LogFileRoller roller = new(
+            logDirectory,
+            logFileOptions.MaxFileKb,
+            logFileOptions.MaxFolderKb,
+            new LiveSerilogLogger<LogFileRoller>());
 
         loggerConfiguration
             .ReadFrom.Configuration(hostBuilderContext.Configuration)
@@ -42,7 +49,7 @@ try
             .WriteTo.Map(
                 keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
                 configure: (string fileName, LoggerSinkConfiguration writeTo) => writeTo.File(
-                    formatter: new CsvTextFormatter(),
+                    formatter: new JsonFormatter(renderMessage: true),
                     path: Path.Combine(logDirectory, fileName),
                     shared: true),
                 sinkMapCountLimit: 1);
@@ -84,7 +91,7 @@ try
 
     webApplication.Lifetime.ApplicationStarted.Register(() =>
     {
-        foreach (var url in webApplication.Urls)
+        foreach (string url in webApplication.Urls)
         {
             Log.Information("Web host ready at {Url}", url);
             // Uncolored stdout so Cursor F5 can match serverReadyAction in Launch.json (Serilog ANSI is stripped in the UI only).

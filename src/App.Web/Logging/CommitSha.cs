@@ -7,7 +7,7 @@ internal static class CommitSha
 {
     public static string? Resolve(string workingDirectory)
     {
-        if (TryReadGitHead(workingDirectory, out var sha))
+        if (TryReadGitHead(workingDirectory, out string? sha))
         {
             return sha;
         }
@@ -34,7 +34,7 @@ internal static class CommitSha
 
         try
         {
-            var start = new ProcessStartInfo("git", "rev-parse HEAD")
+            ProcessStartInfo start = new("git", "rev-parse HEAD")
             {
                 WorkingDirectory = workingDirectory,
                 RedirectStandardOutput = true,
@@ -42,14 +42,14 @@ internal static class CommitSha
                 CreateNoWindow = true
             };
 
-            using var process = Process.Start(start);
+            using Process? process = Process.Start(start);
 
             if (process is null)
             {
                 return false;
             }
 
-            var output = process.StandardOutput.ReadToEnd().Trim();
+            string output = process.StandardOutput.ReadToEnd().Trim();
             process.WaitForExit();
 
             if (process.ExitCode == 0 && IsSha(output))
@@ -69,7 +69,7 @@ internal static class CommitSha
     private static bool TryReadAssemblySha(out string? sha)
     {
         sha = null;
-        var informational = Assembly.GetExecutingAssembly()
+        string? informational = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
             ?.InformationalVersion;
 
@@ -78,14 +78,14 @@ internal static class CommitSha
             return false;
         }
 
-        var plus = informational.LastIndexOf('+');
+        int plus = informational.LastIndexOf('+');
 
         if (plus < 0 || plus == informational.Length - 1)
         {
             return false;
         }
 
-        var suffix = informational[(plus + 1)..];
+        string suffix = informational[(plus + 1)..];
 
         if (!IsSha(suffix))
         {
@@ -98,7 +98,7 @@ internal static class CommitSha
 
     private static bool HasGitDirectory(string startDirectory)
     {
-        var directory = new DirectoryInfo(startDirectory);
+        DirectoryInfo? directory = new(startDirectory);
 
         while (directory is not null)
         {

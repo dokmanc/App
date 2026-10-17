@@ -44,8 +44,8 @@ public class EditModel : PageModel
             return Page();
         }
 
-        var key = new RateKey(name, effectiveDate.Value);
-        var snapshot = await this.rateService.GetRateAsync(key, cancellationToken);
+        RateKey key = new(name, effectiveDate.Value);
+        RateSnapshot? snapshot = await this.rateService.GetRateAsync(key, cancellationToken);
 
         if (snapshot is null)
         {
@@ -64,14 +64,14 @@ public class EditModel : PageModel
             return Page();
         }
 
-        var rate = Form.ToRate();
-        var result = Form.OriginalKey is { } originalKey
+        Rate rate = Form.ToRate();
+        RateSaveResult result = Form.OriginalKey is { } originalKey
             ? await this.rateService.UpdateAsync(originalKey, rate, Form.LoadedVersion, cancellationToken)
             : await this.rateService.CreateAsync(rate, cancellationToken);
 
         if (!result.Succeeded)
         {
-            foreach (var violation in result.Violations)
+            foreach (RateRuleViolation violation in result.Violations)
             {
                 ModelState.AddModelError($"{nameof(Form)}.{violation.Field}", violation.Message);
             }

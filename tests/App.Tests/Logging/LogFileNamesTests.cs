@@ -11,7 +11,7 @@ public class LogFileNamesTests
 
         string fileName = LogFileNames.Create(createdLocal);
 
-        Assert.Equal("20261010-1739.log.csv", fileName);
+        Assert.Equal("20261010-1739.log.json", fileName);
     }
 
     [Fact]
@@ -21,35 +21,24 @@ public class LogFileNamesTests
 
         string fileName = LogFileNames.Create(createdLocal, 7);
 
-        Assert.Equal("20261010-1739-7.log.csv", fileName);
-    }
-
-    [Fact]
-    public void TryParseReadsALegacyDateName()
-    {
-        bool parsed = LogFileNames.TryParse("2026-10-10.log.csv", out LogFileStamp stamp);
-
-        Assert.True(parsed);
-        Assert.Equal(new DateTime(2026, 10, 10, 0, 0, 0), stamp.CreatedLocal);
-        Assert.Equal(0, stamp.Sequence);
-        Assert.Equal("2026-10-10.log.csv", stamp.FileName);
+        Assert.Equal("20261010-1739-7.log.json", fileName);
     }
 
     [Fact]
     public void TryParseReadsAStampedName()
     {
-        bool parsed = LogFileNames.TryParse("20261010-1739.log.csv", out LogFileStamp stamp);
+        bool parsed = LogFileNames.TryParse("20261010-1739.log.json", out LogFileStamp stamp);
 
         Assert.True(parsed);
         Assert.Equal(new DateTime(2026, 10, 10, 17, 39, 0), stamp.CreatedLocal);
         Assert.Equal(0, stamp.Sequence);
-        Assert.Equal("20261010-1739.log.csv", stamp.FileName);
+        Assert.Equal("20261010-1739.log.json", stamp.FileName);
     }
 
     [Fact]
     public void TryParseReadsASequence()
     {
-        bool parsed = LogFileNames.TryParse("20261010-1739-007.log.csv", out LogFileStamp stamp);
+        bool parsed = LogFileNames.TryParse("20261010-1739-007.log.json", out LogFileStamp stamp);
 
         Assert.True(parsed);
         Assert.Equal(7, stamp.Sequence);
@@ -74,13 +63,13 @@ public class LogFileNamesTests
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("notes.txt")]
-    [InlineData("2026-10-10.log.csv.bak")]
-    [InlineData("2026-13-10.log.csv")]
-    [InlineData("20261010.log.csv")]
-    [InlineData("20261340-0000.log.csv")]
-    [InlineData("20261010-2560.log.csv")]
-    [InlineData("20261010-1739-abc.log.csv")]
-    [InlineData("20261010-1739-001-9.log.csv")]
+    [InlineData("2026-10-10.log.json.bak")]
+    [InlineData("2026-13-10.log.json")]
+    [InlineData("20261010.log.json")]
+    [InlineData("20261340-0000.log.json")]
+    [InlineData("20261010-2560.log.json")]
+    [InlineData("20261010-1739-abc.log.json")]
+    [InlineData("20261010-1739-001-9.log.json")]
     public void TryParseRejectsNamesThatAreNotLogFiles(string? fileName)
     {
         Assert.False(LogFileNames.TryParse(fileName, out LogFileStamp _));

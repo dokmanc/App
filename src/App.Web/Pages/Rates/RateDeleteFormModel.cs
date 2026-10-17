@@ -41,7 +41,7 @@ public sealed class RateDeleteFormModel
 
     public static RateDeleteFormModel FromSnapshot(RateSnapshot snapshot)
     {
-        var rate = snapshot.Rate;
+        Rate rate = snapshot.Rate;
 
         return new RateDeleteFormModel
         {

@@ -13,7 +13,14 @@ public sealed class LogFileRoller
     private readonly object gate = new();
     private string? currentFileName;
 
-    public LogFileRoller(string directory, long MaxFileKb, long MaxFolderKb, ILogger? logger = null)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LogFileRoller"/> class.
+    /// </summary>
+    /// <param name="directory">The directory where log files are stored.</param>
+    /// <param name="MaxFileKb">The maximum size of a single log file in kilobytes.</param>
+    /// <param name="MaxFolderKb">The maximum size of the log folder in kilobytes.</param>
+    /// <param name="logger">An optional logger instance.</param>
+    public LogFileRoller(string directory, long MaxFileKb, long MaxFolderKb, ILogger logger)
     {
         this.directory = directory;
         long fileKB = MaxFileKb > 0 ? MaxFileKb : LogFileOptions.DefaultMaxFileKb;
@@ -51,6 +58,11 @@ public sealed class LogFileRoller
         }
     }
 
+    /// <summary>
+    /// Finds the most recent log file that can be resumed/is under the maximum file size. Returns null if none is
+    /// found.
+    /// </summary>
+    /// <returns>The name of the resumable log file, or null if none is found.</returns>
     private string? FindResumableFileName()
     {
         if (!Directory.Exists(this.directory))
@@ -60,7 +72,7 @@ public sealed class LogFileRoller
 
         LogFileStamp? newest = null;
 
-        foreach (string path in Directory.EnumerateFiles(this.directory, "*.csv"))
+        foreach (string path in Directory.EnumerateFiles(this.directory, "*" + LogFileNames.LogFileSuffix))
         {
             string? fileName = Path.GetFileName(path);
 
@@ -85,6 +97,12 @@ public sealed class LogFileRoller
         return newest.FileName;
     }
 
+    /// <summary>
+    /// Creates a new log file name for the given local event time. If a file with the same timestamp already exists, it
+    /// will increment the sequence number until it finds a name that is under the maximum file size.
+    /// </summary>
+    /// <param name="eventLocal">The local time of the event.</param>
+    /// <returns>The name of the new log file.</returns>
     private string CreateNewFileName(DateTime eventLocal)
     {
         DateTime created = new DateTime(
@@ -99,7 +117,7 @@ public sealed class LogFileRoller
 
         while (true)
         {
-            var name = LogFileNames.Create(created, sequence);
+            string name = LogFileNames.Create(created, sequence);
 
             if (GetFileByteLength(name) < this.maxFileBytes)
             {
@@ -110,13 +128,18 @@ public sealed class LogFileRoller
         }
     }
 
+    /// <summary>
+    /// Gets the byte length of the specified file.
+    /// </summary>
+    /// <param name="fileName">The name of the file.</param>
+    /// <returns>The byte length of the file, or 0 if the file does not exist or cannot be accessed.</returns>
     private long GetFileByteLength(string fileName)
     {
         string? path = Path.Combine(this.directory, fileName);
 
         try
         {
-            var info = new FileInfo(path);
+            FileInfo info = new(path);
             return info.Exists ? info.Length : 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

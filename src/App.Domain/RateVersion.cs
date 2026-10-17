@@ -23,7 +23,7 @@ public readonly record struct RateVersion(long Ticks)
     /// </summary>
     public static RateVersion Stamp(DateTimeOffset now)
     {
-        var ticks = now.UtcDateTime.Ticks;
+        long ticks = now.UtcDateTime.Ticks;
         return new RateVersion(ticks - (ticks % TicksPerMicrosecond));
     }
 
@@ -37,7 +37,7 @@ public readonly record struct RateVersion(long Ticks)
     public string ToToken() => Ticks.ToString(CultureInfo.InvariantCulture);
 
     public static RateVersion Parse(string? token) =>
-        long.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out var ticks)
+        long.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out long ticks)
             ? new RateVersion(ticks)
             : None;
 }

@@ -76,10 +76,10 @@ else
                 </tr>
             </thead>
             <tbody>
-            @foreach (var rate in Model.Rates)
+            @foreach (Rate rate in Model.Rates)
             {
-                var effective = RateRules.Format(rate.EffectiveDate);
-                var cancel = rate.NeverCancels ? string.Empty : RateRules.Format(rate.CancelDate);
+                string effective = RateRules.Format(rate.EffectiveDate);
+                string cancel = rate.NeverCancels ? string.Empty : RateRules.Format(rate.CancelDate);
 
                 <tr>
                     <td class="text-break">@rate.Name</td>

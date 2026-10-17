@@ -12,14 +12,14 @@ internal static class DatabaseStoreRegistration
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var section = configuration.GetSection(SectionName);
-        var storeNames = new List<string>();
+        IConfigurationSection section = configuration.GetSection(SectionName);
+        List<string> storeNames = new();
 
-        foreach (var store in section.GetChildren())
+        foreach (IConfigurationSection store in section.GetChildren())
         {
-            var storeName = store.Key;
-            var provider = store["Provider"] ?? string.Empty;
-            var connectionString = store["ConnectionString"];
+            string storeName = store.Key;
+            string provider = store["Provider"] ?? string.Empty;
+            string? connectionString = store["ConnectionString"];
 
             storeNames.Add(storeName);
             services.AddKeyedSingleton<IDbConnectionFactory>(
@@ -41,7 +41,7 @@ internal static class DatabaseStoreRegistration
         string? connectionString,
         IServiceProvider services)
     {
-        var loggerFactory = services.GetRequiredService<ILoggerFactory>();
+        ILoggerFactory loggerFactory = services.GetRequiredService<ILoggerFactory>();
 
         return provider switch
         {

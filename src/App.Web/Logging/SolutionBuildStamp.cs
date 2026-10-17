@@ -8,7 +8,7 @@ internal static class SolutionBuildStamp
 
     public static DateTimeOffset? Resolve(string contentRootPath)
     {
-        if (TryRead(Path.Combine(AppContext.BaseDirectory, FileName), out var stamp))
+        if (TryRead(Path.Combine(AppContext.BaseDirectory, FileName), out DateTimeOffset? stamp))
         {
             return stamp;
         }
@@ -18,7 +18,7 @@ internal static class SolutionBuildStamp
             return stamp;
         }
 
-        var directory = new DirectoryInfo(contentRootPath);
+        DirectoryInfo? directory = new(contentRootPath);
 
         while (directory is not null)
         {
@@ -42,13 +42,13 @@ internal static class SolutionBuildStamp
             return false;
         }
 
-        var text = File.ReadAllText(path).Trim().Trim('\uFEFF');
+        string text = File.ReadAllText(path).Trim().Trim('\uFEFF');
 
         if (DateTimeOffset.TryParse(
             text,
             CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-            out var parsed))
+            out DateTimeOffset parsed))
         {
             stamp = parsed;
             return true;
