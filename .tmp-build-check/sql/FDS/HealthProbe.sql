@@ -1,1 +1,0 @@
-SELECT :probe FROM dual 
