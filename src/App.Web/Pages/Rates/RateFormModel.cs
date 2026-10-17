@@ -103,7 +103,7 @@ public sealed class RateFormModel : IValidatableObject
 
     public static RateFormModel FromSnapshot(RateSnapshot snapshot)
     {
-        var rate = snapshot.Rate;
+        Rate rate = snapshot.Rate;
 
         return new RateFormModel
         {

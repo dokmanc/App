@@ -33,8 +33,8 @@ public static class SqlHighlight
             return HtmlString.Empty;
         }
 
-        var builder = new StringBuilder(sql.Length + 64);
-        var last = 0;
+        StringBuilder builder = new(sql.Length + 64);
+        int last = 0;
 
         foreach (Match match in tokens.Matches(sql))
         {
@@ -43,7 +43,7 @@ public static class SqlHighlight
                 builder.Append(WebUtility.HtmlEncode(sql[last..match.Index]));
             }
 
-            var cssClass =
+            string cssClass =
                 match.Groups["comment"].Success ? "log-sql-comment" :
                 match.Groups["string"].Success ? "log-sql-string" :
                 match.Groups["param"].Success ? "log-sql-param" :

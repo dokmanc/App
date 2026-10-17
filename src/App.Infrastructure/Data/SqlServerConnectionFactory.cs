@@ -32,9 +32,9 @@ public sealed class SqlServerConnectionFactory : IDbConnectionFactory
                 $"SQL Server connection string is not configured. Set Databases:{this.storeName}:ConnectionString in appsettings or user secrets.");
         }
 
-        var sqlConnection = new SqlConnection(this.connectionString);
-        
-        var connection = new LoggingDbConnection(
+        SqlConnection sqlConnection = new(this.connectionString);
+
+        LoggingDbConnection connection = new(
             sqlConnection,
             this.loggerFactory.CreateLogger(typeof(LoggingDbConnection).FullName!));
 

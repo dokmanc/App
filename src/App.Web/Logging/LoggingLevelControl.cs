@@ -25,7 +25,7 @@ internal static class LoggingLevelControl
 
     private static LogEventLevel ReadConfiguredLevel(IConfiguration configuration)
     {
-        if (TryParse(configuration["Serilog:MinimumLevel:Default"], out var level))
+        if (TryParse(configuration["Serilog:MinimumLevel:Default"], out LogEventLevel level))
         {
             return level;
         }

@@ -19,7 +19,7 @@ public sealed class HealthRepository : IHealthRepository
 
     public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
-        var checks = this.factories
+        Task<DatabaseHealth>[] checks = this.factories
             .Select(factory => CheckOneAsync(factory, cancellationToken))
             .ToArray();
 
@@ -30,19 +30,19 @@ public sealed class HealthRepository : IHealthRepository
         IDbConnectionFactory factory,
         CancellationToken cancellationToken)
     {
-        var checkedAt = DateTimeOffset.UtcNow;
+        DateTimeOffset checkedAt = DateTimeOffset.UtcNow;
 
         try
         {
-            var probeSql = this.sql.Read(factory.StoreName, SqlScripts.HealthProbe);
-            using var connection = await factory.OpenConnectionAsync(cancellationToken);
+            string probeSql = this.sql.Read(factory.StoreName, SqlScripts.HealthProbe);
+            using System.Data.IDbConnection connection = await factory.OpenConnectionAsync(cancellationToken);
 
-            var result = await connection.ExecuteScalarAsync<int>(
+            int result = await connection.ExecuteScalarAsync<int>(
                 new CommandDefinition(probeSql, new { probe = 1 }, cancellationToken: cancellationToken));
-                
-            var reachable = result == 1;
 
-            var message = reachable
+            bool reachable = result == 1;
+
+            string message = reachable
                 ? $"Database responded to {probeSql}."
                 : $"Unexpected health probe result: {result}.";
 

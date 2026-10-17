@@ -53,7 +53,7 @@ internal sealed class LoggingDbConnection : DbConnection
 
     protected override DbCommand CreateDbCommand()
     {
-        var command = this.dbConnection.CreateCommand();
+        DbCommand command = this.dbConnection.CreateCommand();
         this.configureCommand?.Invoke(command);
         return new LoggingDbCommand(command, this, this.logger);
     }

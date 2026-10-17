@@ -23,9 +23,9 @@ public sealed class LogViewerService : ILogViewerService
         string? q = null,
         CancellationToken cancellationToken = default)
     {
-        var entries = await this.logReader.ReadAsync(fileName, cancellationToken);
+        IReadOnlyList<LogEntryDto> entries = await this.logReader.ReadAsync(fileName, cancellationToken);
 
-        if (TryGetMinimumRank(level, out var minimumRank))
+        if (TryGetMinimumRank(level, out int minimumRank))
         {
             entries = entries
                 .Where(entry => GetRank(entry.Level) >= minimumRank)
@@ -48,7 +48,7 @@ public sealed class LogViewerService : ILogViewerService
 
         if (!string.IsNullOrWhiteSpace(q))
         {
-            var term = q.Trim();
+            string term = q.Trim();
             entries = entries
                 .Where(entry => Matches(entry, term))
                 .ToList();
@@ -90,7 +90,7 @@ public sealed class LogViewerService : ILogViewerService
 
     private static int GetRank(string? level)
     {
-        if (Enum.TryParse<LogSeverity>(level, ignoreCase: true, out var parsed) &&
+        if (Enum.TryParse<LogSeverity>(level, ignoreCase: true, out LogSeverity parsed) &&
             Enum.IsDefined(parsed))
         {
             return (int)parsed;

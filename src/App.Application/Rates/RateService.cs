@@ -45,7 +45,7 @@ public sealed class RateService : IRateService
     {
         try
         {
-            var page = await this.repository.ListAsync(Normalize(nameFilter), cancellationToken);
+            RatePage page = await this.repository.ListAsync(Normalize(nameFilter), cancellationToken);
             return RateListResult.From(page);
         }
         catch (Exception ex)
@@ -76,7 +76,7 @@ public sealed class RateService : IRateService
     {
         rate = Clean(rate);
 
-        var violations = Validate(rate);
+        IReadOnlyList<RateRuleViolation> violations = Validate(rate);
 
         if (violations.Count > 0)
         {
@@ -90,7 +90,7 @@ public sealed class RateService : IRateService
                 return DuplicateKey(rate.Key);
             }
 
-            var inserted = await this.repository.InsertAsync(rate, NextVersion(), cancellationToken);
+            int inserted = await this.repository.InsertAsync(rate, NextVersion(), cancellationToken);
             return inserted == 1
                 ? RateSaveResult.Success
                 : RateSaveResult.Failed($"Insert affected {inserted} rows instead of 1.");
@@ -114,7 +114,7 @@ public sealed class RateService : IRateService
     {
         rate = Clean(rate);
 
-        var violations = new List<RateRuleViolation>(Validate(rate));
+        List<RateRuleViolation> violations = new(Validate(rate));
 
         if (!RateRules.IsSameName(originalKey.Name, rate.Name))
         {
@@ -128,7 +128,7 @@ public sealed class RateService : IRateService
 
         try
         {
-            var keyChanged = originalKey != rate.Key;
+            bool keyChanged = originalKey != rate.Key;
 
             if (keyChanged && await this.repository.CountAsync(rate.Key, cancellationToken) > 0)
             {
@@ -137,7 +137,7 @@ public sealed class RateService : IRateService
 
             // The version is checked by the update itself, so nothing can slip
             // in between a check and the write.
-            var updated = await this.repository.UpdateAsync(
+            int updated = await this.repository.UpdateAsync(
                 originalKey,
                 rate,
                 expected,
@@ -173,7 +173,7 @@ public sealed class RateService : IRateService
     {
         try
         {
-            var deleted = await this.repository.DeleteAsync(key, expected, cancellationToken);
+            int deleted = await this.repository.DeleteAsync(key, expected, cancellationToken);
 
             return deleted switch
             {
@@ -195,7 +195,7 @@ public sealed class RateService : IRateService
 
     private IReadOnlyList<RateRuleViolation> Validate(Rate rate)
     {
-        var violations = new List<RateRuleViolation>(
+        List<RateRuleViolation> violations = new(
             RateRules.Validate(rate.EffectiveDate, rate.CancelDate, Today()));
 
         if (string.IsNullOrWhiteSpace(rate.Name))
@@ -217,7 +217,7 @@ public sealed class RateService : IRateService
         string missingMessage,
         CancellationToken cancellationToken)
     {
-        var current = await this.repository.FindAsync(key, cancellationToken);
+        RateSnapshot? current = await this.repository.FindAsync(key, cancellationToken);
 
         return current is null
             ? RateSaveResult.Missing(missingMessage)

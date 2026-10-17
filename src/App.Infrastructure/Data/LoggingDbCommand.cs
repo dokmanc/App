@@ -123,8 +123,8 @@ internal sealed class LoggingDbCommand : DbCommand
 
         // Capture before the call so the timer starts after we have the frame,
         // and so async continuations cannot change what we attribute the SQL to.
-        var caller = CaptureCaller();
-        var stopwatch = Stopwatch.StartNew();
+        CallerInfo caller = CaptureCaller();
+        Stopwatch stopwatch = Stopwatch.StartNew();
         try
         {
             return execute();
@@ -143,8 +143,8 @@ internal sealed class LoggingDbCommand : DbCommand
             return await execute();
         }
 
-        var caller = CaptureCaller();
-        var stopwatch = Stopwatch.StartNew();
+        CallerInfo caller = CaptureCaller();
+        Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
         {
@@ -178,12 +178,12 @@ internal sealed class LoggingDbCommand : DbCommand
     /// </summary>
     private static CallerInfo CaptureCaller()
     {
-        var stack = new StackTrace(fNeedFileInfo: true);
+        StackTrace stack = new(fNeedFileInfo: true);
 
-        for (var i = 0; i < stack.FrameCount; i++)
+        for (int i = 0; i < stack.FrameCount; i++)
         {
-            var frame = stack.GetFrame(i);
-            var method = frame?.GetMethod();
+            StackFrame? frame = stack.GetFrame(i);
+            MethodBase? method = frame?.GetMethod();
 
             if (method is null || IsSkipped(method))
             {
@@ -201,7 +201,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
     private static bool IsSkipped(MethodBase method)
     {
-        var type = method.DeclaringType;
+        Type? type = method.DeclaringType;
 
         if (type is null)
         {
@@ -225,7 +225,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
     private static bool IsLoggingInfrastructure(Type type)
     {
-        for (var current = type; current is not null; current = current.DeclaringType)
+        for (Type? current = type; current is not null; current = current.DeclaringType)
         {
             if (current == typeof(LoggingDbCommand) || current == typeof(LoggingDbConnection))
             {
@@ -238,16 +238,16 @@ internal sealed class LoggingDbCommand : DbCommand
 
     private static string GetCallerMethodName(MethodBase method)
     {
-        var methodName = method.Name;
+        string methodName = method.Name;
 
         // Async methods compile to a state machine whose type is <ListAsync>d__12.
         if (methodName is "MoveNext" || methodName.Contains('<') || methodName.Contains('>'))
         {
-            var declaringType = method.DeclaringType;
+            Type? declaringType = method.DeclaringType;
 
             if (declaringType is not null)
             {
-                var match = asyncStateMachineMethod.Match(declaringType.Name);
+                Match match = asyncStateMachineMethod.Match(declaringType.Name);
 
                 if (match.Success)
                 {
@@ -266,7 +266,7 @@ internal sealed class LoggingDbCommand : DbCommand
             return string.Empty;
         }
 
-        var map = new Dictionary<string, object?>(Parameters.Count, StringComparer.Ordinal);
+        Dictionary<string, object?> map = new(Parameters.Count, StringComparer.Ordinal);
 
         foreach (DbParameter parameter in Parameters)
         {
@@ -295,7 +295,7 @@ internal sealed class LoggingDbCommand : DbCommand
             return null;
         }
 
-        var name = parameter.ParameterName ?? string.Empty;
+        string name = parameter.ParameterName ?? string.Empty;
 
         if (sensitiveNameParts.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)))
         {

@@ -1,4 +1,5 @@
 @page
+@using App.Application.Logging
 @model LogsModel
 @{
     ViewData["Title"] = "Logs";
@@ -6,7 +7,7 @@
 
 @section Heading {
     <h1 class="h3 mb-1">Logs</h1>
-    <p class="text-muted mb-0">A new CSV starts at @Model.MaxFileSizeLabel, named by the local time it was created (<code>yyyyMMdd-HHmm.log.csv</code>). Oldest files are removed when the log folder exceeds @Model.MaxFolderSizeLabel. Restarts append to the current file if it is under the cap. Newest files and events appear first.</p>
+    <p class="text-muted mb-0">A new JSON file starts at @Model.MaxFileSizeLabel, named by the local time it was created (<code>yyyyMMdd-HHmm.log.json</code>). Oldest files are removed when the log folder exceeds @Model.MaxFolderSizeLabel. Restarts append to the current file if it is under the cap. Newest files and events appear first.</p>
 }
 
 <form method="get" class="row g-3 align-items-end mb-3" data-auto-submit>
@@ -33,7 +34,11 @@
             <a class="btn btn-outline-secondary"
                asp-page="/Logs"
                asp-page-handler="Download"
-               asp-route-logFile="@Model.LogFile">Download CSV</a>
+               asp-route-logFile="@Model.LogFile">Download JSON</a>
+            <a class="btn btn-outline-secondary ms-2"
+               asp-page="/Logs"
+               asp-page-handler="DownloadCsv"
+               asp-route-logFile="@Model.LogFile">Download as CSV</a>
         </div>
     }
 </form>
@@ -78,7 +83,7 @@ else
                 </tr>
             </thead>
             <tbody>
-            @foreach (var entry in Model.Entries)
+            @foreach (LogEntryDto entry in Model.Entries)
             {                        
                 <tr>
                     <td class="table-col-fit">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12h)</td>
@@ -191,7 +196,7 @@ else
 
     private static string ExceptionSummary(string exception)
     {
-        var newline = exception.IndexOfAny(['\r', '\n']);
+        int newline = exception.IndexOfAny(['\r', '\n']);
         return newline < 0 ? exception : exception[..newline];
     }
 }

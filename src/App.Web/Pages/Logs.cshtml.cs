@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Options;
 using App.Application.Logging;
+using App.Application.Logging.Flatten;
 using App.Application.Logs;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
@@ -88,7 +89,7 @@ public class LogsModel : PageModel
             return;
         }
 
-        var selected = LogFiles.FirstOrDefault(file =>
+        LogFileDto? selected = LogFiles.FirstOrDefault(file =>
             string.Equals(file.FileName, LogFile, StringComparison.OrdinalIgnoreCase));
 
         if (selected is null)
@@ -108,17 +109,42 @@ public class LogsModel : PageModel
 
     public IActionResult OnGetDownload(string? logFile)
     {
-        var fileName = Path.GetFileName(logFile);
+        string? fileName = Path.GetFileName(logFile);
 
-        var path = Path.Combine(this.logDirectory, fileName!);
+        string path = Path.Combine(this.logDirectory, fileName!);
 
         if (!System.IO.File.Exists(path))
         {
             return NotFound();
         }
 
-        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        return File(stream, "text/csv", fileName);
+        FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        return File(stream, "application/x-ndjson", fileName);
+    }
+
+    public async Task<IActionResult> OnGetDownloadCsv(string? logFile, CancellationToken cancellationToken)
+    {
+        string? fileName = Path.GetFileName(logFile);
+
+        if (string.IsNullOrEmpty(fileName))
+        {
+            return NotFound();
+        }
+
+        string path = Path.Combine(this.logDirectory, fileName);
+
+        if (!System.IO.File.Exists(path))
+        {
+            return NotFound();
+        }
+
+        string downloadName = Path.ChangeExtension(fileName, ".csv");
+        Response.ContentType = "text/csv; charset=utf-8";
+        Response.Headers.ContentDisposition = $"attachment; filename=\"{downloadName}\"";
+
+        await using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        await NdjsonCsvExporter.ExportAsync(stream, Response.Body, SerilogLogColumns.Page, cancellationToken);
+        return new EmptyResult();
     }
 
     public string? SourceUrl(LogEntryDto entry)
@@ -130,15 +156,15 @@ public class LogsModel : PageModel
             return null;
         }
 
-        var path = entry.CallerFile.Replace('\\', '/').TrimStart('/');
+        string path = entry.CallerFile.Replace('\\', '/').TrimStart('/');
 
         if (!path.StartsWith("src/", StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
-        var revision = CommitSha.IsSha(entry.Commit) ? entry.Commit : "master";
-        var url = this.repositoryRoot.TrimEnd('/') + "/blob/" + revision + "/" + path;
+        string? revision = CommitSha.IsSha(entry.Commit) ? entry.Commit : "master";
+        string url = this.repositoryRoot.TrimEnd('/') + "/blob/" + revision + "/" + path;
 
         if (entry.CallerLine is { } line && line > 0)
         {

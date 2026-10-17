@@ -1,0 +1,228 @@
+using System.Globalization;
+using System.Text.Json;
+using Microsoft.Extensions.Options;
+using App.Application.Abstractions;
+using App.Application.Logging;
+
+namespace App.Infrastructure.Logging;
+
+public sealed class JsonLogReader : ILogReader
+{
+    private readonly LogFileOptions options;
+
+    public JsonLogReader(IOptions<LogFileOptions> options)
+    {
+        this.options = options.Value;
+    }
+
+    public IReadOnlyList<LogFileDto> ListFiles()
+    {
+        if (!Directory.Exists(this.options.Directory))
+        {
+            return [];
+        }
+
+        List<LogFileDto> files = new();
+
+        foreach (string path in Directory.EnumerateFiles(this.options.Directory, "*" + LogFileNames.LogFileSuffix))
+        {
+            string fileName = Path.GetFileName(path);
+
+            if (!LogFileNames.TryParse(fileName, out LogFileStamp stamp))
+            {
+                continue;
+            }
+
+            files.Add(new LogFileDto(
+                stamp.CreatedLocal,
+                stamp.Sequence,
+                stamp.FileName));
+        }
+
+        return files
+            .OrderByDescending(file => file.CreatedLocal)
+            .ThenByDescending(file => file.Sequence)
+            .ThenByDescending(file => file.FileName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<LogEntryDto>> ReadAsync(string fileName, CancellationToken cancellationToken = default)
+    {
+        fileName = Path.GetFileName(fileName);
+
+        string path = Path.Combine(this.options.Directory, fileName);
+
+        if (!File.Exists(path))
+        {
+            return [];
+        }
+
+        List<LogEntryDto> entries = new();
+
+        await using FileStream stream = new(
+            path,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite);
+            
+        using StreamReader reader = new(stream);
+
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            string? line = await reader.ReadLineAsync(cancellationToken);
+
+            if (line is null)
+            {
+                break;
+            }
+
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                continue;
+            }
+
+            JsonDocument document;
+
+            try
+            {
+                document = JsonDocument.Parse(line);
+            }
+            catch (JsonException)
+            {
+                continue;
+            }
+
+            using (document)
+            {
+                if (TryMap(document.RootElement, out LogEntryDto? entry))
+                {
+                    entries.Add(entry);
+                }
+            }
+        }
+
+        return entries;
+    }
+
+    private static bool TryMap(JsonElement root, out LogEntryDto entry)
+    {
+        entry = null!;
+
+        if (root.ValueKind != JsonValueKind.Object ||
+            !TryReadTimestamp(root, out DateTimeOffset timestamp))
+        {
+            return false;
+        }
+
+        JsonElement properties = root.TryGetProperty("Properties", out JsonElement bag) && bag.ValueKind == JsonValueKind.Object
+            ? bag
+            : default;
+
+        entry = new LogEntryDto(
+            timestamp,
+            ReadString(root, "Level") ?? string.Empty,
+            ReadString(root, "RenderedMessage") ?? ReadString(root, "MessageTemplate") ?? string.Empty,
+            ReadString(root, "Exception"),
+            ReadString(properties, "SourceContext"),
+            ReadString(properties, "Sql"),
+            ReadDouble(properties, "ElapsedSeconds"),
+            ReadString(properties, "Parameters"),
+            ReadString(properties, "CallerMethod"),
+            ReadString(properties, "CallerFile"),
+            ReadInt32(properties, "CallerLine"),
+            ReadString(properties, "RequestId"),
+            ReadString(properties, "SessionId"),
+            ReadString(properties, "Commit"));
+
+        return true;
+    }
+
+    private static bool TryReadTimestamp(JsonElement root, out DateTimeOffset timestamp)
+    {
+        timestamp = default;
+
+        return root.TryGetProperty("Timestamp", out JsonElement value) &&
+            value.ValueKind == JsonValueKind.String &&
+            DateTimeOffset.TryParse(
+                value.GetString(),
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind,
+                out timestamp);
+    }
+
+    private static string? ReadString(JsonElement owner, string name)
+    {
+        if (!TryGetProperty(owner, name, out JsonElement value))
+        {
+            return null;
+        }
+
+        string? text = value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            JsonValueKind.Number or JsonValueKind.Object or JsonValueKind.Array => value.GetRawText(),
+            _ => null
+        };
+
+        return string.IsNullOrWhiteSpace(text) ? null : text;
+    }
+
+    private static double? ReadDouble(JsonElement owner, string name)
+    {
+        if (!TryGetProperty(owner, name, out JsonElement value))
+        {
+            return null;
+        }
+
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out double number))
+        {
+            return number;
+        }
+
+        if (value.ValueKind == JsonValueKind.String &&
+            double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out number))
+        {
+            return number;
+        }
+
+        return null;
+    }
+
+    private static int? ReadInt32(JsonElement owner, string name)
+    {
+        if (!TryGetProperty(owner, name, out JsonElement value))
+        {
+            return null;
+        }
+
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number))
+        {
+            return number;
+        }
+
+        if (value.ValueKind == JsonValueKind.String &&
+            int.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out number))
+        {
+            return number;
+        }
+
+        return null;
+    }
+
+    private static bool TryGetProperty(JsonElement owner, string name, out JsonElement value)
+    {
+        if (owner.ValueKind == JsonValueKind.Object &&
+            owner.TryGetProperty(name, out value) &&
+            value.ValueKind is not JsonValueKind.Null and not JsonValueKind.Undefined)
+        {
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+}

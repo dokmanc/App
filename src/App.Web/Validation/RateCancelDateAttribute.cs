@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using App.Domain;
+using System.Reflection;
 
 namespace App.Web.Validation;
 
@@ -28,11 +29,11 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
             return ValidationResult.Success;
         }
 
-        var members = validationContext.MemberName is null
+        string[]? members = validationContext.MemberName is null
             ? null
             : new[] { validationContext.MemberName };
 
-        var effectiveDate = ReadEffectiveDate(validationContext);
+        DateOnly? effectiveDate = ReadEffectiveDate(validationContext);
 
         if (effectiveDate is { } effective &&
             !RateRules.IsCancelAfterEffective(effective, cancelDate))
@@ -50,7 +51,7 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
 
     public void AddValidation(ClientModelValidationContext context)
     {
-        var today = Today(context.ActionContext.HttpContext.RequestServices.GetService(typeof(TimeProvider)));
+        DateOnly today = Today(context.ActionContext.HttpContext.RequestServices.GetService(typeof(TimeProvider)));
 
         // The cancel date has no other client validation, so this attribute has
         // to opt the field into unobtrusive parsing itself.
@@ -65,7 +66,7 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
 
     private DateOnly? ReadEffectiveDate(ValidationContext validationContext)
     {
-        var property = validationContext.ObjectType.GetProperty(EffectiveDateProperty);
+        PropertyInfo? property = validationContext.ObjectType.GetProperty(EffectiveDateProperty);
         return property?.GetValue(validationContext.ObjectInstance) as DateOnly?;
     }
 

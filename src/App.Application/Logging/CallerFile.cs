@@ -13,9 +13,9 @@ public static class CallerFile
             return "Unknown";
         }
 
-        var normalized = fullPath.Replace('/', '\\');
-        var marker = "\\src\\";
-        var index = normalized.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        string normalized = fullPath.Replace('/', '\\');
+        string marker = "\\src\\";
+        int index = normalized.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
 
         if (index >= 0)
         {

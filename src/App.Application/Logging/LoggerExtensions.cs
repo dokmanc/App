@@ -39,7 +39,7 @@ public static class LoggerExtensions
             return;
         }
 
-        var state = new List<KeyValuePair<string, object>>
+        List<KeyValuePair<string, object>> state = new()
         {
             new("CallerMethod", callerMethod ?? string.Empty),
             new("CallerFile", CallerFile.Relativize(callerFile)),
