@@ -21,7 +21,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="logs\" />
     <UpToDateCheckInput Include="$(SolutionBuildStampFile)" />
     <UpToDateCheckInput Include="..\App.Infrastructure\sql\**\*.sql" />
   </ItemGroup>

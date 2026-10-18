@@ -49,7 +49,7 @@ try
             .WriteTo.Map(
                 keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
                 configure: (string fileName, LoggerSinkConfiguration writeTo) => writeTo.File(
-                    formatter: new JsonFormatter(renderMessage: true),
+                    formatter: new ExcludingLogPropertiesJsonFormatter(Array.Empty<string>()),
                     path: Path.Combine(logDirectory, fileName),
                     shared: true),
                 sinkMapCountLimit: 1);
