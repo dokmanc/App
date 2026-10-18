@@ -59,6 +59,43 @@ public class LogsModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? SessionId { get; set; }
 
+    [BindProperty(SupportsGet = true)]
+    public string? TraceId { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? SpanId { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? ConnectionId { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? ActionId { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? ActionName { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? RequestPath { get; set; }
+
+    public sealed record ActiveLogFilter(string Label, string Value, string QueryName);
+
+    public IReadOnlyList<ActiveLogFilter> ActiveFilters
+    {
+        get
+        {
+            List<ActiveLogFilter> filters = [];
+            AddActiveFilter(filters, "RequestId", RequestId, "requestId");
+            AddActiveFilter(filters, "SessionId", SessionId, "sessionId");
+
+            foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
+            {
+                AddActiveFilter(filters, definition.Label, FilterValue(definition.QueryName), definition.QueryName);
+            }
+
+            return filters;
+        }
+    }
+
     [BindProperty(SupportsGet = true, Name = "q")]
     [Display(Name = "Search")]
     public string? Q { get; set; }
@@ -104,7 +141,94 @@ public class LogsModel : PageModel
             RequestId,
             SessionId,
             Q,
+            ExtraFilters(),
             cancellationToken);
+    }
+
+    public Dictionary<string, string> LogRouteWith(string key, string? value)
+    {
+        Dictionary<string, string?> values = CurrentRouteValues();
+        values[key] = value;
+        return WithoutBlanks(values);
+    }
+
+    public LogPropertyFilters.Definition? FilterForExtra(string extraKey)
+    {
+        foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
+        {
+            if (string.Equals(definition.ExtraKey, extraKey, StringComparison.Ordinal))
+            {
+                return definition;
+            }
+        }
+
+        return null;
+    }
+
+    private Dictionary<string, string> ExtraFilters()
+    {
+        Dictionary<string, string> filters = new(StringComparer.Ordinal);
+
+        foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
+        {
+            string? value = FilterValue(definition.QueryName);
+
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                filters[definition.QueryName] = value;
+            }
+        }
+
+        return filters;
+    }
+
+    private Dictionary<string, string?> CurrentRouteValues() => new(StringComparer.Ordinal)
+    {
+        ["logFile"] = LogFile,
+        ["level"] = Level,
+        ["q"] = Q,
+        ["requestId"] = RequestId,
+        ["sessionId"] = SessionId,
+        ["traceId"] = TraceId,
+        ["spanId"] = SpanId,
+        ["connectionId"] = ConnectionId,
+        ["actionId"] = ActionId,
+        ["actionName"] = ActionName,
+        ["requestPath"] = RequestPath
+    };
+
+    private string? FilterValue(string queryName) => queryName switch
+    {
+        "traceId" => TraceId,
+        "spanId" => SpanId,
+        "connectionId" => ConnectionId,
+        "actionId" => ActionId,
+        "actionName" => ActionName,
+        "requestPath" => RequestPath,
+        _ => null
+    };
+
+    private static void AddActiveFilter(List<ActiveLogFilter> filters, string label, string? value, string queryName)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            filters.Add(new ActiveLogFilter(label, value, queryName));
+        }
+    }
+
+    private static Dictionary<string, string> WithoutBlanks(Dictionary<string, string?> values)
+    {
+        Dictionary<string, string> route = new(StringComparer.Ordinal);
+
+        foreach (KeyValuePair<string, string?> pair in values)
+        {
+            if (pair.Value is string value && !string.IsNullOrWhiteSpace(value))
+            {
+                route[pair.Key] = value;
+            }
+        }
+
+        return route;
     }
 
     public IActionResult OnGetDownload(string? logFile)

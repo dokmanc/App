@@ -21,6 +21,7 @@ public sealed class LogViewerService : ILogViewerService
         string? requestId = null,
         string? sessionId = null,
         string? q = null,
+        IReadOnlyDictionary<string, string>? extraFilters = null,
         CancellationToken cancellationToken = default)
     {
         IReadOnlyList<LogEntryDto> entries = await this.logReader.ReadAsync(fileName, cancellationToken);
@@ -51,6 +52,23 @@ public sealed class LogViewerService : ILogViewerService
             string term = q.Trim();
             entries = entries
                 .Where(entry => Matches(entry, term))
+                .ToList();
+        }
+
+        foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
+        {
+            if (extraFilters is null ||
+                !extraFilters.TryGetValue(definition.QueryName, out string? expected) ||
+                string.IsNullOrWhiteSpace(expected))
+            {
+                continue;
+            }
+
+            string match = expected;
+            entries = entries
+                .Where(entry =>
+                    entry.Extras.TryGetValue(definition.ExtraKey, out string? actual) &&
+                    string.Equals(actual, match, StringComparison.Ordinal))
                 .ToList();
         }
 

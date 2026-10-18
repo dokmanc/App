@@ -12,5 +12,6 @@ public interface ILogViewerService
         string? requestId = null,
         string? sessionId = null,
         string? q = null,
+        IReadOnlyDictionary<string, string>? extraFilters = null,
         CancellationToken cancellationToken = default);
 }

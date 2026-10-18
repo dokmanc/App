@@ -1,6 +1,7 @@
 @page
 @using System.Collections.Generic
 @using App.Application.Logging
+@using App.Application.Logs
 @model LogsModel
 @{
     ViewData["Title"] = "Logs";
@@ -29,6 +30,12 @@
     </div>
     <input type="hidden" asp-for="RequestId" />
     <input type="hidden" asp-for="SessionId" />
+    <input type="hidden" asp-for="TraceId" />
+    <input type="hidden" asp-for="SpanId" />
+    <input type="hidden" asp-for="ConnectionId" />
+    <input type="hidden" asp-for="ActionId" />
+    <input type="hidden" asp-for="ActionName" />
+    <input type="hidden" asp-for="RequestPath" />
     @if (!string.IsNullOrWhiteSpace(Model.LogFile))
     {
         <div class="col-auto">
@@ -44,19 +51,21 @@
     }
 </form>
 
-@if (!string.IsNullOrWhiteSpace(Model.RequestId) || !string.IsNullOrWhiteSpace(Model.SessionId))
+@if (Model.ActiveFilters.Count > 0)
 {
-    <p class="small mb-3">
-        @if (!string.IsNullOrWhiteSpace(Model.RequestId))
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (LogsModel.ActiveLogFilter filter in Model.ActiveFilters)
         {
-            <span>Showing request <code class="log-parameters">@Model.RequestId</code></span>
+            <span class="log-filter-pill">
+                <span class="logElement">@filter.Label:</span>
+                <code class="log-parameters">@filter.Value</code>
+                <a asp-page="/Logs"
+                   asp-all-route-data="@(Model.LogRouteWith(filter.QueryName, null))"
+                   class="log-filter-pill-remove"
+                   aria-label="Remove @filter.Label filter">&times;</a>
+            </span>
         }
-        @if (!string.IsNullOrWhiteSpace(Model.SessionId))
-        {
-            <span>Showing session <code class="log-parameters">@Model.SessionId</code></span>
-        }
-        <a asp-page="/Logs" asp-route-logFile="@Model.LogFile" asp-route-level="@Model.Level" asp-route-q="@Model.Q">Clear</a>
-    </p>
+    </div>
 }
 
 @if (Model.LogFiles.Count == 0)
@@ -98,18 +107,14 @@ else
                         {
                             <br /><span class="logElement">RequestId:</span>
                             <a asp-page="/Logs"
-                               asp-route-logFile="@Model.LogFile"
-                               asp-route-level="@Model.Level"
-                               asp-route-requestId="@entry.RequestId">@entry.RequestId</a>
+                               asp-all-route-data="@(Model.LogRouteWith("requestId", entry.RequestId))">@entry.RequestId</a>
                         }
 
                         @if (!string.IsNullOrWhiteSpace(entry.SessionId))
                         {
                             <br /><span class="logElement">SessionId:</span>
                             <a asp-page="/Logs"
-                               asp-route-logFile="@Model.LogFile"
-                               asp-route-level="@Model.Level"
-                               asp-route-sessionId="@entry.SessionId">@entry.SessionId</a>
+                               asp-all-route-data="@(Model.LogRouteWith("sessionId", entry.SessionId))">@entry.SessionId</a>
                         }
 
                         @if (!string.IsNullOrWhiteSpace(entry.CallerFile))
@@ -176,7 +181,14 @@ else
                                 {
                                     <div>
                                         <span class="logElement">@extra.Key:</span>
-                                        <code class="log-parameters">@extra.Value</code>
+                                        @if (Model.FilterForExtra(extra.Key) is LogPropertyFilters.Definition filter)
+                                        {
+                                            <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(filter.QueryName, extra.Value))">@extra.Value</a>
+                                        }
+                                        else
+                                        {
+                                            <code class="log-parameters">@extra.Value</code>
+                                        }
                                     </div>
                                 }
                             </details>
