@@ -69,7 +69,8 @@ public sealed class LogViewerService : ILogViewerService
         || Contains(entry.RequestId, q)
         || Contains(entry.SessionId, q)
         || Contains(entry.SourceContext, q)
-        || Contains(entry.CallerLine?.ToString(CultureInfo.InvariantCulture), q);
+        || Contains(entry.CallerLine?.ToString(CultureInfo.InvariantCulture), q)
+        || entry.Extras.Any(pair => Contains(pair.Key, q) || Contains(pair.Value, q));
 
     private static bool Contains(string? value, string q) =>
         !string.IsNullOrEmpty(value)

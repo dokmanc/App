@@ -16,7 +16,7 @@ internal sealed class LoggingDbCommand : DbCommand
 {
     private static readonly string[] sensitiveNameParts =
     [
-        "password", "pwd", "secret", "token", "apikey", "key"
+        "password", "pwd", "secret", "token", "apikey"
     ];
 
     private static readonly Regex asyncStateMachineMethod =

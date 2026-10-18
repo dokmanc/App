@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using App.Application.Abstractions;
 using App.Application.Logging;
+using App.Application.Logging.Flatten;
 
 namespace App.Infrastructure.Logging;
 
@@ -134,9 +135,28 @@ public sealed class JsonLogReader : ILogReader
             ReadInt32(properties, "CallerLine"),
             ReadString(properties, "RequestId"),
             ReadString(properties, "SessionId"),
-            ReadString(properties, "Commit"));
+            ReadString(properties, "Commit"),
+            ReadExtras(root));
 
         return true;
+    }
+
+    private static IReadOnlyDictionary<string, string> ReadExtras(JsonElement root)
+    {
+        Dictionary<string, string> flat = JsonFlattener.Flatten(root, SerilogLogColumns.Page);
+        SortedDictionary<string, string> extras = new(StringComparer.Ordinal);
+
+        foreach (KeyValuePair<string, string> pair in flat)
+        {
+            if (SerilogLogColumns.ShownOnLogsPage.Contains(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+            {
+                continue;
+            }
+
+            extras[pair.Key] = pair.Value;
+        }
+
+        return extras;
     }
 
     private static bool TryReadTimestamp(JsonElement root, out DateTimeOffset timestamp)

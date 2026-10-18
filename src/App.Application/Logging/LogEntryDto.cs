@@ -16,7 +16,8 @@ public sealed record LogEntryDto(
     int? CallerLine,                //10
     string? RequestId,              //11
     string? SessionId,              //12
-    string? Commit)                 //13
+    string? Commit,                 //13
+    IReadOnlyDictionary<string, string> Extras)
 {
 
 }

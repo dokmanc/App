@@ -70,6 +70,11 @@ public class JsonLogReaderTests
             Assert.Equal("req-1", entry.RequestId);
             Assert.Equal("sess-1", entry.SessionId);
             Assert.Equal("abc123", entry.Commit);
+            Assert.Equal("kept-in-file", entry.Extras["Properties.Extra"]);
+            Assert.Equal("Executed {Sql}", entry.Extras["MessageTemplate"]);
+            Assert.Equal("abc123", entry.Extras["Commit"]);
+            Assert.False(entry.Extras.ContainsKey("Sql"));
+            Assert.False(entry.Extras.ContainsKey("RequestId"));
         }
         finally
         {
