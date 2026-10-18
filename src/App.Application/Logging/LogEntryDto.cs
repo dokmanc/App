@@ -7,7 +7,7 @@ public sealed record LogEntryDto(
     string Level,                   //1
     string Message,                 //2
     string? Exception,              //3
-    string? SourceContext,          //4
+    string? SourceContext,          //4        
     string? Sql,                    //5
     double? ElapsedSeconds,         //6
     string? Parameters,             //7

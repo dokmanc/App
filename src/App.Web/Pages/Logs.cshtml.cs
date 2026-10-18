@@ -84,12 +84,15 @@ public class LogsModel : PageModel
         get
         {
             List<ActiveLogFilter> filters = [];
-            AddActiveFilter(filters, "RequestId", RequestId, "requestId");
-            AddActiveFilter(filters, "SessionId", SessionId, "sessionId");
 
-            foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
+            foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.Scope)
             {
-                AddActiveFilter(filters, definition.Label, FilterValue(definition.QueryName), definition.QueryName);
+                AddActiveFilter(filters, definition.Label, PageValue(definition.QueryName), definition.QueryName);
+            }
+
+            foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.Route)
+            {
+                AddActiveFilter(filters, definition.Label, PageValue(definition.QueryName), definition.QueryName);
             }
 
             return filters;
@@ -195,6 +198,13 @@ public class LogsModel : PageModel
         ["actionId"] = ActionId,
         ["actionName"] = ActionName,
         ["requestPath"] = RequestPath
+    };
+
+    private string? PageValue(string queryName) => queryName switch
+    {
+        "requestId" => RequestId,
+        "sessionId" => SessionId,
+        _ => FilterValue(queryName)
     };
 
     private string? FilterValue(string queryName) => queryName switch
