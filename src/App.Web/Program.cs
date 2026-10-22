@@ -54,11 +54,28 @@ try
                     shared: true),
                 sinkMapCountLimit: 1);
 
-        string? seqServerUrl = hostBuilderContext.Configuration["Seq:ServerUrl"];
+        string? splunkHecUrl = hostBuilderContext.Configuration["Splunk:HecUrl"];
+        string? splunkToken = hostBuilderContext.Configuration["Splunk:Token"];
 
-        if (!string.IsNullOrWhiteSpace(seqServerUrl))
+        if (!string.IsNullOrWhiteSpace(splunkHecUrl) && !string.IsNullOrWhiteSpace(splunkToken))
         {
-            loggerConfiguration.WriteTo.Seq(seqServerUrl);
+            Uri hecUri = new(splunkHecUrl);
+            HttpMessageHandler? messageHandler = null;
+
+            if (hecUri.IsLoopback && hecUri.Scheme == Uri.UriSchemeHttps)
+            {
+                messageHandler = new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                };
+            }
+
+            loggerConfiguration.WriteTo.EventCollector(
+                splunkHecUrl,
+                splunkToken,
+                renderTemplate: true,
+                renderMessage: true,
+                messageHandler: messageHandler);
         }
     });
 
