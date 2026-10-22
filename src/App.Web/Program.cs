@@ -53,6 +53,13 @@ try
                     path: Path.Combine(logDirectory, fileName),
                     shared: true),
                 sinkMapCountLimit: 1);
+
+        string? seqServerUrl = hostBuilderContext.Configuration["Seq:ServerUrl"];
+
+        if (!string.IsNullOrWhiteSpace(seqServerUrl))
+        {
+            loggerConfiguration.WriteTo.Seq(seqServerUrl);
+        }
     });
 
     webApplicationBuilder.Services.AddApplication();
