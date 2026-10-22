@@ -5,6 +5,15 @@ namespace App.Application.Logging.Flatten;
 
 public static class JsonFlattener
 {
+    /// <summary>
+    /// Flattens a JSON element into a dictionary of key-value pairs. Flattening takes a hierarchical object like <c>{
+    /// "user": { "name": "Alice", "address": { "city": "Paris"}} }</c> and produces entries such as <c>user.name =
+    /// "Alice"</c> and <c>user.address.city = "Paris"</c>. This is useful when exporting JSON payloads to CSV, tables,
+    /// or log columns that require a single level of keys.
+    /// </summary>
+    /// <param name="element">The JSON element to flatten.</param>
+    /// <param name="options">Options to control the flattening behavior.</param>
+    /// <returns>A dictionary containing the flattened key-value pairs.</returns>
     public static Dictionary<string, string> Flatten(JsonElement element, JsonFlattenOptions? options = null)
     {
         options ??= new JsonFlattenOptions();
@@ -13,7 +22,7 @@ public static class JsonFlattener
         {
             throw new ArgumentException("Separator is required.", nameof(options));
         }
-
+        
         Dictionary<string, string> leaves = new(StringComparer.Ordinal);
         Walk(element, prefix: null, options, leaves);
         return leaves;
