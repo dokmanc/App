@@ -80,4 +80,26 @@ public class AdminModel : PageModel
         StatusMessage = $"Minimum log level is now {parsed}. Restarting the app restores the value from configuration.";
         return RedirectToPage();
     }
+
+    public IActionResult OnPostForceError()
+    {
+        LogEventLevel previous = this.levelSwitch.MinimumLevel;
+        this.levelSwitch.MinimumLevel = LogEventLevel.Error;
+
+        try
+        {
+            throw new InvalidOperationException("Manual error forced from the control panel.");
+        }
+        catch (Exception exception)
+        {
+            Log.Error(exception, "Manual error forced from the control panel.");
+        }
+        finally
+        {
+            this.levelSwitch.MinimumLevel = previous;
+        }
+
+        StatusMessage = "Logged an Error event with an exception.";
+        return RedirectToPage();
+    }
 }
