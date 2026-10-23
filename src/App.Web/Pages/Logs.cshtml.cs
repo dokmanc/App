@@ -21,13 +21,34 @@ public class LogsModel : PageModel
     private readonly long MaxFolderKb;
     private readonly long MaxFileKb;
 
-    public LogsModel(ILogViewerService logViewerService, IOptions<LogFileOptions> logFileOptions)
+    public LogsModel(
+        ILogViewerService logViewerService,
+        IOptions<LogFileOptions> logFileOptions,
+        IOptions<SplunkOptions> splunkOptions)
     {
         this.logViewerService = logViewerService;
         this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
         this.logDirectory = logFileOptions.Value.Directory;
         this.MaxFolderKb = logFileOptions.Value.MaxFolderKb;
         this.MaxFileKb = logFileOptions.Value.MaxFileKb;
+        this.SplunkWebUrl = ReadWebUrl(splunkOptions.Value.WebUrl);
+    }
+
+    public string? SplunkWebUrl { get; }
+
+    private static string? ReadWebUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || !Uri.TryCreate(value.Trim(), UriKind.Absolute, out Uri? uri))
+        {
+            return null;
+        }
+
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+        {
+            return null;
+        }
+
+        return uri.AbsoluteUri;
     }
 
     public string MaxFileSizeLabel => FormatKilobytes(this.MaxFileKb);

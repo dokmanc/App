@@ -40,45 +40,69 @@ try
             logFileOptions.MaxFolderKb,
             new LiveSerilogLogger<LogFileRoller>());
 
-        loggerConfiguration
-            .ReadFrom.Configuration(hostBuilderContext.Configuration)
-            .MinimumLevel.ControlledBy(minimumLevelSwitch)
-            .Enrich.FromLogContext()
-            .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
-            .WriteTo.Console(theme: AnsiConsoleTheme.Code)
-            .WriteTo.Map(
+        void AddRollingFile(LoggerConfiguration configuration)
+        {
+            configuration.WriteTo.Map(
                 keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
                 configure: (string fileName, LoggerSinkConfiguration writeTo) => writeTo.File(
                     formatter: new ExcludingLogPropertiesJsonFormatter(Array.Empty<string>()),
                     path: Path.Combine(logDirectory, fileName),
                     shared: true),
                 sinkMapCountLimit: 1);
+        }
+
+        loggerConfiguration
+            .ReadFrom.Configuration(hostBuilderContext.Configuration)
+            .MinimumLevel.ControlledBy(minimumLevelSwitch)
+            .Enrich.FromLogContext()
+            .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
+            .WriteTo.Console(theme: AnsiConsoleTheme.Code);
+
+        AddRollingFile(loggerConfiguration);
 
         string? splunkHecUrl = hostBuilderContext.Configuration["Splunk:HecUrl"];
         string? splunkToken = hostBuilderContext.Configuration["Splunk:Token"];
 
         if (!string.IsNullOrWhiteSpace(splunkHecUrl) && !string.IsNullOrWhiteSpace(splunkToken))
         {
-            Uri hecUri = new(splunkHecUrl);
-            HttpMessageHandler? messageHandler = null;
+            SplunkFailureLog.Attach(roller, logDirectory);
 
-            if (hecUri.IsLoopback && hecUri.Scheme == Uri.UriSchemeHttps)
+            Uri? hecUri = null;
+
+            try
             {
-                messageHandler = new HttpClientHandler
-                {
-                    ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-                };
+                hecUri = new Uri(splunkHecUrl);
+            }
+            catch (UriFormatException ex)
+            {
+                SplunkFailureLog.Report(splunkHecUrl + " " + ex.Message);
             }
 
-            loggerConfiguration.WriteTo.EventCollector(
-                splunkHecUrl,
-                splunkToken,
-                renderTemplate: true,
-                renderMessage: true,
-                messageHandler: messageHandler);
+            if (hecUri is not null)
+            {
+                HttpMessageHandler? messageHandler = null;
+
+                if (hecUri.IsLoopback && hecUri.Scheme == Uri.UriSchemeHttps)
+                {
+                    messageHandler = new HttpClientHandler
+                    {
+                        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                    };
+                }
+
+                loggerConfiguration.WriteTo.Fallible(
+                    writeTo => writeTo.EventCollector(
+                        splunkHecUrl,
+                        splunkToken,
+                        renderTemplate: true,
+                        renderMessage: true,
+                        messageHandler: messageHandler),
+                    SplunkFailureLog.SinkListener);
+            }
         }
     });
 
+    webApplicationBuilder.Services.Configure<SplunkOptions>(webApplicationBuilder.Configuration.GetSection(SplunkOptions.SectionName));
     webApplicationBuilder.Services.AddApplication();
     webApplicationBuilder.Services.AddInfrastructure(webApplicationBuilder.Configuration, webApplicationBuilder.Environment.ContentRootPath);
     webApplicationBuilder.Services.AddRazorPages();
@@ -133,4 +157,5 @@ catch (Exception ex)
 finally
 {
     Log.CloseAndFlush();
+    SplunkFailureLog.Close();
 }
