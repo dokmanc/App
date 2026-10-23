@@ -483,4 +483,4 @@ $RECYCLE.BIN/
 //My files that aren't from the above template
 /src/App.Web/logs
 /src/App.Web/wwwroot/js/*
-/src/App.Web/appsettings.Development.json
+#/src/App.Web/appsettings.Development.json
