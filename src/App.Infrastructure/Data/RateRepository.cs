@@ -8,6 +8,9 @@ using App.Domain;
 
 namespace App.Infrastructure.Data;
 
+/// <summary>
+/// Persists and queries rate data using SQL scripts, including concurrency-aware update and delete behavior.
+/// </summary>
 public sealed class RateRepository : IRateRepository
 {
     // ORA-00001, raised by the primary key on (RATE_NAME, EFF_DT).
@@ -16,6 +19,9 @@ public sealed class RateRepository : IRateRepository
     private readonly IDbConnectionFactory connectionFactory;
     private readonly ISqlScriptReader sql;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RateRepository"/> class.
+    /// </summary>
     public RateRepository(
         [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory,
         ISqlScriptReader sql)
@@ -24,8 +30,14 @@ public sealed class RateRepository : IRateRepository
         this.sql = sql;
     }
 
+    /// <summary>
+    /// Executes script.
+    /// </summary>
+    /// <param name="name">The name value.</param>
+    /// <returns>The computed result.</returns>
     private string Script(string name) => this.sql.Read(DatabaseStores.Fds, name);
 
+    /// <summary>     /// Executes list async.     /// </summary>
     public async Task<RatePage> ListAsync(
         string? nameFilter,
         CancellationToken cancellationToken = default)
@@ -56,6 +68,7 @@ public sealed class RateRepository : IRateRepository
         return new RatePage(rates, unkeyed);
     }
 
+    /// <summary>     /// Executes find async.     /// </summary>
     public async Task<RateSnapshot?> FindAsync(
         RateKey key,
         CancellationToken cancellationToken = default)
@@ -70,6 +83,7 @@ public sealed class RateRepository : IRateRepository
         return row?.ToSnapshot();
     }
 
+    /// <summary>     /// Executes count async.     /// </summary>
     public async Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default)
     {
         string sql = Script(SqlScripts.RateCount);
@@ -80,6 +94,7 @@ public sealed class RateRepository : IRateRepository
             new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken));
     }
 
+    /// <summary>     /// Executes insert async.     /// </summary>
     public async Task<int> InsertAsync(
         Rate rate,
         RateVersion version,
@@ -103,6 +118,7 @@ public sealed class RateRepository : IRateRepository
         }
     }
 
+    /// <summary>     /// Executes update async.     /// </summary>
     public async Task<int> UpdateAsync(
         RateKey originalKey,
         Rate rate,
@@ -133,6 +149,7 @@ public sealed class RateRepository : IRateRepository
         }
     }
 
+    /// <summary>     /// Executes delete async.     /// </summary>
     public async Task<int> DeleteAsync(
         RateKey key,
         RateVersion expected,
@@ -154,6 +171,11 @@ public sealed class RateRepository : IRateRepository
     // DbType.Date keeps the date columns bound as Oracle DATE. Left to infer,
     // a DateTime binds as TIMESTAMP, which makes Oracle convert the column and
     // gives up the index the midnight constraint earned.
+    /// <summary>
+    /// Executes key parameters.
+    /// </summary>
+    /// <param name="key">The key value.</param>
+    /// <returns>The operation result.</returns>
     private static DynamicParameters KeyParameters(RateKey key)
     {
         DynamicParameters parameters = new();
@@ -162,6 +184,11 @@ public sealed class RateRepository : IRateRepository
         return parameters;
     }
 
+    /// <summary>
+    /// Executes rate parameters.
+    /// </summary>
+    /// <param name="rate">The rate value.</param>
+    /// <returns>The operation result.</returns>
     private static DynamicParameters RateParameters(Rate rate)
     {
         DynamicParameters parameters = new();
@@ -172,18 +199,41 @@ public sealed class RateRepository : IRateRepository
         return parameters;
     }
 
+    /// <summary>
+    /// Converts the current value into datetime.
+    /// </summary>
+    /// <param name="date">The date value.</param>
+    /// <returns>The computed result.</returns>
     private static DateTime ToDateTime(DateOnly date) => date.ToDateTime(TimeOnly.MinValue);
 
+    /// <summary>
+    /// Represents the nullable shape returned by SQL queries before conversion to domain rate snapshots.
+    /// </summary>
     private sealed class RateRow
     {
+        /// <summary>
+        /// Gets or sets the name used by this raterow.
+        /// </summary>
         public string? Name { get; init; }
 
+        /// <summary>
+        /// Gets or sets the amount used by this raterow.
+        /// </summary>
         public decimal? Amount { get; init; }
 
+        /// <summary>
+        /// Gets or sets the effective date used by this raterow.
+        /// </summary>
         public DateTime? EffectiveDate { get; init; }
 
+        /// <summary>
+        /// Gets or sets the cancel date used by this raterow.
+        /// </summary>
         public DateTime? CancelDate { get; init; }
 
+        /// <summary>
+        /// Gets or sets the updatedat used by this raterow.
+        /// </summary>
         public DateTime? UpdatedAt { get; init; }
 
         /// <summary>
@@ -206,6 +256,10 @@ public sealed class RateRepository : IRateRepository
                     : DateOnly.FromDateTime(CancelDate.Value));
         }
 
+        /// <summary>
+        /// Converts the current value into snapshot.
+        /// </summary>
+        /// <returns>The computed result.</returns>
         public RateSnapshot? ToSnapshot() =>
             ToRate() is { } rate
                 ? new RateSnapshot(rate, RateVersion.FromTimestamp(UpdatedAt))

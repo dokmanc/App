@@ -3,7 +3,7 @@ using Serilog.Context;
 namespace App.Web.Logging;
 
 /// <summary>
-/// Pushes RequestId (this HTTP request) and SessionId (this browser, 31 days)
+/// Pushes request ID (this HTTP request) and session ID (this browser, 31 days)
 /// into Serilog LogContext so SQL traces pick them up.
 /// </summary>
 internal static class LogCorrelation
@@ -12,6 +12,11 @@ internal static class LogCorrelation
 
     private static readonly TimeSpan sessionLifetime = TimeSpan.FromDays(31);
 
+    /// <summary>
+    /// Executes use log correlation.
+    /// </summary>
+    /// <param name="app">The app value.</param>
+    /// <returns>The operation result.</returns>
     public static IApplicationBuilder UseLogCorrelation(this IApplicationBuilder app)
     {
         return app.Use(async (httpContext, next) =>
@@ -26,6 +31,11 @@ internal static class LogCorrelation
         });
     }
 
+    /// <summary>
+    /// Executes ensure session id.
+    /// </summary>
+    /// <param name="httpContext">The http context value.</param>
+    /// <returns>The operation result.</returns>
     private static string EnsureSessionId(HttpContext httpContext)
     {
         if (httpContext.Request.Cookies.TryGetValue(SessionCookieName, out string? existing) &&

@@ -1,5 +1,8 @@
 namespace App.Infrastructure.Data;
 
+/// <summary>
+/// Declares canonical SQL script names used by repositories to load command text from script storage.
+/// </summary>
 public static class SqlScripts
 {
     public const string HealthProbe = "HealthProbe";

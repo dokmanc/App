@@ -5,11 +5,17 @@ using App.Application.Logging;
 
 namespace App.Application.Health;
 
+/// <summary>
+/// Coordinates database health checks and emits operational logs around health retrieval failures.
+/// </summary>
 public sealed class HealthService : IHealthService
 {
     private readonly IHealthRepository repository;
     private readonly ILogger<HealthService> logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="HealthService"/> class.
+    /// </summary>
     public HealthService(IHealthRepository repository, ILogger<HealthService> logger)
     {
         this.repository = repository;
@@ -17,6 +23,7 @@ public sealed class HealthService : IHealthService
         logger.LogHere("HealthService initialized.");
     }
 
+    /// <summary>     /// Executes get status async.     /// </summary>
     public async Task<IReadOnlyList<DatabaseHealth>> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         try

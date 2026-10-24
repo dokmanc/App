@@ -3,10 +3,13 @@ using App.Application.Logging;
 
 namespace App.Infrastructure.Logging;
 
+/// <summary>
+/// Enforces total log-folder size limits by deleting oldest parseable log files while preserving the newest file.
+/// </summary>
 public static class LogFileRetention
 {
     /// <summary>
-    /// Deletes oldest parseable log files until the folder is at or under
+    /// Deletes oldest parseable log files until the folder isator under
     /// <paramref name="maxFolderBytes"/>. The newest file is never deleted.
     /// Call this once the host is built so the outcome can reach a log file,
     /// and again when a part rolls.
@@ -99,6 +102,12 @@ public static class LogFileRetention
         }
     }
 
+    /// <summary>
+    /// Executes compare oldest first.
+    /// </summary>
+    /// <param name="left">The left value.</param>
+    /// <param name="right">The right value.</param>
+    /// <returns>The operation result.</returns>
     private static int CompareOldestFirst(LogFileSize left, LogFileSize right)
     {
         int created = left.CreatedLocal.CompareTo(right.CreatedLocal);

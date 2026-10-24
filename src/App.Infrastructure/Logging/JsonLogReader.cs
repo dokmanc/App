@@ -7,15 +7,22 @@ using App.Application.Logging.Flatten;
 
 namespace App.Infrastructure.Logging;
 
+/// <summary>
+/// Reads structured JSON log files from disk and transforms entries into application log-view DTOs.
+/// </summary>
 public sealed class JsonLogReader : ILogReader
 {
     private readonly LogFileOptions options;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="JsonLogReader"/> class.
+    /// </summary>
     public JsonLogReader(IOptions<LogFileOptions> options)
     {
         this.options = options.Value;
     }
 
+    /// <summary>     /// Executes list files.     /// </summary>
     public IReadOnlyList<LogFileDto> ListFiles()
     {
         if (!Directory.Exists(this.options.Directory))
@@ -47,6 +54,7 @@ public sealed class JsonLogReader : ILogReader
             .ToList();
     }
 
+    /// <summary>     /// Executes read async.     /// </summary>
     public async Task<IReadOnlyList<LogEntryDto>> ReadAsync(string fileName, CancellationToken cancellationToken = default)
     {
         fileName = Path.GetFileName(fileName);
@@ -107,6 +115,12 @@ public sealed class JsonLogReader : ILogReader
         return entries;
     }
 
+    /// <summary>
+    /// Attempts to map.
+    /// </summary>
+    /// <param name="root">The root value.</param>
+    /// <param name="entry">The entry value.</param>
+    /// <returns>The operation result.</returns>
     private static bool TryMap(JsonElement root, out LogEntryDto entry)
     {
         entry = null!;
@@ -141,6 +155,7 @@ public sealed class JsonLogReader : ILogReader
         return true;
     }
 
+    /// <summary>     /// Executes read extras.     /// </summary>
     private static IReadOnlyDictionary<string, string> ReadExtras(JsonElement root)
     {
         Dictionary<string, string> flat = JsonFlattener.Flatten(root, SerilogLogColumns.Page);
@@ -159,6 +174,12 @@ public sealed class JsonLogReader : ILogReader
         return extras;
     }
 
+    /// <summary>
+    /// Attempts to read timestamp.
+    /// </summary>
+    /// <param name="root">The root value.</param>
+    /// <param name="timestamp">The timestamp value.</param>
+    /// <returns>The operation result.</returns>
     private static bool TryReadTimestamp(JsonElement root, out DateTimeOffset timestamp)
     {
         timestamp = default;
@@ -172,6 +193,12 @@ public sealed class JsonLogReader : ILogReader
                 out timestamp);
     }
 
+    /// <summary>
+    /// Reads string.
+    /// </summary>
+    /// <param name="owner">The owner value.</param>
+    /// <param name="name">The name value.</param>
+    /// <returns>The operation result.</returns>
     private static string? ReadString(JsonElement owner, string name)
     {
         if (!TryGetProperty(owner, name, out JsonElement value))
@@ -191,6 +218,12 @@ public sealed class JsonLogReader : ILogReader
         return string.IsNullOrWhiteSpace(text) ? null : text;
     }
 
+    /// <summary>
+    /// Reads double.
+    /// </summary>
+    /// <param name="owner">The owner value.</param>
+    /// <param name="name">The name value.</param>
+    /// <returns>The operation result.</returns>
     private static double? ReadDouble(JsonElement owner, string name)
     {
         if (!TryGetProperty(owner, name, out JsonElement value))
@@ -212,6 +245,12 @@ public sealed class JsonLogReader : ILogReader
         return null;
     }
 
+    /// <summary>
+    /// Reads int 32.
+    /// </summary>
+    /// <param name="owner">The owner value.</param>
+    /// <param name="name">The name value.</param>
+    /// <returns>The operation result.</returns>
     private static int? ReadInt32(JsonElement owner, string name)
     {
         if (!TryGetProperty(owner, name, out JsonElement value))
@@ -233,6 +272,13 @@ public sealed class JsonLogReader : ILogReader
         return null;
     }
 
+    /// <summary>
+    /// Attempts to get property.
+    /// </summary>
+    /// <param name="owner">The owner value.</param>
+    /// <param name="name">The name value.</param>
+    /// <param name="value">The value value.</param>
+    /// <returns>The operation result.</returns>
     private static bool TryGetProperty(JsonElement owner, string name, out JsonElement value)
     {
         if (owner.ValueKind == JsonValueKind.Object &&

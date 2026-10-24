@@ -6,8 +6,16 @@ using App.Application.Rates;
 
 namespace App.Application;
 
+/// <summary>
+/// Registers application-layer services and default cross-cutting dependencies.
+/// </summary>
 public static class DependencyInjection
 {
+    /// <summary>
+    /// Adds application.
+    /// </summary>
+    /// <param name="services">The services value.</param>
+    /// <returns>The operation result.</returns>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);

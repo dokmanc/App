@@ -3,8 +3,16 @@ using System.Reflection;
 
 namespace App.Web.Logging;
 
+/// <summary>
+/// Resolves the current source commit identifier from .git metadata or assembly attributes.
+/// </summary>
 internal static class CommitSha
 {
+    /// <summary>
+    /// Executes resolve.
+    /// </summary>
+    /// <param name="workingDirectory">The working directory value.</param>
+    /// <returns>The operation result.</returns>
     public static string? Resolve(string workingDirectory)
     {
         if (TryReadGitHead(workingDirectory, out string? sha))
@@ -20,9 +28,20 @@ internal static class CommitSha
         return null;
     }
 
+    /// <summary>
+    /// Determines whether s ha.
+    /// </summary>
+    /// <param name="value">The value value.</param>
+    /// <returns>The computed result.</returns>
     public static bool IsSha(string? value) =>
         value is { Length: 40 } && value.All(char.IsAsciiHexDigit);
 
+    /// <summary>
+    /// Attempts to read git head.
+    /// </summary>
+    /// <param name="workingDirectory">The working directory value.</param>
+    /// <param name="sha">The sha value.</param>
+    /// <returns>The operation result.</returns>
     private static bool TryReadGitHead(string workingDirectory, out string? sha)
     {
         sha = null;
@@ -66,6 +85,11 @@ internal static class CommitSha
         return false;
     }
 
+    /// <summary>
+    /// Attempts to read assembly sha.
+    /// </summary>
+    /// <param name="sha">The sha value.</param>
+    /// <returns>The operation result.</returns>
     private static bool TryReadAssemblySha(out string? sha)
     {
         sha = null;
@@ -96,6 +120,11 @@ internal static class CommitSha
         return true;
     }
 
+    /// <summary>
+    /// Determines whether git directory.
+    /// </summary>
+    /// <param name="startDirectory">The start directory value.</param>
+    /// <returns>The operation result.</returns>
     private static bool HasGitDirectory(string startDirectory)
     {
         DirectoryInfo? directory = new(startDirectory);

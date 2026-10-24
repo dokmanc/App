@@ -15,6 +15,9 @@ public readonly record struct RateVersion(long Ticks)
     /// <summary>No version, which is the state of a rate that is not stored yet.</summary>
     public static RateVersion None => default;
 
+    /// <summary>
+    /// Gets a value indicating whether value.
+    /// </summary>
     public bool HasValue => Ticks != 0;
 
     /// <summary>
@@ -27,6 +30,11 @@ public readonly record struct RateVersion(long Ticks)
         return new RateVersion(ticks - (ticks % TicksPerMicrosecond));
     }
 
+    /// <summary>
+    /// Creates a value from timestamp.
+    /// </summary>
+    /// <param name="timestamp">The timestamp value.</param>
+    /// <returns>The computed result.</returns>
     public static RateVersion FromTimestamp(DateTime? timestamp) =>
         timestamp is null ? None : new RateVersion(timestamp.Value.Ticks);
 
@@ -36,6 +44,11 @@ public readonly record struct RateVersion(long Ticks)
     /// <summary>Opaque token for a hidden form field: exact, and free of date formatting.</summary>
     public string ToToken() => Ticks.ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>
+    /// Executes parse.
+    /// </summary>
+    /// <param name="token">The token value.</param>
+    /// <returns>The computed result.</returns>
     public static RateVersion Parse(string? token) =>
         long.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out long ticks)
             ? new RateVersion(ticks)

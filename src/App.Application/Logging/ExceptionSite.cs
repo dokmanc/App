@@ -13,6 +13,14 @@ public static class ExceptionSite
     private static readonly Regex asyncStateMachineMethod =
         new(@"^<(.+)>d__", RegexOptions.Compiled);
 
+    /// <summary>
+    /// Attempts to capture.
+    /// </summary>
+    /// <param name="exception">The exception value.</param>
+    /// <param name="method">The method value.</param>
+    /// <param name="file">The file value.</param>
+    /// <param name="line">The line value.</param>
+    /// <returns>The operation result.</returns>
     public static bool TryCapture(Exception exception, out string method, out string file, out int line)
     {
         ArgumentNullException.ThrowIfNull(exception);
@@ -77,12 +85,22 @@ public static class ExceptionSite
         return line > 0;
     }
 
+    /// <summary>
+    /// Determines whether application source.
+    /// </summary>
+    /// <param name="fullPath">The full path value.</param>
+    /// <returns>The operation result.</returns>
     private static bool IsApplicationSource(string fullPath)
     {
         string normalized = fullPath.Replace('/', '\\');
         return normalized.Contains("\\src\\", StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Executes method name.
+    /// </summary>
+    /// <param name="method">The method value.</param>
+    /// <returns>The operation result.</returns>
     private static string MethodName(MethodBase method)
     {
         string methodName = method.Name;

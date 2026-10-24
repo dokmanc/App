@@ -4,17 +4,28 @@ using Serilog.Formatting.Json;
 
 namespace App.Web.Logging;
 
+/// <summary>
+/// Formats Serilog events as JSON while omitting configured property names from the serialized payload.
+/// </summary>
 internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
 {
     private readonly JsonFormatter inner = new(renderMessage: true);
     private readonly HashSet<string> excludedPropertyNames;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ExcludingLogPropertiesJsonFormatter"/> class.
+    /// </summary>
     public ExcludingLogPropertiesJsonFormatter(IEnumerable<string> excludedPropertyNames)
     {
         ArgumentNullException.ThrowIfNull(excludedPropertyNames);
         this.excludedPropertyNames = new HashSet<string>(excludedPropertyNames, StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// Executes format.
+    /// </summary>
+    /// <param name="logEvent">The log event value.</param>
+    /// <param name="output">The output value.</param>
     public void Format(LogEvent logEvent, TextWriter output)
     {
         ArgumentNullException.ThrowIfNull(logEvent);
@@ -46,6 +57,11 @@ internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
         this.inner.Format(sanitizedEvent, output);
     }
 
+    /// <summary>
+    /// Determines whether excluded property.
+    /// </summary>
+    /// <param name="logEvent">The log event value.</param>
+    /// <returns>The operation result.</returns>
     private bool HasExcludedProperty(LogEvent logEvent)
     {
         foreach (string propertyName in logEvent.Properties.Keys)

@@ -2,6 +2,9 @@ using System.Globalization;
 
 namespace App.Application.Logging;
 
+/// <summary>
+/// Encapsulates naming and parsing rules for timestamped JSON log files produced by the application.
+/// </summary>
 public static class LogFileNames
 {
     public const string  LogFileSuffix = ".log.json";
@@ -13,7 +16,7 @@ public static class LogFileNames
     /// optionally appending a sequence, and appending the log file suffix.
     /// </summary>
     /// <remarks>
-    /// The timestamp is produced by setting seconds to zero and formatting with CultureInfo.InvariantCulture using the
+    /// The timestamp is produced by setting seconds to zero and formatting with CultureInfo.invariant culture using the
     /// format yyyyMMdd-HHmm. If the sequence is greater than zero, a dash is appended followed by the sequence number without padding.
     /// </remarks>
     /// <param name="createdLocal">
@@ -23,7 +26,7 @@ public static class LogFileNames
     /// Optional sequence number; when greater than zero it is appended without leading zeros preceded by '-'.
     /// </param>
     /// <returns>
-    /// A formatted log file name: the timestamp (formatted using StampFormat with CultureInfo.InvariantCulture), an
+    /// A formatted log file name: the timestamp (formatted using StampFormat with CultureInfo.invariant culture), an
     /// optional '-{sequence number}', and the LogFileSuffix.
     /// </returns>
     public static string Create(DateTime createdLocal, int sequence = 0)

@@ -17,6 +17,9 @@ public sealed class RateFormModel : IValidatableObject
     /// <summary>Key of the row being edited. Empty for a new rate.</summary>
     public string? OriginalName { get; set; }
 
+    /// <summary>
+    /// Gets or sets the originaleffectivedate used by this rate form model.
+    /// </summary>
     public DateOnly? OriginalEffectiveDate { get; set; }
 
     /// <summary>
@@ -37,8 +40,14 @@ public sealed class RateFormModel : IValidatableObject
     /// <summary>Where the alert's reload link points.</summary>
     public string? ReloadUrl { get; set; }
 
+    /// <summary>
+    /// Gets the loaded version.
+    /// </summary>
     public RateVersion LoadedVersion => RateVersion.Parse(Version);
 
+    /// <summary>
+    /// Gets or sets the name used by this rate form model.
+    /// </summary>
     [Required]
     [StringLength(100)]
     [Display(Name = "Rate name")]
@@ -50,25 +59,41 @@ public sealed class RateFormModel : IValidatableObject
         ParseLimitsInInvariantCulture = true,
         ConvertValueInInvariantCulture = true,
         ErrorMessage = "Amount must be between {1} and {2}.")]
+    /// <summary>
+    /// Gets or sets the amount used by this rate form model.
+    /// </summary>
     public decimal? Amount { get; set; }
 
+    /// <summary>
+    /// Gets or sets the effective date used by this rate form model.
+    /// </summary>
     [Required]
     [DataType(DataType.Date)]
     [Display(Name = "Effective date")]
     public DateOnly? EffectiveDate { get; set; }
 
+    /// <summary>
+    /// Gets or sets the cancel date used by this rate form model.
+    /// </summary>
     [DataType(DataType.Date)]
     [Display(Name = "Cancel date")]
     [RateCancelDate(nameof(EffectiveDate))]
     public DateOnly? CancelDate { get; set; }
 
+    /// <summary>
+    /// Gets a value indicating whether edit.
+    /// </summary>
     public bool IsEdit => OriginalKey is not null;
 
+    /// <summary>
+    /// Gets the original key.
+    /// </summary>
     public RateKey? OriginalKey =>
         string.IsNullOrWhiteSpace(OriginalName) || OriginalEffectiveDate is null
             ? null
             : new RateKey(OriginalName, OriginalEffectiveDate.Value);
 
+    /// <summary>     /// Executes validate.     /// </summary>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (EffectiveDate is { } effectiveDate && !RateRules.IsEffectiveDateAllowed(effectiveDate))
@@ -101,6 +126,11 @@ public sealed class RateFormModel : IValidatableObject
         EffectiveDate ?? default,
         CancelDate ?? RateRules.NeverCancels);
 
+    /// <summary>
+    /// Executes from snapshot.
+    /// </summary>
+    /// <param name="snapshot">The snapshot value.</param>
+    /// <returns>The operation result.</returns>
     public static RateFormModel FromSnapshot(RateSnapshot snapshot)
     {
         Rate rate = snapshot.Rate;

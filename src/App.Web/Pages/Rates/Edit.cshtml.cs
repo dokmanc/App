@@ -14,25 +14,41 @@ public class EditModel : PageModel
 {
     private readonly IRateService rateService;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EditModel"/> class.
+    /// </summary>
     public EditModel(IRateService rateService)
     {
         this.rateService = rateService;
     }
 
+    /// <summary>
+    /// Gets or sets the form used by this edit page model.
+    /// </summary>
     [BindProperty]
     public RateFormModel Form { get; set; } = new();
 
+    /// <summary>
+    /// Gets or sets the returnurl used by this edit page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
 
+    /// <summary>
+    /// Gets or sets the status message used by this edit page model.
+    /// </summary>
     [TempData]
     public string? StatusMessage { get; set; }
 
+    /// <summary>
+    /// Gets the safe return url.
+    /// </summary>
     public string SafeReturnUrl =>
         !string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)
             ? ReturnUrl
             : Url.Page("/Rates/Index") ?? "/Rates";
 
+    /// <summary>     /// Handles HTTP GET requests for this page model.     /// </summary>
     public async Task<IActionResult> OnGetAsync(
         string? name,
         DateOnly? effectiveDate,
@@ -57,6 +73,7 @@ public class EditModel : PageModel
         return Page();
     }
 
+    /// <summary>     /// Handles HTTP POST requests for this page model.     /// </summary>
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)

@@ -8,5 +8,8 @@ namespace App.Application.Rates;
 /// </summary>
 public sealed record RatePage(IReadOnlyList<Rate> Rates, int UnkeyedRows)
 {
+    /// <summary>
+    /// Gets the empty produced by this type.
+    /// </summary>
     public static RatePage Empty { get; } = new([], 0);
 }

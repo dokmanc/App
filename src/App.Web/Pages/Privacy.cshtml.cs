@@ -3,19 +3,31 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.Web.Pages;
 
+/// <summary>
+/// Serves the privacy page and provides a simple post action for exception logging verification.
+/// </summary>
 public class PrivacyModel : PageModel
 {
     private readonly ILogger<PrivacyModel> logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PrivacyModel"/> class.
+    /// </summary>
     public PrivacyModel(ILogger<PrivacyModel> logger)
     {
         this.logger = logger;
     }
 
+    /// <summary>
+    /// Handles HTTP GET requests for this page model.
+    /// </summary>
     public void OnGet()
     {
     }
 
+    /// <summary>
+    /// Handles HTTP POST requests for this page model.
+    /// </summary>
     public void OnPost()
     {
         try

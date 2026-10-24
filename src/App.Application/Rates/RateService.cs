@@ -4,6 +4,9 @@ using App.Domain;
 
 namespace App.Application.Rates;
 
+/// <summary>
+/// Implements rate-management use cases, including validation, optimistic concurrency messaging, and error handling.
+/// </summary>
 public sealed class RateService : IRateService
 {
     // Unexpected failures are logged in full; the caller gets a message that
@@ -29,6 +32,9 @@ public sealed class RateService : IRateService
     private readonly TimeProvider timeProvider;
     private readonly ILogger<RateService> logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RateService"/> class.
+    /// </summary>
     public RateService(
         IRateRepository repository,
         TimeProvider timeProvider,
@@ -39,6 +45,7 @@ public sealed class RateService : IRateService
         this.logger = logger;
     }
 
+    /// <summary>     /// Executes get rates async.     /// </summary>
     public async Task<RateListResult> GetRatesAsync(
         string? nameFilter,
         CancellationToken cancellationToken = default)
@@ -55,6 +62,7 @@ public sealed class RateService : IRateService
         }
     }
 
+    /// <summary>     /// Executes get rate async.     /// </summary>
     public async Task<RateSnapshot?> GetRateAsync(
         RateKey key,
         CancellationToken cancellationToken = default)
@@ -70,6 +78,7 @@ public sealed class RateService : IRateService
         }
     }
 
+    /// <summary>     /// Executes create async.     /// </summary>
     public async Task<RateSaveResult> CreateAsync(
         Rate rate,
         CancellationToken cancellationToken = default)
@@ -106,6 +115,7 @@ public sealed class RateService : IRateService
         }
     }
 
+    /// <summary>     /// Executes update async.     /// </summary>
     public async Task<RateSaveResult> UpdateAsync(
         RateKey originalKey,
         Rate rate,
@@ -166,6 +176,7 @@ public sealed class RateService : IRateService
         }
     }
 
+    /// <summary>     /// Executes delete async.     /// </summary>
     public async Task<RateSaveResult> DeleteAsync(
         RateKey key,
         RateVersion expected,
@@ -193,6 +204,7 @@ public sealed class RateService : IRateService
         }
     }
 
+    /// <summary>     /// Executes validate.     /// </summary>
     private IReadOnlyList<RateRuleViolation> Validate(Rate rate)
     {
         List<RateRuleViolation> violations = new(
@@ -224,17 +236,40 @@ public sealed class RateService : IRateService
             : RateSaveResult.Conflict(conflictMessage);
     }
 
+    /// <summary>
+    /// Executes nextversion.
+    /// </summary>
+    /// <returns>The computed result.</returns>
     private RateVersion NextVersion() => RateVersion.Stamp(this.timeProvider.GetUtcNow());
 
+    /// <summary>
+    /// Executes duplicatekey.
+    /// </summary>
+    /// <param name="key">The k ey value.</param>
+    /// <returns>The computed result.</returns>
     private static RateSaveResult DuplicateKey(RateKey key) =>
         RateSaveResult.Invalid(
             RateFields.EffectiveDate,
             $"Rate '{key.Name}' already has an effective date of {RateRules.Format(key.EffectiveDate)}.");
 
+    /// <summary>
+    /// Executes clean.
+    /// </summary>
+    /// <param name="rate">The rate value.</param>
+    /// <returns>The computed result.</returns>
     private static Rate Clean(Rate rate) => rate with { Name = rate.Name?.Trim() ?? string.Empty };
 
+    /// <summary>
+    /// Executes normalize.
+    /// </summary>
+    /// <param name="value">The value value.</param>
+    /// <returns>The computed result.</returns>
     private static string? Normalize(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
+    /// <summary>
+    /// Converts the current value into d ay.
+    /// </summary>
+    /// <returns>The computed result.</returns>
     private DateOnly Today() => DateOnly.FromDateTime(this.timeProvider.GetLocalNow().Date);
 }

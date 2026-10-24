@@ -4,12 +4,18 @@ using Oracle.ManagedDataAccess.Client;
 
 namespace App.Infrastructure.Data;
 
+/// <summary>
+/// Creates and opens Oracle connections for a named store while applying application command-logging wrappers.
+/// </summary>
 public sealed class OracleConnectionFactory : IDbConnectionFactory
 {
     private readonly string storeName;
     private readonly string? connectionString;
     private readonly ILoggerFactory loggerFactory;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OracleConnectionFactory"/> class.
+    /// </summary>
     public OracleConnectionFactory(
         string storeName,
         string? connectionString,
@@ -20,10 +26,17 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
         this.loggerFactory = loggerFactory;
     }
 
+    /// <summary>
+    /// Gets the store name.
+    /// </summary>
     public string StoreName => this.storeName;
 
+    /// <summary>
+    /// Gets the provider.
+    /// </summary>
     public string Provider => DatabaseProviders.Oracle;
 
+    /// <summary>     /// Executes open connection async.     /// </summary>
     public async Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(this.connectionString))

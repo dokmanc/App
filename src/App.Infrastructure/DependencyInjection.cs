@@ -6,8 +6,18 @@ using App.Infrastructure.Logging;
 
 namespace App.Infrastructure;
 
+/// <summary>
+/// Registers infrastructure services, data access, and filesystem-backed options required by the host.
+/// </summary>
 public static class DependencyInjection
 {
+    /// <summary>
+    /// Adds infrastructure.
+    /// </summary>
+    /// <param name="services">The services value.</param>
+    /// <param name="configuration">The configuration value.</param>
+    /// <param name="contentRootPath">The content root path value.</param>
+    /// <returns>The operation result.</returns>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services,
                                                        IConfiguration configuration,
                                                        string contentRootPath)

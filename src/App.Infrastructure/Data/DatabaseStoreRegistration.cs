@@ -4,10 +4,19 @@ using Microsoft.Extensions.Logging;
 
 namespace App.Infrastructure.Data;
 
+/// <summary>
+/// Registers keyed database connection factories from configuration and validates required provider settings.
+/// </summary>
 internal static class DatabaseStoreRegistration
 {
     public const string SectionName = "Databases";
 
+    /// <summary>
+    /// Adds database stores.
+    /// </summary>
+    /// <param name="services">The services value.</param>
+    /// <param name="configuration">The configuration value.</param>
+    /// <returns>The operation result.</returns>
     public static IServiceCollection AddDatabaseStores(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -35,6 +44,14 @@ internal static class DatabaseStoreRegistration
         return services;
     }
 
+    /// <summary>
+    /// Creates factory.
+    /// </summary>
+    /// <param name="storeName">The store name value.</param>
+    /// <param name="provider">The provider value.</param>
+    /// <param name="connectionString">The connection string value.</param>
+    /// <param name="services">The services value.</param>
+    /// <returns>The operation result.</returns>
     private static IDbConnectionFactory CreateFactory(
         string storeName,
         string provider,

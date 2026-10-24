@@ -8,7 +8,13 @@ public sealed record RateKey(string Name, DateOnly EffectiveDate);
 
 public sealed record Rate(string Name, decimal Amount, DateOnly EffectiveDate, DateOnly CancelDate)
 {
+    /// <summary>
+    /// Gets the key.
+    /// </summary>
     public RateKey Key => new(Name, EffectiveDate);
 
+    /// <summary>
+    /// Gets the never cancels.
+    /// </summary>
     public bool NeverCancels => RateRules.IsNeverCancels(CancelDate);
 }

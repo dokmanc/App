@@ -6,15 +6,24 @@ using App.Domain;
 
 namespace App.Web.Pages.Rates;
 
+/// <summary>
+/// Handles list, create, update, and delete workflows for rate management in the Razor page UI.
+/// </summary>
 public class IndexModel : PageModel
 {
     private readonly IRateService rateService;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="IndexModel"/> class.
+    /// </summary>
     public IndexModel(IRateService rateService)
     {
         this.rateService = rateService;
     }
 
+    /// <summary>
+    /// Gets or sets the search used by this index page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Rate name contains")]
     public string? Search { get; set; }
@@ -26,21 +35,39 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)]
     public int Scroll { get; set; }
 
+    /// <summary>
+    /// Gets or sets the form used by this index page model.
+    /// </summary>
     [BindProperty]
     public RateFormModel Form { get; set; } = new();
 
     /// <summary>Confirmation state for the delete dialog.</summary>
     public RateDeleteFormModel DeleteForm { get; private set; } = new();
 
+    /// <summary>
+    /// Gets or sets the status message used by this index page model.
+    /// </summary>
     [TempData]
     public string? StatusMessage { get; set; }
 
+    /// <summary>
+    /// Gets or sets the rates used by this index page model.
+    /// </summary>
     public IReadOnlyList<Rate> Rates { get; private set; } = [];
 
+    /// <summary>
+    /// Gets or sets the unkeyedrows used by this index page model.
+    /// </summary>
     public int UnkeyedRows { get; private set; }
 
+    /// <summary>
+    /// Gets or sets the loaderror used by this index page model.
+    /// </summary>
     public string? LoadError { get; private set; }
 
+    /// <summary>
+    /// Gets or sets the deleteerror used by this index page model.
+    /// </summary>
     public string? DeleteError { get; private set; }
 
     /// <summary>True when the form posted back with errors and must reopen.</summary>
@@ -49,6 +76,11 @@ public class IndexModel : PageModel
     /// <summary>True when the delete dialog must reopen to report a stale row.</summary>
     public bool ShowDelete { get; private set; }
 
+    /// <summary>
+    /// Handles HTTP GET requests for this page model.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <returns>A task that completes when the operation finishes.</returns>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         await LoadAsync(cancellationToken);
@@ -102,6 +134,7 @@ public class IndexModel : PageModel
                 new RateDeleteBody(RateDeleteFormModel.FromSnapshot(snapshot), Search, Scroll));
     }
 
+    /// <summary>     /// Handles HTTP POST requests for this page model.     /// </summary>
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
@@ -127,6 +160,7 @@ public class IndexModel : PageModel
         return RedirectToList();
     }
 
+    /// <summary>     /// Handles HTTP POST requests for this page model.     /// </summary>
     public async Task<IActionResult> OnPostDeleteAsync(
         string? name,
         DateOnly? effectiveDate,
@@ -186,9 +220,18 @@ public class IndexModel : PageModel
         return RedirectToList();
     }
 
+    /// <summary>
+    /// Executes redirecttolist.
+    /// </summary>
+    /// <returns>The computed result.</returns>
     private IActionResult RedirectToList() =>
         RedirectToPage("./Index", new { search = Search, scroll = Scroll });
 
+    /// <summary>
+    /// Executes form partial.
+    /// </summary>
+    /// <param name="form">The form value.</param>
+    /// <returns>The operation result.</returns>
     private PartialViewResult FormPartial(RateFormModel form)
     {
         SetReloadUrl(form);
@@ -211,8 +254,13 @@ public class IndexModel : PageModel
             new { name = key.Name, effectiveDate = key.EffectiveDate, returnUrl = ListUrl() });
     }
 
+    /// <summary>
+    /// Executes listurl.
+    /// </summary>
+    /// <returns>The computed result.</returns>
     private string? ListUrl() => Url.Page("./Index", new { search = Search, scroll = Scroll });
 
+    /// <summary>     /// Executes reopen form async.     /// </summary>
     private async Task<IActionResult> ReopenFormAsync(CancellationToken cancellationToken)
     {
         ShowForm = true;
@@ -220,6 +268,10 @@ public class IndexModel : PageModel
         return Page();
     }
 
+    /// <summary>
+    /// Adds errors.
+    /// </summary>
+    /// <param name="result">The result value.</param>
     private void AddErrors(RateSaveResult result)
     {
         foreach (RateRuleViolation violation in result.Violations)
@@ -244,6 +296,11 @@ public class IndexModel : PageModel
         }
     }
 
+    /// <summary>
+    /// Loads async.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <returns>A task that completes when the operation finishes.</returns>
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
         RateListResult result = await this.rateService.GetRatesAsync(Search, cancellationToken);

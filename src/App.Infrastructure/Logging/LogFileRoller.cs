@@ -4,6 +4,9 @@ using App.Application.Logging;
 
 namespace App.Infrastructure.Logging;
 
+/// <summary>
+/// Chooses the active log file and rolls to a new file when size constraints require rotation.
+/// </summary>
 public sealed class LogFileRoller
 {
     private readonly string directory;
@@ -17,8 +20,8 @@ public sealed class LogFileRoller
     /// Initializes a new instance of the <see cref="LogFileRoller"/> class.
     /// </summary>
     /// <param name="directory">The directory where log files are stored.</param>
-    /// <param name="MaxFileKb">The maximum size of a single log file in kilobytes.</param>
-    /// <param name="MaxFolderKb">The maximum size of the log folder in kilobytes.</param>
+    /// <param name="max file KB">The maximum size of a single log file in kilobytes.</param>
+    /// <param name="max folder KB">The maximum size of the log folder in kilobytes.</param>
     /// <param name="logger">An optional logger instance.</param>
     public LogFileRoller(string directory, long MaxFileKb, long MaxFolderKb, ILogger logger)
     {

@@ -24,8 +24,16 @@ internal static class SplunkFailureLog
     private static DateTime lastWrittenUtc;
     private static int writing;
 
+    /// <summary>
+    /// Gets the sink listener.
+    /// </summary>
     public static ILoggingFailureListener SinkListener => FailureListener;
 
+    /// <summary>
+    /// Executes attach.
+    /// </summary>
+    /// <param name="logFileRoller">The log file roller value.</param>
+    /// <param name="logDirectory">The log directory value.</param>
     public static void Attach(LogFileRoller logFileRoller, string logDirectory)
     {
         ArgumentNullException.ThrowIfNull(logFileRoller);
@@ -38,6 +46,9 @@ internal static class SplunkFailureLog
         }
     }
 
+    /// <summary>
+    /// Executes close.
+    /// </summary>
     public static void Close()
     {
         lock (Gate)
@@ -48,11 +59,19 @@ internal static class SplunkFailureLog
         }
     }
 
+    /// <summary>
+    /// Executes report.
+    /// </summary>
+    /// <param name="detail">The detail value.</param>
     public static void Report(string detail)
     {
         Write(detail, null);
     }
 
+    /// <summary>
+    /// Executes write diagnostic.
+    /// </summary>
+    /// <param name="message">The message value.</param>
     private static void WriteDiagnostic(string message)
     {
         string detail = message;
@@ -66,6 +85,11 @@ internal static class SplunkFailureLog
         Write(detail, null);
     }
 
+    /// <summary>
+    /// Executes write.
+    /// </summary>
+    /// <param name="detail">The detail value.</param>
+    /// <param name="exception">The exception value.</param>
     private static void Write(string detail, Exception? exception)
     {
         if (Interlocked.CompareExchange(ref writing, 1, 0) != 0)
@@ -111,8 +135,19 @@ internal static class SplunkFailureLog
         }
     }
 
+    /// <summary>
+    /// Bridges Serilog sink failures into the application failure logger.
+    /// </summary>
     private sealed class Listener : ILoggingFailureListener
     {
+        /// <summary>
+        /// Executes on logging failed.
+        /// </summary>
+        /// <param name="sender">The sender value.</param>
+        /// <param name="kind">The kind value.</param>
+        /// <param name="message">The message value.</param>
+        /// <param name="events">The events value.</param>
+        /// <param name="exception">The exception value.</param>
         public void OnLoggingFailed(
             object sender,
             LoggingFailureKind kind,

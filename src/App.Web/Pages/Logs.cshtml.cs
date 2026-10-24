@@ -11,6 +11,9 @@ using App.Web.Logging;
 
 namespace App.Web.Pages;
 
+/// <summary>
+/// Drives log browsing, filtering, and export actions for the operational logs page.
+/// </summary>
 public class LogsModel : PageModel
 {
     private static readonly string[] levels = ["All", .. Enum.GetNames<LogSeverity>()];
@@ -21,6 +24,9 @@ public class LogsModel : PageModel
     private readonly long MaxFolderKb;
     private readonly long MaxFileKb;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LogsModel"/> class.
+    /// </summary>
     public LogsModel(
         ILogViewerService logViewerService,
         IOptions<LogFileOptions> logFileOptions,
@@ -34,8 +40,16 @@ public class LogsModel : PageModel
         this.SplunkWebUrl = ReadWebUrl(splunkOptions.Value.WebUrl);
     }
 
+    /// <summary>
+    /// Gets the splunkweburl produced by this logs page model.
+    /// </summary>
     public string? SplunkWebUrl { get; }
 
+    /// <summary>
+    /// Reads web url.
+    /// </summary>
+    /// <param name="value">The value value.</param>
+    /// <returns>The operation result.</returns>
     private static string? ReadWebUrl(string? value)
     {
         if (string.IsNullOrWhiteSpace(value) || !Uri.TryCreate(value.Trim(), UriKind.Absolute, out Uri? uri))
@@ -51,10 +65,21 @@ public class LogsModel : PageModel
         return uri.AbsoluteUri;
     }
 
+    /// <summary>
+    /// Gets the max file size label.
+    /// </summary>
     public string MaxFileSizeLabel => FormatKilobytes(this.MaxFileKb);
 
+    /// <summary>
+    /// Gets the max folder size label.
+    /// </summary>
     public string MaxFolderSizeLabel => FormatKilobytes(this.MaxFolderKb);
 
+    /// <summary>
+    /// Formats kilobytes.
+    /// </summary>
+    /// <param name="kilobytes">The kilobytes value.</param>
+    /// <returns>The operation result.</returns>
     private static string FormatKilobytes(long kilobytes)
     {
         const long kilobytesPerMegabyte = 1024;
@@ -67,34 +92,64 @@ public class LogsModel : PageModel
         return $"{kilobytes} KB";
     }
 
+    /// <summary>
+    /// Gets or sets the logfile used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Log file")]
     public string? LogFile { get; set; }
 
+    /// <summary>
+    /// Gets or sets the level used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string Level { get; set; } = "All";
 
+    /// <summary>
+    /// Gets or sets the request ID used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? RequestId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the session ID used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? SessionId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the trace ID used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? TraceId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the span ID used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? SpanId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the connection ID used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? ConnectionId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the action ID used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? ActionId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the action name used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? ActionName { get; set; }
 
+    /// <summary>
+    /// Gets or sets the request path used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? RequestPath { get; set; }
 
@@ -120,20 +175,40 @@ public class LogsModel : PageModel
         }
     }
 
+    /// <summary>
+    /// Gets or sets the q used by this logs page model.
+    /// </summary>
     [BindProperty(SupportsGet = true, Name = "q")]
     [Display(Name = "Search")]
     public string? Q { get; set; }
 
+    /// <summary>
+    /// Gets or sets the logfiles used by this logs page model.
+    /// </summary>
     public IReadOnlyList<LogFileDto> LogFiles { get; private set; } = [];
 
+    /// <summary>
+    /// Gets or sets the entries used by this logs page model.
+    /// </summary>
     public IReadOnlyList<LogEntryDto> Entries { get; private set; } = [];
 
+    /// <summary>
+    /// Gets the file options.
+    /// </summary>
     public IEnumerable<SelectListItem> FileOptions =>
         LogFiles.Select(file => new SelectListItem(file.FileName, file.FileName));
 
+    /// <summary>
+    /// Gets the level options.
+    /// </summary>
     public IEnumerable<SelectListItem> LevelOptions =>
         levels.Select(level => new SelectListItem(level, level, level == Level));
 
+    /// <summary>
+    /// Handles HTTP GET requests for this page model.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <returns>A task that completes when the operation finishes.</returns>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         LogFiles = this.logViewerService.ListLogFiles();
@@ -169,6 +244,7 @@ public class LogsModel : PageModel
             cancellationToken);
     }
 
+    /// <summary>     /// Executes log route with.     /// </summary>
     public Dictionary<string, string> LogRouteWith(string key, string? value)
     {
         Dictionary<string, string?> values = CurrentRouteValues();
@@ -176,6 +252,11 @@ public class LogsModel : PageModel
         return WithoutBlanks(values);
     }
 
+    /// <summary>
+    /// Executes filter for extra.
+    /// </summary>
+    /// <param name="extraKey">The extra key value.</param>
+    /// <returns>The operation result.</returns>
     public LogPropertyFilters.Definition? FilterForExtra(string extraKey)
     {
         foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
@@ -189,6 +270,7 @@ public class LogsModel : PageModel
         return null;
     }
 
+    /// <summary>     /// Executes extra filters.     /// </summary>
     private Dictionary<string, string> ExtraFilters()
     {
         Dictionary<string, string> filters = new(StringComparer.Ordinal);
@@ -206,6 +288,10 @@ public class LogsModel : PageModel
         return filters;
     }
 
+    /// <summary>
+    /// Executes currentroutevalues.
+    /// </summary>
+    /// <returns>The computed result.</returns>
     private Dictionary<string, string?> CurrentRouteValues() => new(StringComparer.Ordinal)
     {
         ["logFile"] = LogFile,
@@ -221,6 +307,11 @@ public class LogsModel : PageModel
         ["requestPath"] = RequestPath
     };
 
+    /// <summary>
+    /// Executes pagevalue.
+    /// </summary>
+    /// <param name="query name">The query name value.</param>
+    /// <returns>The computed result.</returns>
     private string? PageValue(string queryName) => queryName switch
     {
         "requestId" => RequestId,
@@ -228,6 +319,11 @@ public class LogsModel : PageModel
         _ => FilterValue(queryName)
     };
 
+    /// <summary>
+    /// Executes filtervalue.
+    /// </summary>
+    /// <param name="query name">The query name value.</param>
+    /// <returns>The computed result.</returns>
     private string? FilterValue(string queryName) => queryName switch
     {
         "traceId" => TraceId,
@@ -239,6 +335,13 @@ public class LogsModel : PageModel
         _ => null
     };
 
+    /// <summary>
+    /// Adds active filter.
+    /// </summary>
+    /// <param name="filters">The filters value.</param>
+    /// <param name="label">The label value.</param>
+    /// <param name="value">The value value.</param>
+    /// <param name="queryName">The query name value.</param>
     private static void AddActiveFilter(List<ActiveLogFilter> filters, string label, string? value, string queryName)
     {
         if (!string.IsNullOrWhiteSpace(value))
@@ -247,6 +350,7 @@ public class LogsModel : PageModel
         }
     }
 
+    /// <summary>     /// Executes without blanks.     /// </summary>
     private static Dictionary<string, string> WithoutBlanks(Dictionary<string, string?> values)
     {
         Dictionary<string, string> route = new(StringComparer.Ordinal);
@@ -262,6 +366,11 @@ public class LogsModel : PageModel
         return route;
     }
 
+    /// <summary>
+    /// Handles HTTP GET requests for this page model.
+    /// </summary>
+    /// <param name="logFile">The log file value.</param>
+    /// <returns>The operation result.</returns>
     public IActionResult OnGetDownload(string? logFile)
     {
         string? fileName = Path.GetFileName(logFile);
@@ -277,6 +386,7 @@ public class LogsModel : PageModel
         return File(stream, "application/x-ndjson", fileName);
     }
 
+    /// <summary>     /// Handles HTTP GET requests for this page model.     /// </summary>
     public async Task<IActionResult> OnGetDownloadCsv(string? logFile, CancellationToken cancellationToken)
     {
         string? fileName = Path.GetFileName(logFile);
@@ -302,6 +412,11 @@ public class LogsModel : PageModel
         return new EmptyResult();
     }
 
+    /// <summary>
+    /// Executes source url.
+    /// </summary>
+    /// <param name="entry">The entry value.</param>
+    /// <returns>The operation result.</returns>
     public string? SourceUrl(LogEntryDto entry)
     {
         if (string.IsNullOrWhiteSpace(this.repositoryRoot) ||

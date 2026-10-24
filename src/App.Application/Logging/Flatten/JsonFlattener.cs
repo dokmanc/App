@@ -3,6 +3,9 @@ using System.Text.Json;
 
 namespace App.Application.Logging.Flatten;
 
+/// <summary>
+/// Converts hierarchical JSON payloads into flat key/value pairs so records can be exported or filtered by column.
+/// </summary>
 public static class JsonFlattener
 {
     /// <summary>
@@ -28,6 +31,13 @@ public static class JsonFlattener
         return leaves;
     }
 
+    /// <summary>
+    /// Executes walk.
+    /// </summary>
+    /// <param name="element">The element value.</param>
+    /// <param name="prefix">The prefix value.</param>
+    /// <param name="options">The options value.</param>
+    /// <param name="leaves">The leaves value.</param>
     private static void Walk(
         JsonElement element,
         string? prefix,
@@ -70,12 +80,30 @@ public static class JsonFlattener
         }
     }
 
+    /// <summary>
+    /// Executes join.
+    /// </summary>
+    /// <param name="prefix">The prefix value.</param>
+    /// <param name="segment">The segment value.</param>
+    /// <param name="separator">The separator value.</param>
+    /// <returns>The computed result.</returns>
     private static string Join(string? prefix, string segment, string separator) =>
         prefix is null ? segment : prefix + separator + segment;
 
+    /// <summary>
+    /// Executes columnname.
+    /// </summary>
+    /// <param name="path">The path value.</param>
+    /// <param name="options">The options value.</param>
+    /// <returns>The computed result.</returns>
     private static string ColumnName(string path, JsonFlattenOptions options) =>
         options.ColumnNames.TryGetValue(path, out string? mapped) ? mapped : path;
 
+    /// <summary>
+    /// Executes leaftext.
+    /// </summary>
+    /// <param name="element">The element value.</param>
+    /// <returns>The computed result.</returns>
     private static string LeafText(JsonElement element) => element.ValueKind switch
     {
         JsonValueKind.Null or JsonValueKind.Undefined => string.Empty,

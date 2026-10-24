@@ -14,13 +14,25 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
 {
     private const string Rule = "data-val-ratecancel";
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RateCancelDateAttribute"/> class.
+    /// </summary>
     public RateCancelDateAttribute(string effectiveDateProperty)
     {
         EffectiveDateProperty = effectiveDateProperty;
     }
 
+    /// <summary>
+    /// Gets the effectivedateproperty produced by this ratecanceldateattribute.
+    /// </summary>
     public string EffectiveDateProperty { get; }
 
+    /// <summary>
+    /// Determines whether valid.
+    /// </summary>
+    /// <param name="value">The value value.</param>
+    /// <param name="validationContext">The validation context value.</param>
+    /// <returns>The operation result.</returns>
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
         // A blank cancel date means the rate never cancels, which is always valid.
@@ -49,6 +61,10 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
         return ValidationResult.Success;
     }
 
+    /// <summary>
+    /// Adds validation.
+    /// </summary>
+    /// <param name="context">The context value.</param>
     public void AddValidation(ClientModelValidationContext context)
     {
         DateOnly today = Today(context.ActionContext.HttpContext.RequestServices.GetService(typeof(TimeProvider)));
@@ -64,15 +80,31 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
         Add(context, $"{Rule}-maxmessage", RateRules.CancelHorizonMessage);
     }
 
+    /// <summary>
+    /// Reads effective date.
+    /// </summary>
+    /// <param name="validationContext">The validation context value.</param>
+    /// <returns>The operation result.</returns>
     private DateOnly? ReadEffectiveDate(ValidationContext validationContext)
     {
         PropertyInfo? property = validationContext.ObjectType.GetProperty(EffectiveDateProperty);
         return property?.GetValue(validationContext.ObjectInstance) as DateOnly?;
     }
 
+    /// <summary>
+    /// Converts the current value into d ay.
+    /// </summary>
+    /// <param name="time provider">The time provider value.</param>
+    /// <returns>The computed result.</returns>
     private static DateOnly Today(object? timeProvider) =>
         DateOnly.FromDateTime(((timeProvider as TimeProvider) ?? TimeProvider.System).GetLocalNow().Date);
 
+    /// <summary>
+    /// Executes add.
+    /// </summary>
+    /// <param name="context">The context value.</param>
+    /// <param name="key">The key value.</param>
+    /// <param name="value">The value value.</param>
     private static void Add(ClientModelValidationContext context, string key, string value)
     {
         if (!context.Attributes.ContainsKey(key))

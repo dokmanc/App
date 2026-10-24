@@ -2,10 +2,18 @@ using System.Globalization;
 
 namespace App.Web.Logging;
 
+/// <summary>
+/// Locates and parses the persisted solution build timestamp from common output and repository paths.
+/// </summary>
 internal static class SolutionBuildStamp
 {
     public const string FileName = "build-stamp.txt";
 
+    /// <summary>
+    /// Executes resolve.
+    /// </summary>
+    /// <param name="contentRootPath">The content root path value.</param>
+    /// <returns>The operation result.</returns>
     public static DateTimeOffset? Resolve(string contentRootPath)
     {
         if (TryRead(Path.Combine(AppContext.BaseDirectory, FileName), out DateTimeOffset? stamp))
@@ -33,6 +41,12 @@ internal static class SolutionBuildStamp
         return null;
     }
 
+    /// <summary>
+    /// Attempts to read.
+    /// </summary>
+    /// <param name="path">The path value.</param>
+    /// <param name="stamp">The stamp value.</param>
+    /// <returns>The operation result.</returns>
     private static bool TryRead(string path, out DateTimeOffset? stamp)
     {
         stamp = null;

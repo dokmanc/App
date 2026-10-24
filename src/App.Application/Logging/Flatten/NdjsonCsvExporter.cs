@@ -3,8 +3,19 @@ using System.Text.Json;
 
 namespace App.Application.Logging.Flatten;
 
+/// <summary>
+/// Streams newline-delimited JSON into CSV by discovering the full column set and then writing normalized rows.
+/// </summary>
 public static class NdjsonCsvExporter
 {
+    /// <summary>
+    /// Executes export async.
+    /// </summary>
+    /// <param name="source">The source value.</param>
+    /// <param name="destination">The destination value.</param>
+    /// <param name="options">The options value.</param>
+    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <returns>A task that completes when the operation finishes.</returns>
     public static async Task ExportAsync(
         Stream source,
         Stream destination,
@@ -49,6 +60,11 @@ public static class NdjsonCsvExporter
         await writer.FlushAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Executes escape.
+    /// </summary>
+    /// <param name="value">The value value.</param>
+    /// <returns>The operation result.</returns>
     public static string Escape(string? value)
     {
         if (string.IsNullOrEmpty(value))
@@ -94,6 +110,7 @@ public static class NdjsonCsvExporter
         return builder.ToString();
     }
 
+    /// <summary>     /// Executes collect columns async.     /// </summary>
     private static async Task<HashSet<string>> CollectColumnsAsync(
         Stream source,
         JsonFlattenOptions options,
@@ -112,6 +129,7 @@ public static class NdjsonCsvExporter
         return names;
     }
 
+    /// <summary>     /// Executes order columns.     /// </summary>
     private static List<string> OrderColumns(HashSet<string> names, IReadOnlyList<string> preferredOrder)
     {
         List<string> columns = new(names.Count);
@@ -130,6 +148,7 @@ public static class NdjsonCsvExporter
         return columns;
     }
 
+    /// <summary>     /// Executes read leaves async.     /// </summary>
     private static async IAsyncEnumerable<Dictionary<string, string>> ReadLeavesAsync(
         Stream source,
         JsonFlattenOptions options,
@@ -176,6 +195,13 @@ public static class NdjsonCsvExporter
         }
     }
 
+    /// <summary>
+    /// Executes write row async.
+    /// </summary>
+    /// <param name="writer">The writer value.</param>
+    /// <param name="cells">The cells value.</param>
+    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <returns>A task that completes when the operation finishes.</returns>
     private static async Task WriteRowAsync(StreamWriter writer, IReadOnlyList<string> cells, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

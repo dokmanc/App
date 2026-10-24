@@ -4,11 +4,17 @@ using Dapper;
 
 namespace App.Infrastructure.Data;
 
+/// <summary>
+/// Executes health probe SQL against each configured data store and maps results into domain health records.
+/// </summary>
 public sealed class HealthRepository : IHealthRepository
 {
     private readonly IReadOnlyList<IDbConnectionFactory> factories;
     private readonly ISqlScriptReader sql;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="HealthRepository"/> class.
+    /// </summary>
     public HealthRepository(
         IReadOnlyList<IDbConnectionFactory> factories,
         ISqlScriptReader sql)
@@ -17,6 +23,7 @@ public sealed class HealthRepository : IHealthRepository
         this.sql = sql;
     }
 
+    /// <summary>     /// Executes check all async.     /// </summary>
     public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
         Task<DatabaseHealth>[] checks = this.factories
@@ -26,6 +33,7 @@ public sealed class HealthRepository : IHealthRepository
         return await Task.WhenAll(checks);
     }
 
+    /// <summary>     /// Executes check one async.     /// </summary>
     private async Task<DatabaseHealth> CheckOneAsync(
         IDbConnectionFactory factory,
         CancellationToken cancellationToken)

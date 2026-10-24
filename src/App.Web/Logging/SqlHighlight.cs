@@ -26,6 +26,11 @@ public static class SqlHighlight
         """,
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace | RegexOptions.Compiled);
 
+    /// <summary>
+    /// Executes format.
+    /// </summary>
+    /// <param name="sql">The sql value.</param>
+    /// <returns>The operation result.</returns>
     public static IHtmlContent Format(string? sql)
     {
         if (string.IsNullOrEmpty(sql))

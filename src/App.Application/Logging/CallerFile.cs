@@ -6,6 +6,11 @@ namespace App.Application.Logging;
 /// </summary>
 public static class CallerFile
 {
+    /// <summary>
+    /// Executes relativize.
+    /// </summary>
+    /// <param name="fullPath">The full path value.</param>
+    /// <returns>The operation result.</returns>
     public static string Relativize(string? fullPath)
     {
         if (string.IsNullOrWhiteSpace(fullPath))

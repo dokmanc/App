@@ -11,12 +11,18 @@ using Serilog.Events;
 
 namespace App.Web.Pages;
 
+/// <summary>
+/// Handles administrative settings for runtime log level control and build metadata display.
+/// </summary>
 public class AdminModel : PageModel
 {
     private readonly LoggingLevelSwitch levelSwitch;
     private readonly BuildInfo buildInfo;
     private readonly string? repositoryRoot;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AdminModel"/> class.
+    /// </summary>
     public AdminModel(
         LoggingLevelSwitch levelSwitch,
         BuildInfo buildInfo,
@@ -27,19 +33,34 @@ public class AdminModel : PageModel
         this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
     }
 
+    /// <summary>
+    /// Gets or sets the level used by this admin page model.
+    /// </summary>
     [BindProperty]
     [Display(Name = "Minimum level")]
     [Required]
     public string Level { get; set; } = "Verbose";
 
+    /// <summary>
+    /// Gets or sets the status message used by this admin page model.
+    /// </summary>
     [TempData]
     public string? StatusMessage { get; set; }
 
+    /// <summary>
+    /// Gets the level options.
+    /// </summary>
     public IEnumerable<SelectListItem> LevelOptions =>
         LoggingLevelControl.LevelNames.Select(level => new SelectListItem(level, level, level == Level));
 
+    /// <summary>
+    /// Gets the commit.
+    /// </summary>
     public string? Commit => this.buildInfo.Commit;
 
+    /// <summary>
+    /// Gets the last build utc.
+    /// </summary>
     public DateTimeOffset? LastBuildUtc => this.buildInfo.LastBuildUtc;
 
     public string? CommitUrl
@@ -55,16 +76,26 @@ public class AdminModel : PageModel
         }
     }
 
+    /// <summary>
+    /// Gets the last build display.
+    /// </summary>
     public string? LastBuildDisplay =>
         LastBuildUtc is { } lastBuild
             ? LocalTimestamp.Format(lastBuild, LocalTimestamp.Seconds)
             : null;
 
+    /// <summary>
+    /// Handles HTTP GET requests for this page model.
+    /// </summary>
     public void OnGet()
     {
         Level = this.levelSwitch.MinimumLevel.ToString();
     }
 
+    /// <summary>
+    /// Handles HTTP POST requests for this page model.
+    /// </summary>
+    /// <returns>The operation result.</returns>
     public IActionResult OnPost()
     {
         if (!LoggingLevelControl.TryParse(Level, out LogEventLevel parsed))
@@ -81,6 +112,10 @@ public class AdminModel : PageModel
         return RedirectToPage();
     }
 
+    /// <summary>
+    /// Handles HTTP POST requests for this page model.
+    /// </summary>
+    /// <returns>The operation result.</returns>
     public IActionResult OnPostForceError()
     {
         LogEventLevel previous = this.levelSwitch.MinimumLevel;

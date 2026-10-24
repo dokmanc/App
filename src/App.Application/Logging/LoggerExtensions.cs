@@ -3,8 +3,19 @@ using Microsoft.Extensions.Logging;
 
 namespace App.Application.Logging;
 
+/// <summary>
+/// Adds convenience logging helpers that capture caller metadata for easier diagnostics.
+/// </summary>
 public static class LoggerExtensions
 {
+    /// <summary>
+    /// Executes log here.
+    /// </summary>
+    /// <param name="logger">The logger value.</param>
+    /// <param name="message">The message value.</param>
+    /// <param name="callerMethod">The caller method value.</param>
+    /// <param name="callerFile">The caller file value.</param>
+    /// <param name="callerLine">The caller line value.</param>
     public static void LogHere(
         this ILogger logger,
         string message,
@@ -15,6 +26,15 @@ public static class LoggerExtensions
         Write(logger, exception: null, message, callerMethod, callerFile, callerLine);
     }
 
+    /// <summary>
+    /// Executes log here.
+    /// </summary>
+    /// <param name="logger">The logger value.</param>
+    /// <param name="exception">The exception value.</param>
+    /// <param name="message">The message value.</param>
+    /// <param name="callerMethod">The caller method value.</param>
+    /// <param name="callerFile">The caller file value.</param>
+    /// <param name="callerLine">The caller line value.</param>
     public static void LogHere(
         this ILogger logger,
         Exception? exception,
@@ -26,6 +46,15 @@ public static class LoggerExtensions
         Write(logger, exception, message, callerMethod, callerFile, callerLine);
     }
 
+    /// <summary>
+    /// Executes write.
+    /// </summary>
+    /// <param name="logger">The logger value.</param>
+    /// <param name="exception">The exception value.</param>
+    /// <param name="message">The message value.</param>
+    /// <param name="callerMethod">The caller method value.</param>
+    /// <param name="callerFile">The caller file value.</param>
+    /// <param name="callerLine">The caller line value.</param>
     private static void Write(
         ILogger logger,
         Exception? exception,

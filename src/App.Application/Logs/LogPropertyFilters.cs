@@ -2,6 +2,9 @@ using App.Application.Logging;
 
 namespace App.Application.Logs;
 
+/// <summary>
+/// Defines supported log-query dimensions and curated filter groups used by the log viewer UI.
+/// </summary>
 public static class LogPropertyFilters
 {
     private static readonly Definition connectionId = new("connectionId", "Properties.ConnectionId", "ConnectionId");
@@ -21,6 +24,9 @@ public static class LogPropertyFilters
     /// <summary>The page that handled the request.</summary>
     public static IReadOnlyList<Definition> Route { get; } = [actionId, actionName, requestPath];
 
+    /// <summary>
+    /// Gets the a ll produced by this logpropertyfilters.
+    /// </summary>
     public static IReadOnlyList<Definition> All { get; } =
     [
         traceId,
@@ -31,6 +37,12 @@ public static class LogPropertyFilters
         requestPath
     ];
 
+    /// <summary>
+    /// Executes value.
+    /// </summary>
+    /// <param name="entry">The entry value.</param>
+    /// <param name="field">The field value.</param>
+    /// <returns>The operation result.</returns>
     public static string? Value(LogEntryDto entry, Definition field)
     {
         if (field.QueryName == "requestId")
@@ -51,6 +63,12 @@ public static class LogPropertyFilters
         return null;
     }
 
+    /// <summary>
+    /// Determines whether any.
+    /// </summary>
+    /// <param name="entry">The entry value.</param>
+    /// <param name="fields">The fields value.</param>
+    /// <returns>The operation result.</returns>
     public static bool HasAny(LogEntryDto entry, IReadOnlyList<Definition> fields)
     {
         foreach (Definition field in fields)
@@ -64,6 +82,11 @@ public static class LogPropertyFilters
         return false;
     }
 
+    /// <summary>
+    /// Executes display name.
+    /// </summary>
+    /// <param name="extraKey">The extra key value.</param>
+    /// <returns>The operation result.</returns>
     public static string DisplayName(string extraKey)
     {
         const string prefix = "Properties.";

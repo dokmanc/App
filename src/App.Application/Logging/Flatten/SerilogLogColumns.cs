@@ -1,7 +1,13 @@
 namespace App.Application.Logging.Flatten;
 
+/// <summary>
+/// Provides predefined column mappings for flattening Serilog JSON events into user-facing log views and exports.
+/// </summary>
 public static class SerilogLogColumns
 {
+    /// <summary>
+    /// Gets the page produced by this seriloglogcolumns.
+    /// </summary>
     public static JsonFlattenOptions Page { get; } = new()
     {
         ColumnNames = new Dictionary<string, string>(StringComparer.Ordinal)
