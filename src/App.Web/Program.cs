@@ -4,7 +4,6 @@ using App.Infrastructure;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
 using Serilog;
-using Serilog.Formatting.Json;
 using Serilog.Sinks.SystemConsole.Themes;
 using Serilog.Configuration;
 using Serilog.Events;
@@ -18,7 +17,6 @@ Log.Logger = new LoggerConfiguration()
 try
 {
     WebApplicationBuilder? webApplicationBuilder = WebApplication.CreateBuilder(args);
-
     LoggingLevelSwitch minimumLevelSwitch = LoggingLevelControl.CreateSwitch(webApplicationBuilder.Configuration);
     webApplicationBuilder.Services.AddSingleton(minimumLevelSwitch);
 

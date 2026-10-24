@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" MembersFormat="NameAndType">
+  <Class Name="App.Web.Logging.LoggingLevelControl">
+    <Position X="0.5" Y="1" Width="3.5" />
+    <Members>
+      <Method Name="ReadConfiguredLevel" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>CYAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Logging\LoggingLevelControl.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="App.Web.Logging.BuildInfo">
+    <Position X="0.5" Y="3.5" Width="3" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAA=</HashCode>
+      <FileName>Logging\BuildInfo.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="App.Web.Logging.CommitSha">
+    <Position X="4.25" Y="3" Width="2.5" />
+    <Members>
+      <Method Name="HasGitDirectory" Hidden="true" />
+      <Method Name="TryReadAssemblySha" Hidden="true" />
+      <Method Name="TryReadGitHead" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAACAAAAAAACAAAAAAAAAAAAAAIAIAAAAAIA=</HashCode>
+      <FileName>Logging\CommitSha.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
