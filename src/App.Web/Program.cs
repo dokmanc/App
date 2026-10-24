@@ -55,6 +55,7 @@ try
             .ReadFrom.Configuration(hostBuilderContext.Configuration)
             .MinimumLevel.ControlledBy(minimumLevelSwitch)
             .Enrich.FromLogContext()
+            .Enrich.With<ExceptionCallerEnricher>()
             .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
             .WriteTo.Console(theme: AnsiConsoleTheme.Code);
 
