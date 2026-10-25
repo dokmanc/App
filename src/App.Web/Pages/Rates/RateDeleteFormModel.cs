@@ -9,12 +9,12 @@ namespace App.Web.Pages.Rates;
 public sealed class RateDeleteFormModel
 {
     /// <summary>
-    /// Gets or sets the name used by this rate delete form model.
+    /// Gets or sets the name used for page input and rendering state.
     /// </summary>
     public string? Name { get; set; }
 
     /// <summary>
-    /// Gets or sets the effective date used by this rate delete form model.
+    /// Gets or sets the effective date used for page input and rendering state.
     /// </summary>
     public DateOnly? EffectiveDate { get; set; }
 
@@ -22,17 +22,17 @@ public sealed class RateDeleteFormModel
     public string? Version { get; set; }
 
     /// <summary>
-    /// Gets or sets the amount used by this rate delete form model.
+    /// Gets or sets the amount used for page input and rendering state.
     /// </summary>
     public decimal? Amount { get; set; }
 
     /// <summary>
-    /// Gets or sets the cancel date used by this rate delete form model.
+    /// Gets or sets the cancel date used for page input and rendering state.
     /// </summary>
     public DateOnly? CancelDate { get; set; }
 
     /// <summary>
-    /// Gets or sets the never-cancels used by this rate delete form model.
+    /// Gets or sets the never cancels used for page input and rendering state.
     /// </summary>
     public bool NeverCancels { get; set; }
 
@@ -43,7 +43,7 @@ public sealed class RateDeleteFormModel
     public bool Missing { get; set; }
 
     /// <summary>
-    /// Gets or sets the stalemessage used by this rate delete form model.
+    /// Gets or sets the stale message used for page input and rendering state.
     /// </summary>
     public string? StaleMessage { get; set; }
 
@@ -51,12 +51,12 @@ public sealed class RateDeleteFormModel
     public string? ReloadUrl { get; set; }
 
     /// <summary>
-    /// Gets the loaded version.
+    /// Gets the loaded version exposed to the Razor page.
     /// </summary>
     public RateVersion LoadedVersion => RateVersion.Parse(Version);
 
     /// <summary>
-    /// Gets the key.
+    /// Gets the key exposed to the Razor page.
     /// </summary>
     public RateKey? Key =>
         string.IsNullOrWhiteSpace(Name) || EffectiveDate is null
@@ -64,10 +64,10 @@ public sealed class RateDeleteFormModel
             : new RateKey(Name, EffectiveDate.Value);
 
     /// <summary>
-    /// Executes from snapshot.
+    /// Creates a form model from a persisted rate snapshot.
     /// </summary>
-    /// <param name="snapshot">The snapshot value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="snapshot">The snapshot parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static RateDeleteFormModel FromSnapshot(RateSnapshot snapshot)
     {
         Rate rate = snapshot.Rate;

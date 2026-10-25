@@ -22,7 +22,7 @@ public class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Gets or sets the search used by this index page model.
+    /// Gets or sets the search used for page input and rendering state.
     /// </summary>
     [BindProperty(SupportsGet = true)]
     [Display(Name = "Rate name contains")]
@@ -36,7 +36,7 @@ public class IndexModel : PageModel
     public int Scroll { get; set; }
 
     /// <summary>
-    /// Gets or sets the form used by this index page model.
+    /// Gets or sets the form used for page input and rendering state.
     /// </summary>
     [BindProperty]
     public RateFormModel Form { get; set; } = new();
@@ -45,28 +45,28 @@ public class IndexModel : PageModel
     public RateDeleteFormModel DeleteForm { get; private set; } = new();
 
     /// <summary>
-    /// Gets or sets the status message used by this index page model.
+    /// Gets or sets the status message displayed after page actions used for page input and rendering state.
     /// </summary>
     [TempData]
     public string? StatusMessage { get; set; }
 
     /// <summary>
-    /// Gets or sets the rates used by this index page model.
+    /// Gets or sets the rates used by this index page model used for page input and rendering state.
     /// </summary>
     public IReadOnlyList<Rate> Rates { get; private set; } = [];
 
     /// <summary>
-    /// Gets or sets the unkeyedrows used by this index page model.
+    /// Gets or sets the unkeyed rows used for page input and rendering state.
     /// </summary>
     public int UnkeyedRows { get; private set; }
 
     /// <summary>
-    /// Gets or sets the loaderror used by this index page model.
+    /// Gets or sets the load error used for page input and rendering state.
     /// </summary>
     public string? LoadError { get; private set; }
 
     /// <summary>
-    /// Gets or sets the deleteerror used by this index page model.
+    /// Gets or sets the delete error used for page input and rendering state.
     /// </summary>
     public string? DeleteError { get; private set; }
 
@@ -79,7 +79,7 @@ public class IndexModel : PageModel
     /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
-    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that completes when the operation finishes.</returns>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -134,7 +134,9 @@ public class IndexModel : PageModel
                 new RateDeleteBody(RateDeleteFormModel.FromSnapshot(snapshot), Search, Scroll));
     }
 
-    /// <summary>     /// Handles HTTP POST requests for this page model.     /// </summary>
+    /// <summary>
+    /// Handles HTTP POST requests for this page model.
+    /// </summary>
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
@@ -160,7 +162,9 @@ public class IndexModel : PageModel
         return RedirectToList();
     }
 
-    /// <summary>     /// Handles HTTP POST requests for this page model.     /// </summary>
+    /// <summary>
+    /// Handles HTTP POST requests for this page model.
+    /// </summary>
     public async Task<IActionResult> OnPostDeleteAsync(
         string? name,
         DateOnly? effectiveDate,
@@ -221,17 +225,17 @@ public class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Executes redirecttolist.
+    /// Redirects back to the rate list while preserving current query state.
     /// </summary>
-    /// <returns>The computed result.</returns>
+    /// <returns>The value produced by this evaluation.</returns>
     private IActionResult RedirectToList() =>
         RedirectToPage("./Index", new { search = Search, scroll = Scroll });
 
     /// <summary>
-    /// Executes form partial.
+    /// Returns the rate form partial with the supplied model and status values.
     /// </summary>
-    /// <param name="form">The form value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="form">The form parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private PartialViewResult FormPartial(RateFormModel form)
     {
         SetReloadUrl(form);
@@ -255,12 +259,14 @@ public class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Executes listurl.
+    /// Retrieves the available url set.
     /// </summary>
-    /// <returns>The computed result.</returns>
+    /// <returns>The value produced by this evaluation.</returns>
     private string? ListUrl() => Url.Page("./Index", new { search = Search, scroll = Scroll });
 
-    /// <summary>     /// Executes reopen form async.     /// </summary>
+    /// <summary>
+    /// Reloads list state and reopens the rate form with validation feedback.
+    /// </summary>
     private async Task<IActionResult> ReopenFormAsync(CancellationToken cancellationToken)
     {
         ShowForm = true;
@@ -271,7 +277,7 @@ public class IndexModel : PageModel
     /// <summary>
     /// Adds errors.
     /// </summary>
-    /// <param name="result">The result value.</param>
+    /// <param name="result">The result parameter.</param>
     private void AddErrors(RateSaveResult result)
     {
         foreach (RateRuleViolation violation in result.Violations)
@@ -299,7 +305,7 @@ public class IndexModel : PageModel
     /// <summary>
     /// Loads async.
     /// </summary>
-    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that completes when the operation finishes.</returns>
     private async Task LoadAsync(CancellationToken cancellationToken)
     {

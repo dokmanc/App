@@ -18,12 +18,12 @@ public sealed record RateSaveResult
     }
 
     /// <summary>
-    /// Gets the status produced by this type.
+    /// Gets the status used by this component.
     /// </summary>
     public RateSaveStatus Status { get; }
 
     /// <summary>
-    /// Gets the succeeded.
+    /// Gets the succeeded used by this component.
     /// </summary>
     public bool Succeeded => Status == RateSaveStatus.Success;
 
@@ -37,48 +37,48 @@ public sealed record RateSaveResult
     public string? Error { get; }
 
     /// <summary>
-    /// Gets the success produced by this type.
+    /// Gets the success used by this component.
     /// </summary>
     public static RateSaveResult Success { get; } = new(RateSaveStatus.Success, [], null);
 
     /// <summary>
-    /// Executes invalid.
+    /// Creates an invalid result containing field-level validation failures.
     /// </summary>
-    /// <param name="violations">The violations value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="violations">The violations parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateSaveResult Invalid(IReadOnlyList<RateRuleViolation> violations) =>
         new(RateSaveStatus.Invalid, violations, null);
 
     /// <summary>
-    /// Executes invalid.
+    /// Creates an invalid result containing field-level validation failures.
     /// </summary>
-    /// <param name="field">The field value.</param>
-    /// <param name="message">The message value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="field">The field parameter.</param>
+    /// <param name="message">The message parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateSaveResult Invalid(string field, string message) =>
         new(RateSaveStatus.Invalid, [new RateRuleViolation(field, message)], null);
 
     /// <summary>
-    /// Executes conflict.
+    /// Creates a conflict result representing optimistic-concurrency failure.
     /// </summary>
-    /// <param name="error">The error value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="error">The error parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateSaveResult Conflict(string error) =>
         new(RateSaveStatus.Conflict, [], error);
 
     /// <summary>
-    /// Executes missing.
+    /// Creates a missing result when the target record no longer exists.
     /// </summary>
-    /// <param name="error">The error value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="error">The error parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateSaveResult Missing(string error) =>
         new(RateSaveStatus.Missing, [], error);
 
     /// <summary>
-    /// Executes failed.
+    /// Creates a failure result for non-validation persistence errors.
     /// </summary>
-    /// <param name="error">The error value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="error">The error parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateSaveResult Failed(string error) =>
         new(RateSaveStatus.Failed, [], error);
 }

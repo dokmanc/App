@@ -23,16 +23,16 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     }
 
     /// <summary>
-    /// Gets the effectivedateproperty produced by this ratecanceldateattribute.
+    /// Gets the effective date property used by this component.
     /// </summary>
     public string EffectiveDateProperty { get; }
 
     /// <summary>
-    /// Determines whether valid.
+    /// Validates the cancel date against effective-date ordering and configured horizon rules.
     /// </summary>
-    /// <param name="value">The value value.</param>
-    /// <param name="validationContext">The validation context value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="value">Candidate cancel date supplied by model binding.</param>
+    /// <param name="validationContext">Validation context that provides model metadata and services.</param>
+    /// <returns>A validation error when rules are violated; otherwise, <see cref="ValidationResult.Success"/>.</returns>
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
         // A blank cancel date means the rate never cancels, which is always valid.
@@ -62,9 +62,9 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     }
 
     /// <summary>
-    /// Adds validation.
+    /// Adds unobtrusive validation attributes needed for the client-side cancel-date rule.
     /// </summary>
-    /// <param name="context">The context value.</param>
+    /// <param name="context">Client validation context for the current model property.</param>
     public void AddValidation(ClientModelValidationContext context)
     {
         DateOnly today = Today(context.ActionContext.HttpContext.RequestServices.GetService(typeof(TimeProvider)));
@@ -81,10 +81,10 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     }
 
     /// <summary>
-    /// Reads effective date.
+    /// Reads the effective date property referenced by <see cref="EffectiveDateProperty"/>.
     /// </summary>
-    /// <param name="validationContext">The validation context value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="validationContext">Validation context containing the current model instance.</param>
+    /// <returns>The effective date when available; otherwise, <see langword="null"/>.</returns>
     private DateOnly? ReadEffectiveDate(ValidationContext validationContext)
     {
         PropertyInfo? property = validationContext.ObjectType.GetProperty(EffectiveDateProperty);
@@ -92,19 +92,19 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     }
 
     /// <summary>
-    /// Converts the current value into d ay.
+    /// Resolves the current local calendar date using the provided <see cref="TimeProvider"/> when available.
     /// </summary>
-    /// <param name="time provider">The time provider value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="timeProvider">Optional service object expected to be a <see cref="TimeProvider"/>.</param>
+    /// <returns>The current local date.</returns>
     private static DateOnly Today(object? timeProvider) =>
         DateOnly.FromDateTime(((timeProvider as TimeProvider) ?? TimeProvider.System).GetLocalNow().Date);
 
     /// <summary>
-    /// Executes add.
+    /// Adds a validation attribute only when the key is not already present.
     /// </summary>
-    /// <param name="context">The context value.</param>
-    /// <param name="key">The key value.</param>
-    /// <param name="value">The value value.</param>
+    /// <param name="context">Validation context whose attribute collection is updated.</param>
+    /// <param name="key">Attribute key to add.</param>
+    /// <param name="value">Attribute value to assign.</param>
     private static void Add(ClientModelValidationContext context, string key, string value)
     {
         if (!context.Attributes.ContainsKey(key))

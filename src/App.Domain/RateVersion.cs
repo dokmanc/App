@@ -16,7 +16,7 @@ public readonly record struct RateVersion(long Ticks)
     public static RateVersion None => default;
 
     /// <summary>
-    /// Gets a value indicating whether value.
+    /// Gets a value indicating whether this version represents a persisted row timestamp.
     /// </summary>
     public bool HasValue => Ticks != 0;
 
@@ -33,8 +33,8 @@ public readonly record struct RateVersion(long Ticks)
     /// <summary>
     /// Creates a value from timestamp.
     /// </summary>
-    /// <param name="timestamp">The timestamp value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="timestamp">The timestamp parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateVersion FromTimestamp(DateTime? timestamp) =>
         timestamp is null ? None : new RateVersion(timestamp.Value.Ticks);
 
@@ -45,10 +45,10 @@ public readonly record struct RateVersion(long Ticks)
     public string ToToken() => Ticks.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Executes parse.
+    /// Parses the supplied version token into a strongly typed rate version.
     /// </summary>
-    /// <param name="token">The token value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="token">The token parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateVersion Parse(string? token) =>
         long.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out long ticks)
             ? new RateVersion(ticks)

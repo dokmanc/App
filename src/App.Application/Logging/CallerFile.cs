@@ -7,10 +7,10 @@ namespace App.Application.Logging;
 public static class CallerFile
 {
     /// <summary>
-    /// Executes relativize.
+    /// Converts an absolute source path to a repository-relative path when possible.
     /// </summary>
-    /// <param name="fullPath">The full path value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="fullPath">The full path parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static string Relativize(string? fullPath)
     {
         if (string.IsNullOrWhiteSpace(fullPath))

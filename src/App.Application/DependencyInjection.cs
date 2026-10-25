@@ -14,8 +14,8 @@ public static class DependencyInjection
     /// <summary>
     /// Adds application.
     /// </summary>
-    /// <param name="services">The services value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="services">The services parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);

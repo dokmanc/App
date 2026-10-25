@@ -18,7 +18,7 @@ public sealed class RateFormModel : IValidatableObject
     public string? OriginalName { get; set; }
 
     /// <summary>
-    /// Gets or sets the originaleffectivedate used by this rate form model.
+    /// Gets or sets the original effective date used for page input and rendering state.
     /// </summary>
     public DateOnly? OriginalEffectiveDate { get; set; }
 
@@ -41,12 +41,12 @@ public sealed class RateFormModel : IValidatableObject
     public string? ReloadUrl { get; set; }
 
     /// <summary>
-    /// Gets the loaded version.
+    /// Gets the loaded version exposed to the Razor page.
     /// </summary>
     public RateVersion LoadedVersion => RateVersion.Parse(Version);
 
     /// <summary>
-    /// Gets or sets the name used by this rate form model.
+    /// Gets or sets the name used for page input and rendering state.
     /// </summary>
     [Required]
     [StringLength(100)]
@@ -60,12 +60,12 @@ public sealed class RateFormModel : IValidatableObject
         ConvertValueInInvariantCulture = true,
         ErrorMessage = "Amount must be between {1} and {2}.")]
     /// <summary>
-    /// Gets or sets the amount used by this rate form model.
+    /// Gets or sets the amount used for page input and rendering state.
     /// </summary>
     public decimal? Amount { get; set; }
 
     /// <summary>
-    /// Gets or sets the effective date used by this rate form model.
+    /// Gets or sets the effective date used for page input and rendering state.
     /// </summary>
     [Required]
     [DataType(DataType.Date)]
@@ -73,7 +73,7 @@ public sealed class RateFormModel : IValidatableObject
     public DateOnly? EffectiveDate { get; set; }
 
     /// <summary>
-    /// Gets or sets the cancel date used by this rate form model.
+    /// Gets or sets the cancel date used for page input and rendering state.
     /// </summary>
     [DataType(DataType.Date)]
     [Display(Name = "Cancel date")]
@@ -86,14 +86,16 @@ public sealed class RateFormModel : IValidatableObject
     public bool IsEdit => OriginalKey is not null;
 
     /// <summary>
-    /// Gets the original key.
+    /// Gets the original key exposed to the Razor page.
     /// </summary>
     public RateKey? OriginalKey =>
         string.IsNullOrWhiteSpace(OriginalName) || OriginalEffectiveDate is null
             ? null
             : new RateKey(OriginalName, OriginalEffectiveDate.Value);
 
-    /// <summary>     /// Executes validate.     /// </summary>
+    /// <summary>
+    /// Validates input and returns any business-rule violations.
+    /// </summary>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (EffectiveDate is { } effectiveDate && !RateRules.IsEffectiveDateAllowed(effectiveDate))
@@ -127,10 +129,10 @@ public sealed class RateFormModel : IValidatableObject
         CancelDate ?? RateRules.NeverCancels);
 
     /// <summary>
-    /// Executes from snapshot.
+    /// Creates a form model from a persisted rate snapshot.
     /// </summary>
-    /// <param name="snapshot">The snapshot value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="snapshot">The snapshot parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static RateFormModel FromSnapshot(RateSnapshot snapshot)
     {
         Rate rate = snapshot.Rate;

@@ -27,10 +27,10 @@ public static class SqlHighlight
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace | RegexOptions.Compiled);
 
     /// <summary>
-    /// Executes format.
+    /// Formats the input value for display output.
     /// </summary>
-    /// <param name="sql">The sql value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="sql">The sql parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static IHtmlContent Format(string? sql)
     {
         if (string.IsNullOrEmpty(sql))

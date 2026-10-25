@@ -40,46 +40,48 @@ public static class RateRules
         string.Equals(left?.Trim(), right?.Trim(), StringComparison.Ordinal);
 
     /// <summary>
-    /// Determines whether never-cancels.
+    /// Evaluates whether never cancels.
     /// </summary>
-    /// <param name="cancel date">The cancel date value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="cancelDate">The cancel date parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static bool IsNeverCancels(DateOnly cancelDate) => cancelDate == NeverCancels;
 
     /// <summary>
-    /// Executes maxcanceldate.
+    /// Computes the latest allowed cancel date based on configured horizon rules.
     /// </summary>
-    /// <param name="today">The today value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="today">The today parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static DateOnly MaxCancelDate(DateOnly today) => today.AddYears(MaxCancelYearsInFuture);
 
     /// <summary>
-    /// Determines whether effectivedateallowed.
+    /// Evaluates whether effective date allowed.
     /// </summary>
-    /// <param name="effective date">The effective date value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="effectiveDate">The effective date parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static bool IsEffectiveDateAllowed(DateOnly effectiveDate) =>
         !IsNeverCancels(effectiveDate);
 
     /// <summary>
-    /// Determines whether cancelaftereffective.
+    /// Evaluates whether cancel after effective.
     /// </summary>
-    /// <param name="effective date">The effective date value.</param>
-    /// <param name="cancel date">The cancel date value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="effectiveDate">The effective date parameter.</param>
+    /// <param name="cancelDate">The cancel date parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static bool IsCancelAfterEffective(DateOnly effectiveDate, DateOnly cancelDate) =>
         cancelDate > effectiveDate;
 
     /// <summary>
-    /// Determines whether cancelwithinhorizon.
+    /// Evaluates whether cancel within horizon.
     /// </summary>
-    /// <param name="cancel date">The cancel date value.</param>
-    /// <param name="today">The today value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="cancelDate">The cancel date parameter.</param>
+    /// <param name="today">The today parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static bool IsCancelWithinHorizon(DateOnly cancelDate, DateOnly today) =>
         IsNeverCancels(cancelDate) || cancelDate <= MaxCancelDate(today);
 
-    /// <summary>     /// Executes validate.     /// </summary>
+    /// <summary>
+    /// Validates input and returns any business-rule violations.
+    /// </summary>
     public static IReadOnlyList<RateRuleViolation> Validate(
         DateOnly effectiveDate,
         DateOnly cancelDate,
@@ -106,10 +108,10 @@ public static class RateRules
     }
 
     /// <summary>
-    /// Executes format.
+    /// Formats the input value for display output.
     /// </summary>
-    /// <param name="date">The date value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="date">The date parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static string Format(DateOnly date) =>
         date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 }

@@ -21,7 +21,7 @@ public sealed class DuplicateRateException : Exception
     }
 
     /// <summary>
-    /// Gets the k ey produced by this duplicate rate exception.
+    /// Gets the key used by this component.
     /// </summary>
     public RateKey Key { get; }
 }

@@ -20,19 +20,19 @@ public class IndexModel : PageModel
     }
 
     /// <summary>
-    /// Gets or sets the healthchecks used by this index page model.
+    /// Gets or sets the healthchecks used by this index page model used for page input and rendering state.
     /// </summary>
     public IReadOnlyList<DatabaseHealth> HealthChecks { get; private set; } = [];
 
     /// <summary>
-    /// Gets the all reachable.
+    /// Gets the all reachable exposed to the Razor page.
     /// </summary>
     public bool AllReachable => HealthChecks.Count > 0 && HealthChecks.All(health => health.IsReachable);
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
-    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that completes when the operation finishes.</returns>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {

@@ -34,7 +34,7 @@ public class AdminModel : PageModel
     }
 
     /// <summary>
-    /// Gets or sets the level used by this admin page model.
+    /// Gets or sets the selected log severity level filter used for page input and rendering state.
     /// </summary>
     [BindProperty]
     [Display(Name = "Minimum level")]
@@ -42,24 +42,24 @@ public class AdminModel : PageModel
     public string Level { get; set; } = "Verbose";
 
     /// <summary>
-    /// Gets or sets the status message used by this admin page model.
+    /// Gets or sets the status message displayed after page actions used for page input and rendering state.
     /// </summary>
     [TempData]
     public string? StatusMessage { get; set; }
 
     /// <summary>
-    /// Gets the level options.
+    /// Gets the level options exposed to the Razor page.
     /// </summary>
     public IEnumerable<SelectListItem> LevelOptions =>
         LoggingLevelControl.LevelNames.Select(level => new SelectListItem(level, level, level == Level));
 
     /// <summary>
-    /// Gets the commit.
+    /// Gets the source-control commit identifier exposed to the Razor page.
     /// </summary>
     public string? Commit => this.buildInfo.Commit;
 
     /// <summary>
-    /// Gets the last build utc.
+    /// Gets the timestamp of the last known build in UTC exposed to the Razor page.
     /// </summary>
     public DateTimeOffset? LastBuildUtc => this.buildInfo.LastBuildUtc;
 
@@ -77,7 +77,7 @@ public class AdminModel : PageModel
     }
 
     /// <summary>
-    /// Gets the last build display.
+    /// Gets the last build display exposed to the Razor page.
     /// </summary>
     public string? LastBuildDisplay =>
         LastBuildUtc is { } lastBuild
@@ -95,7 +95,7 @@ public class AdminModel : PageModel
     /// <summary>
     /// Handles HTTP POST requests for this page model.
     /// </summary>
-    /// <returns>The operation result.</returns>
+    /// <returns>The value produced by the operation.</returns>
     public IActionResult OnPost()
     {
         if (!LoggingLevelControl.TryParse(Level, out LogEventLevel parsed))
@@ -115,7 +115,7 @@ public class AdminModel : PageModel
     /// <summary>
     /// Handles HTTP POST requests for this page model.
     /// </summary>
-    /// <returns>The operation result.</returns>
+    /// <returns>The value produced by the operation.</returns>
     public IActionResult OnPostForceError()
     {
         LogEventLevel previous = this.levelSwitch.MinimumLevel;

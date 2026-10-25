@@ -6,7 +6,7 @@ namespace App.Application.Logging.Flatten;
 public static class SerilogLogColumns
 {
     /// <summary>
-    /// Gets the page produced by this seriloglogcolumns.
+    /// Gets the page used by this component.
     /// </summary>
     public static JsonFlattenOptions Page { get; } = new()
     {

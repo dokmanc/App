@@ -5,7 +5,7 @@ using Dapper;
 namespace App.Infrastructure.Data;
 
 /// <summary>
-/// Executes health probe SQL against each configured data store and maps results into domain health records.
+/// Performs health probe SQL against each configured data store and maps results into domain health records.
 /// </summary>
 public sealed class HealthRepository : IHealthRepository
 {
@@ -23,7 +23,9 @@ public sealed class HealthRepository : IHealthRepository
         this.sql = sql;
     }
 
-    /// <summary>     /// Executes check all async.     /// </summary>
+    /// <summary>
+    /// Runs health probes against all configured database connections.
+    /// </summary>
     public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
         Task<DatabaseHealth>[] checks = this.factories
@@ -33,7 +35,9 @@ public sealed class HealthRepository : IHealthRepository
         return await Task.WhenAll(checks);
     }
 
-    /// <summary>     /// Executes check one async.     /// </summary>
+    /// <summary>
+    /// Runs the health probe for a single database connection.
+    /// </summary>
     private async Task<DatabaseHealth> CheckOneAsync(
         IDbConnectionFactory factory,
         CancellationToken cancellationToken)

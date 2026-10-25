@@ -31,13 +31,15 @@ public sealed class RateRepository : IRateRepository
     }
 
     /// <summary>
-    /// Executes script.
+    /// Resolves SQL script text for the current store.
     /// </summary>
-    /// <param name="name">The name value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="name">The name parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private string Script(string name) => this.sql.Read(DatabaseStores.Fds, name);
 
-    /// <summary>     /// Executes list async.     /// </summary>
+    /// <summary>
+    /// Lists rate snapshots for the configured store and optional filter.
+    /// </summary>
     public async Task<RatePage> ListAsync(
         string? nameFilter,
         CancellationToken cancellationToken = default)
@@ -68,7 +70,9 @@ public sealed class RateRepository : IRateRepository
         return new RatePage(rates, unkeyed);
     }
 
-    /// <summary>     /// Executes find async.     /// </summary>
+    /// <summary>
+    /// Finds a rate snapshot by key.
+    /// </summary>
     public async Task<RateSnapshot?> FindAsync(
         RateKey key,
         CancellationToken cancellationToken = default)
@@ -83,7 +87,9 @@ public sealed class RateRepository : IRateRepository
         return row?.ToSnapshot();
     }
 
-    /// <summary>     /// Executes count async.     /// </summary>
+    /// <summary>
+    /// Counts rows matching the specified rate key.
+    /// </summary>
     public async Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default)
     {
         string sql = Script(SqlScripts.RateCount);
@@ -94,7 +100,9 @@ public sealed class RateRepository : IRateRepository
             new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken));
     }
 
-    /// <summary>     /// Executes insert async.     /// </summary>
+    /// <summary>
+    /// Inserts a new rate row and returns affected-row count.
+    /// </summary>
     public async Task<int> InsertAsync(
         Rate rate,
         RateVersion version,
@@ -118,7 +126,9 @@ public sealed class RateRepository : IRateRepository
         }
     }
 
-    /// <summary>     /// Executes update async.     /// </summary>
+    /// <summary>
+    /// Updates a rate using optimistic-concurrency checks and validation rules.
+    /// </summary>
     public async Task<int> UpdateAsync(
         RateKey originalKey,
         Rate rate,
@@ -149,7 +159,9 @@ public sealed class RateRepository : IRateRepository
         }
     }
 
-    /// <summary>     /// Executes delete async.     /// </summary>
+    /// <summary>
+    /// Deletes a rate using optimistic-concurrency checks.
+    /// </summary>
     public async Task<int> DeleteAsync(
         RateKey key,
         RateVersion expected,
@@ -172,10 +184,10 @@ public sealed class RateRepository : IRateRepository
     // a DateTime binds as TIMESTAMP, which makes Oracle convert the column and
     // gives up the index the midnight constraint earned.
     /// <summary>
-    /// Executes key parameters.
+    /// Builds Dapper parameters for a rate key lookup.
     /// </summary>
-    /// <param name="key">The key value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="key">Domain key identifying the target record.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static DynamicParameters KeyParameters(RateKey key)
     {
         DynamicParameters parameters = new();
@@ -185,10 +197,10 @@ public sealed class RateRepository : IRateRepository
     }
 
     /// <summary>
-    /// Executes rate parameters.
+    /// Builds Dapper parameters for inserting or updating a rate.
     /// </summary>
-    /// <param name="rate">The rate value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="rate">Rate entity being validated or persisted.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static DynamicParameters RateParameters(Rate rate)
     {
         DynamicParameters parameters = new();
@@ -202,8 +214,8 @@ public sealed class RateRepository : IRateRepository
     /// <summary>
     /// Converts the current value into datetime.
     /// </summary>
-    /// <param name="date">The date value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="date">The date parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static DateTime ToDateTime(DateOnly date) => date.ToDateTime(TimeOnly.MinValue);
 
     /// <summary>
@@ -212,27 +224,27 @@ public sealed class RateRepository : IRateRepository
     private sealed class RateRow
     {
         /// <summary>
-        /// Gets or sets the name used by this raterow.
+        /// Gets or sets the name used by this component.
         /// </summary>
         public string? Name { get; init; }
 
         /// <summary>
-        /// Gets or sets the amount used by this raterow.
+        /// Gets or sets the amount used by this component.
         /// </summary>
         public decimal? Amount { get; init; }
 
         /// <summary>
-        /// Gets or sets the effective date used by this raterow.
+        /// Gets or sets the effective date used by this component.
         /// </summary>
         public DateTime? EffectiveDate { get; init; }
 
         /// <summary>
-        /// Gets or sets the cancel date used by this raterow.
+        /// Gets or sets the cancel date used by this component.
         /// </summary>
         public DateTime? CancelDate { get; init; }
 
         /// <summary>
-        /// Gets or sets the updatedat used by this raterow.
+        /// Gets or sets the updated at used by this component.
         /// </summary>
         public DateTime? UpdatedAt { get; init; }
 
@@ -259,7 +271,7 @@ public sealed class RateRepository : IRateRepository
         /// <summary>
         /// Converts the current value into snapshot.
         /// </summary>
-        /// <returns>The computed result.</returns>
+        /// <returns>The value produced by this evaluation.</returns>
         public RateSnapshot? ToSnapshot() =>
             ToRate() is { } rate
                 ? new RateSnapshot(rate, RateVersion.FromTimestamp(UpdatedAt))

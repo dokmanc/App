@@ -23,32 +23,34 @@ public class EditModel : PageModel
     }
 
     /// <summary>
-    /// Gets or sets the form used by this edit page model.
+    /// Gets or sets the form used for page input and rendering state.
     /// </summary>
     [BindProperty]
     public RateFormModel Form { get; set; } = new();
 
     /// <summary>
-    /// Gets or sets the returnurl used by this edit page model.
+    /// Gets or sets the return url used for page input and rendering state.
     /// </summary>
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
 
     /// <summary>
-    /// Gets or sets the status message used by this edit page model.
+    /// Gets or sets the status message displayed after page actions used for page input and rendering state.
     /// </summary>
     [TempData]
     public string? StatusMessage { get; set; }
 
     /// <summary>
-    /// Gets the safe return url.
+    /// Gets the safe return url exposed to the Razor page.
     /// </summary>
     public string SafeReturnUrl =>
         !string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)
             ? ReturnUrl
             : Url.Page("/Rates/Index") ?? "/Rates";
 
-    /// <summary>     /// Handles HTTP GET requests for this page model.     /// </summary>
+    /// <summary>
+    /// Handles HTTP GET requests for this page model.
+    /// </summary>
     public async Task<IActionResult> OnGetAsync(
         string? name,
         DateOnly? effectiveDate,
@@ -73,7 +75,9 @@ public class EditModel : PageModel
         return Page();
     }
 
-    /// <summary>     /// Handles HTTP POST requests for this page model.     /// </summary>
+    /// <summary>
+    /// Handles HTTP POST requests for this page model.
+    /// </summary>
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)

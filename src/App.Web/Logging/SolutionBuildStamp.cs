@@ -10,10 +10,10 @@ internal static class SolutionBuildStamp
     public const string FileName = "build-stamp.txt";
 
     /// <summary>
-    /// Executes resolve.
+    /// Resolves the best available runtime value by trying configured resolution sources in order.
     /// </summary>
-    /// <param name="contentRootPath">The content root path value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="contentRootPath">Application content root path used to resolve relative files.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static DateTimeOffset? Resolve(string contentRootPath)
     {
         if (TryRead(Path.Combine(AppContext.BaseDirectory, FileName), out DateTimeOffset? stamp))
@@ -42,11 +42,11 @@ internal static class SolutionBuildStamp
     }
 
     /// <summary>
-    /// Attempts to read.
+    /// Attempts to read and reports success without throwing for expected miss paths.
     /// </summary>
-    /// <param name="path">The path value.</param>
-    /// <param name="stamp">The stamp value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="path">Filesystem path to evaluate.</param>
+    /// <param name="stamp">The stamp parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static bool TryRead(string path, out DateTimeOffset? stamp)
     {
         stamp = null;

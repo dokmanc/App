@@ -15,12 +15,12 @@ public sealed class BuildInfo
     }
 
     /// <summary>
-    /// Gets the commit produced by this build information.
+    /// Gets the source-control commit identifier used by this component.
     /// </summary>
     public string? Commit { get; }
 
     /// <summary>
-    /// Gets the lastbuildutc produced by this build information.
+    /// Gets the timestamp of the last known build in UTC used by this component.
     /// </summary>
     public DateTimeOffset? LastBuildUtc { get; }
 }

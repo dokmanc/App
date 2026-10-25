@@ -20,12 +20,14 @@ public sealed class LogViewerService : ILogViewerService
     }
 
     /// <summary>
-    /// Executes listlogfiles.
+    /// Retrieves the available log files from the configured log directory.
     /// </summary>
-    /// <returns>The computed result.</returns>
+    /// <returns>The value produced by this evaluation.</returns>
     public IReadOnlyList<LogFileDto> ListLogFiles() => this.logReader.ListFiles();
 
-    /// <summary>     /// Executes get logs async.     /// </summary>
+    /// <summary>
+    /// Retrieves log entries and applies severity, scope, and text filters.
+    /// </summary>
     public async Task<IReadOnlyList<LogEntryDto>> GetLogsAsync(
         string fileName,
         string? level,
@@ -89,11 +91,11 @@ public sealed class LogViewerService : ILogViewerService
     }
 
     /// <summary>
-    /// Determines whether matches.
+    /// Evaluates whether an entry contains the requested free-text term.
     /// </summary>
-    /// <param name="entry">The entry value.</param>
-    /// <param name="q">The q value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="entry">The entry parameter.</param>
+    /// <param name="q">Free-text query term used for message search.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static bool Matches(LogEntryDto entry, string q) =>
         Contains(entry.Message, q)
         || Contains(entry.Sql, q)
@@ -108,21 +110,21 @@ public sealed class LogViewerService : ILogViewerService
         || entry.Extras.Any(pair => Contains(pair.Key, q) || Contains(pair.Value, q));
 
     /// <summary>
-    /// Determines whether contains.
+    /// Performs a case-insensitive containment check for a nullable string.
     /// </summary>
-    /// <param name="value">The value value.</param>
-    /// <param name="q">The q value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="value">Input value to evaluate or transform.</param>
+    /// <param name="q">Free-text query term used for message search.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static bool Contains(string? value, string q) =>
         !string.IsNullOrEmpty(value)
         && value.Contains(q, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Attempts to get minimum rank.
+    /// Attempts to get minimum rank and reports success without throwing for expected miss paths.
     /// </summary>
-    /// <param name="level">The level value.</param>
-    /// <param name="rank">The rank value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="level">Requested severity level filter.</param>
+    /// <param name="rank">The rank parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static bool TryGetMinimumRank(string? level, out int rank)
     {
         rank = 0;
@@ -137,10 +139,10 @@ public sealed class LogViewerService : ILogViewerService
     }
 
     /// <summary>
-    /// Retrieves rank.
+    /// Retrieves rank for the current request context.
     /// </summary>
-    /// <param name="level">The level value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="level">Requested severity level filter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static int GetRank(string? level)
     {
         if (Enum.TryParse<LogSeverity>(level, ignoreCase: true, out LogSeverity parsed) &&

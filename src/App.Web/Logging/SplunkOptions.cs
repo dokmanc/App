@@ -8,7 +8,7 @@ public sealed class SplunkOptions
     public const string SectionName = "Splunk";
 
     /// <summary>
-    /// Gets or sets the weburl used by this splunkoptions.
+    /// Gets or sets the configured configured Splunk web URL used by UI links value.
     /// </summary>
     public string? WebUrl { get; set; }
 }

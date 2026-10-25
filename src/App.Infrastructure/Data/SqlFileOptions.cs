@@ -8,7 +8,7 @@ public sealed class SqlFileOptions
     public const string SectionName = "SqlFiles";
 
     /// <summary>
-    /// Gets or sets the directory used by this sqlfileoptions.
+    /// Gets or sets the configured directory value.
     /// </summary>
     public string Directory { get; set; } = "sql";
 }

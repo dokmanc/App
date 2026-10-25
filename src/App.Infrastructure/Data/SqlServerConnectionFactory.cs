@@ -27,16 +27,18 @@ public sealed class SqlServerConnectionFactory : IDbConnectionFactory
     }
 
     /// <summary>
-    /// Gets the store name.
+    /// Gets the store name used by this component.
     /// </summary>
     public string StoreName => this.storeName;
 
     /// <summary>
-    /// Gets the provider.
+    /// Gets the provider used by this component.
     /// </summary>
     public string Provider => DatabaseProviders.SqlClient;
 
-    /// <summary>     /// Executes open connection async.     /// </summary>
+    /// <summary>
+    /// Opens a database connection for the configured store.
+    /// </summary>
     public async Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(this.connectionString))

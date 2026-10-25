@@ -14,8 +14,8 @@ public static class JsonFlattener
     /// "Alice"</c> and <c>user.address.city = "Paris"</c>. This is useful when exporting JSON payloads to CSV, tables,
     /// or log columns that require a single level of keys.
     /// </summary>
-    /// <param name="element">The JSON element to flatten.</param>
-    /// <param name="options">Options to control the flattening behavior.</param>
+    /// <param name="element">The element parameter.</param>
+    /// <param name="options">Options that control operation behavior.</param>
     /// <returns>A dictionary containing the flattened key-value pairs.</returns>
     public static Dictionary<string, string> Flatten(JsonElement element, JsonFlattenOptions? options = null)
     {
@@ -32,12 +32,12 @@ public static class JsonFlattener
     }
 
     /// <summary>
-    /// Executes walk.
+    /// Traverses a JSON tree and records leaf values using flattened paths.
     /// </summary>
-    /// <param name="element">The element value.</param>
-    /// <param name="prefix">The prefix value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="leaves">The leaves value.</param>
+    /// <param name="element">The element parameter.</param>
+    /// <param name="prefix">The prefix parameter.</param>
+    /// <param name="options">Options that control operation behavior.</param>
+    /// <param name="leaves">The leaves parameter.</param>
     private static void Walk(
         JsonElement element,
         string? prefix,
@@ -81,29 +81,29 @@ public static class JsonFlattener
     }
 
     /// <summary>
-    /// Executes join.
+    /// Combines a path prefix and segment with the configured separator.
     /// </summary>
-    /// <param name="prefix">The prefix value.</param>
-    /// <param name="segment">The segment value.</param>
-    /// <param name="separator">The separator value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="prefix">The prefix parameter.</param>
+    /// <param name="segment">The segment parameter.</param>
+    /// <param name="separator">The separator parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static string Join(string? prefix, string segment, string separator) =>
         prefix is null ? segment : prefix + separator + segment;
 
     /// <summary>
-    /// Executes columnname.
+    /// Resolves the output column name, applying explicit mappings when configured.
     /// </summary>
-    /// <param name="path">The path value.</param>
-    /// <param name="options">The options value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="path">Filesystem path to evaluate.</param>
+    /// <param name="options">Options that control operation behavior.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static string ColumnName(string path, JsonFlattenOptions options) =>
         options.ColumnNames.TryGetValue(path, out string? mapped) ? mapped : path;
 
     /// <summary>
-    /// Executes leaftext.
+    /// Converts a JSON leaf value into its textual representation.
     /// </summary>
-    /// <param name="element">The element value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="element">The element parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static string LeafText(JsonElement element) => element.ValueKind switch
     {
         JsonValueKind.Null or JsonValueKind.Undefined => string.Empty,

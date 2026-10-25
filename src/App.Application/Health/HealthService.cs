@@ -23,7 +23,9 @@ public sealed class HealthService : IHealthService
         logger.LogHere("HealthService initialized.");
     }
 
-    /// <summary>     /// Executes get status async.     /// </summary>
+    /// <summary>
+    /// Retrieves health status for each configured database store.
+    /// </summary>
     public async Task<IReadOnlyList<DatabaseHealth>> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         try

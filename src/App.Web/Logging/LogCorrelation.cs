@@ -13,10 +13,10 @@ internal static class LogCorrelation
     private static readonly TimeSpan sessionLifetime = TimeSpan.FromDays(31);
 
     /// <summary>
-    /// Executes use log correlation.
+    /// Adds correlation identifiers to each request scope and logging context.
     /// </summary>
-    /// <param name="app">The app value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="app">The app parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static IApplicationBuilder UseLogCorrelation(this IApplicationBuilder app)
     {
         return app.Use(async (httpContext, next) =>
@@ -32,10 +32,10 @@ internal static class LogCorrelation
     }
 
     /// <summary>
-    /// Executes ensure session id.
+    /// Ensures a stable session identifier exists for the current request.
     /// </summary>
-    /// <param name="httpContext">The http context value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="httpContext">The http context parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static string EnsureSessionId(HttpContext httpContext)
     {
         if (httpContext.Request.Cookies.TryGetValue(SessionCookieName, out string? existing) &&

@@ -19,10 +19,10 @@ public sealed class LogFileRoller
     /// <summary>
     /// Initializes a new instance of the <see cref="LogFileRoller"/> class.
     /// </summary>
-    /// <param name="directory">The directory where log files are stored.</param>
-    /// <param name="max file KB">The maximum size of a single log file in kilobytes.</param>
-    /// <param name="max folder KB">The maximum size of the log folder in kilobytes.</param>
-    /// <param name="logger">An optional logger instance.</param>
+    /// <param name="directory">Directory path used for file enumeration or writes.</param>
+    /// <param name="maxFileKB">The max file kb parameter.</param>
+    /// <param name="maxFolderKB">The max folder kb parameter.</param>
+    /// <param name="logger">Logger used to emit diagnostic events.</param>
     public LogFileRoller(string directory, long MaxFileKb, long MaxFolderKb, ILogger logger)
     {
         this.directory = directory;
@@ -37,7 +37,7 @@ public sealed class LogFileRoller
     /// <summary>
     /// Resolves the log file name for the given local event time, creating a new file if necessary.
     /// </summary>
-    /// <param name="eventLocal">The local time of the event.</param>
+    /// <param name="eventLocal">The event local parameter.</param>
     /// <returns>The resolved log file name.</returns>
     /// <exception cref="ArgumentException">Thrown if the provided DateTime is not local.</exception>
     public string ResolveKey(DateTime eventLocal)
@@ -104,7 +104,7 @@ public sealed class LogFileRoller
     /// Creates a new log file name for the given local event time. If a file with the same timestamp already exists, it
     /// will increment the sequence number until it finds a name that is under the maximum file size.
     /// </summary>
-    /// <param name="eventLocal">The local time of the event.</param>
+    /// <param name="eventLocal">The event local parameter.</param>
     /// <returns>The name of the new log file.</returns>
     private string CreateNewFileName(DateTime eventLocal)
     {
@@ -132,9 +132,9 @@ public sealed class LogFileRoller
     }
 
     /// <summary>
-    /// Gets the byte length of the specified file.
+    /// Retrieves file byte length for the current request context.
     /// </summary>
-    /// <param name="fileName">The name of the file.</param>
+    /// <param name="fileName">Name of the file to read, filter, or export.</param>
     /// <returns>The byte length of the file, or 0 if the file does not exist or cannot be accessed.</returns>
     private long GetFileByteLength(string fileName)
     {

@@ -77,7 +77,7 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Gets the db parameter collection.
+    /// Gets the db parameter collection used by this component.
     /// </summary>
     protected override DbParameterCollection DbParameterCollection => this.inner.Parameters;
 
@@ -88,69 +88,71 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Executes cancel.
+    /// Cancels the underlying database command.
     /// </summary>
     public override void Cancel() => this.inner.Cancel();
 
     /// <summary>
-    /// Executes prepare.
+    /// Prepares the underlying database command for execution.
     /// </summary>
     public override void Prepare() => this.inner.Prepare();
 
     /// <summary>
-    /// Executes executenonquery.
+    /// Executes a non-query command and records SQL timing metadata when trace logging is enabled.
     /// </summary>
-    /// <returns>The computed result.</returns>
+    /// <returns>The affected-row count returned by the database provider.</returns>
     public override int ExecuteNonQuery() =>
         ExecuteLogged(() => this.inner.ExecuteNonQuery());
 
     /// <summary>
-    /// Executes executescalar.
+    /// Executes a scalar command and records SQL timing metadata when trace logging is enabled.
     /// </summary>
-    /// <returns>The computed result.</returns>
+    /// <returns>The scalar value returned by the database provider.</returns>
     public override object? ExecuteScalar() =>
         ExecuteLogged(() => this.inner.ExecuteScalar());
 
     /// <summary>
-    /// Executes executedbdatareader.
+    /// Executes a reader command and records SQL timing metadata when trace logging is enabled.
     /// </summary>
-    /// <param name="behavior">The behavior value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="behavior">Reader behavior flags that control buffering and result semantics.</param>
+    /// <returns>An open data reader for consuming command results.</returns>
     protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior) =>
         ExecuteLogged(() => this.inner.ExecuteReader(behavior));
 
     /// <summary>
-    /// Executes executenonqueryasync asynchronously.
+    /// Executes a non-query command asynchronously and records SQL timing metadata when trace logging is enabled.
     /// </summary>
-    /// <param name="cancellation token">The cancellation token value.</param>
-    /// <returns>A task that produces the operation result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <returns>A task that produces the affected-row count.</returns>
     public override Task<int> ExecuteNonQueryAsync(CancellationToken cancellationToken) =>
         ExecuteLoggedAsync(() => this.inner.ExecuteNonQueryAsync(cancellationToken));
 
     /// <summary>
-    /// Executes executescalarasync asynchronously.
+    /// Executes a scalar command asynchronously and records SQL timing metadata when trace logging is enabled.
     /// </summary>
-    /// <param name="cancellation token">The cancellation token value.</param>
-    /// <returns>A task that produces the operation result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <returns>A task that produces the scalar value.</returns>
     public override Task<object?> ExecuteScalarAsync(CancellationToken cancellationToken) =>
         ExecuteLoggedAsync(() => this.inner.ExecuteScalarAsync(cancellationToken));
 
-    /// <summary>     /// Executes execute db data reader async.     /// </summary>
+    /// <summary>
+    /// Executes a reader command asynchronously and captures SQL timing and caller metadata when enabled.
+    /// </summary>
     protected override Task<DbDataReader> ExecuteDbDataReaderAsync(
         CommandBehavior behavior,
         CancellationToken cancellationToken) =>
         ExecuteLoggedAsync(() => this.inner.ExecuteReaderAsync(behavior, cancellationToken));
 
     /// <summary>
-    /// Executes createdbparameter.
+    /// Creates db parameter after applying validation and normalization rules.
     /// </summary>
-    /// <returns>The computed result.</returns>
+    /// <returns>The value produced by this evaluation.</returns>
     protected override DbParameter CreateDbParameter() => this.inner.CreateParameter();
 
     /// <summary>
-    /// Executes dispose.
+    /// Disposes the wrapped resource and releases associated logging state.
     /// </summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing">The disposing parameter.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -162,10 +164,10 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Executes the supplied command delegate and records SQL timing when trace logging is enabled.
+    /// Performs the supplied command delegate and records SQL timing when trace logging is enabled.
     /// </summary>
     /// <typeparam name="T">The result type returned by the delegate.</typeparam>
-    /// <param name="execute">The delegate that performs the underlying command execution.</param>
+    /// <param name="execute">The execute parameter.</param>
     /// <returns>The delegate result.</returns>
     private T ExecuteLogged<T>(Func<T> execute)
     {
@@ -190,10 +192,10 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Executes the supplied asynchronous command delegate and records SQL timing when trace logging is enabled.
+    /// Performs the supplied asynchronous command delegate and records SQL timing when trace logging is enabled.
     /// </summary>
     /// <typeparam name="T">The result type returned by the delegate.</typeparam>
-    /// <param name="execute">The delegate that performs the underlying asynchronous command execution.</param>
+    /// <param name="execute">The execute parameter.</param>
     /// <returns>A task that produces the delegate result.</returns>
     private async Task<T> ExecuteLoggedAsync<T>(Func<Task<T>> execute)
     {
@@ -217,10 +219,10 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Executes write trace log.
+    /// Writes structured SQL trace data including elapsed time and caller context.
     /// </summary>
-    /// <param name="elapsedMs">The elapsed ms value.</param>
-    /// <param name="caller">The caller value.</param>
+    /// <param name="elapsedMs">The elapsed ms parameter.</param>
+    /// <param name="caller">The caller parameter.</param>
     private void WriteTraceLog(long elapsedMs, CallerInfo caller)
     {
         double elapsedSeconds = elapsedMs / 1000.00;
@@ -264,10 +266,10 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Determines whether skipped.
+    /// Evaluates whether skipped.
     /// </summary>
-    /// <param name="method">The method value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="method">The method parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static bool IsSkipped(MethodBase method)
     {
         Type? type = method.DeclaringType;
@@ -293,10 +295,10 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Determines whether logging infrastructure.
+    /// Evaluates whether logging infrastructure.
     /// </summary>
-    /// <param name="type">The type value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="type">The type parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static bool IsLoggingInfrastructure(Type type)
     {
         for (Type? current = type; current is not null; current = current.DeclaringType)
@@ -311,10 +313,10 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Retrieves caller method name.
+    /// Retrieves caller method name for the current request context.
     /// </summary>
-    /// <param name="method">The method value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="method">The method parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static string GetCallerMethodName(MethodBase method)
     {
         string methodName = method.Name;
@@ -341,7 +343,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <summary>
     /// Formats parameters.
     /// </summary>
-    /// <returns>The operation result.</returns>
+    /// <returns>The value produced by the operation.</returns>
     private string FormatParameters()
     {
         if (Parameters.Count == 0)
@@ -360,10 +362,10 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Executes json name.
+    /// Normalizes a parameter name for JSON serialization.
     /// </summary>
-    /// <param name="parameterName">The parameter name value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="parameterName">The parameter name parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static string JsonName(string? parameterName)
     {
         if (string.IsNullOrWhiteSpace(parameterName))
@@ -377,10 +379,10 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Executes json value.
+    /// Converts a database parameter value into a JSON-safe representation.
     /// </summary>
-    /// <param name="parameter">The parameter value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="parameter">The parameter parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static object? JsonValue(IDataParameter parameter)
     {
         if (parameter.Value is null or DBNull)
@@ -415,7 +417,7 @@ internal sealed class LoggingDbCommand : DbCommand
     private readonly record struct CallerInfo(string Method, string File, int Line)
     {
         /// <summary>
-        /// Gets the unknown produced by this logging DB command.
+        /// Gets the unknown used by this component.
         /// </summary>
         public static CallerInfo Unknown { get; } = new("Unknown", "Unknown", 0);
     }

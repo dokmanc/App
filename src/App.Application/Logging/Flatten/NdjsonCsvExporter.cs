@@ -9,12 +9,12 @@ namespace App.Application.Logging.Flatten;
 public static class NdjsonCsvExporter
 {
     /// <summary>
-    /// Executes export async.
+    /// Exports newline-delimited JSON records to CSV using flattened columns.
     /// </summary>
-    /// <param name="source">The source value.</param>
-    /// <param name="destination">The destination value.</param>
-    /// <param name="options">The options value.</param>
-    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <param name="source">The source parameter.</param>
+    /// <param name="destination">The destination parameter.</param>
+    /// <param name="options">Options that control operation behavior.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that completes when the operation finishes.</returns>
     public static async Task ExportAsync(
         Stream source,
@@ -61,10 +61,10 @@ public static class NdjsonCsvExporter
     }
 
     /// <summary>
-    /// Executes escape.
+    /// Escapes a value for RFC 4180-compatible CSV output.
     /// </summary>
-    /// <param name="value">The value value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="value">Input value to evaluate or transform.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static string Escape(string? value)
     {
         if (string.IsNullOrEmpty(value))
@@ -110,7 +110,9 @@ public static class NdjsonCsvExporter
         return builder.ToString();
     }
 
-    /// <summary>     /// Executes collect columns async.     /// </summary>
+    /// <summary>
+    /// Scans input records to collect the full set of CSV column names.
+    /// </summary>
     private static async Task<HashSet<string>> CollectColumnsAsync(
         Stream source,
         JsonFlattenOptions options,
@@ -129,7 +131,9 @@ public static class NdjsonCsvExporter
         return names;
     }
 
-    /// <summary>     /// Executes order columns.     /// </summary>
+    /// <summary>
+    /// Orders discovered columns using the preferred column order when provided.
+    /// </summary>
     private static List<string> OrderColumns(HashSet<string> names, IReadOnlyList<string> preferredOrder)
     {
         List<string> columns = new(names.Count);
@@ -148,7 +152,9 @@ public static class NdjsonCsvExporter
         return columns;
     }
 
-    /// <summary>     /// Executes read leaves async.     /// </summary>
+    /// <summary>
+    /// Streams records and yields flattened leaf values for each JSON object.
+    /// </summary>
     private static async IAsyncEnumerable<Dictionary<string, string>> ReadLeavesAsync(
         Stream source,
         JsonFlattenOptions options,
@@ -196,11 +202,11 @@ public static class NdjsonCsvExporter
     }
 
     /// <summary>
-    /// Executes write row async.
+    /// Writes one CSV row using the configured column order.
     /// </summary>
-    /// <param name="writer">The writer value.</param>
-    /// <param name="cells">The cells value.</param>
-    /// <param name="cancellationToken">The cancellation token value.</param>
+    /// <param name="writer">The writer parameter.</param>
+    /// <param name="cells">The cells parameter.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that completes when the operation finishes.</returns>
     private static async Task WriteRowAsync(StreamWriter writer, IReadOnlyList<string> cells, CancellationToken cancellationToken)
     {

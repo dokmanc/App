@@ -10,10 +10,10 @@ namespace App.Web.Logging;
 internal sealed class ExceptionCallerEnricher : ILogEventEnricher
 {
     /// <summary>
-    /// Executes enrich.
+    /// Enriches log events with additional diagnostic properties.
     /// </summary>
-    /// <param name="logEvent">The log event value.</param>
-    /// <param name="propertyFactory">The property factory value.</param>
+    /// <param name="logEvent">The log event parameter.</param>
+    /// <param name="propertyFactory">The property factory parameter.</param>
     public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
     {
         ArgumentNullException.ThrowIfNull(logEvent);

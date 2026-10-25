@@ -14,9 +14,9 @@ internal static class DatabaseStoreRegistration
     /// <summary>
     /// Adds database stores.
     /// </summary>
-    /// <param name="services">The services value.</param>
-    /// <param name="configuration">The configuration value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="services">The services parameter.</param>
+    /// <param name="configuration">The configuration parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static IServiceCollection AddDatabaseStores(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -47,11 +47,11 @@ internal static class DatabaseStoreRegistration
     /// <summary>
     /// Creates factory.
     /// </summary>
-    /// <param name="storeName">The store name value.</param>
-    /// <param name="provider">The provider value.</param>
-    /// <param name="connectionString">The connection string value.</param>
-    /// <param name="services">The services value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="storeName">The store name parameter.</param>
+    /// <param name="provider">The provider parameter.</param>
+    /// <param name="connectionString">The connection string parameter.</param>
+    /// <param name="services">The services parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static IDbConnectionFactory CreateFactory(
         string storeName,
         string provider,

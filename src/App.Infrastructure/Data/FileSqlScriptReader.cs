@@ -23,11 +23,11 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
     }
 
     /// <summary>
-    /// Executes read.
+    /// Reads and caches SQL script text for the requested store and script name.
     /// </summary>
-    /// <param name="storeName">The store name value.</param>
-    /// <param name="scriptName">The script name value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="storeName">The store name parameter.</param>
+    /// <param name="scriptName">The script name parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public string Read(string storeName, string scriptName)
     {
         if (!namePattern.IsMatch(storeName) || !namePattern.IsMatch(scriptName))

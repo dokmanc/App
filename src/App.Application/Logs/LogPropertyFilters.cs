@@ -25,7 +25,7 @@ public static class LogPropertyFilters
     public static IReadOnlyList<Definition> Route { get; } = [actionId, actionName, requestPath];
 
     /// <summary>
-    /// Gets the a ll produced by this logpropertyfilters.
+    /// Gets the a ll produced by this logpropertyfilters used by this component.
     /// </summary>
     public static IReadOnlyList<Definition> All { get; } =
     [
@@ -38,11 +38,11 @@ public static class LogPropertyFilters
     ];
 
     /// <summary>
-    /// Executes value.
+    /// Returns the value associated with a filter definition for the given log entry.
     /// </summary>
-    /// <param name="entry">The entry value.</param>
-    /// <param name="field">The field value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="entry">The entry parameter.</param>
+    /// <param name="field">The field parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static string? Value(LogEntryDto entry, Definition field)
     {
         if (field.QueryName == "requestId")
@@ -64,11 +64,11 @@ public static class LogPropertyFilters
     }
 
     /// <summary>
-    /// Determines whether any.
+    /// Evaluates whether any.
     /// </summary>
-    /// <param name="entry">The entry value.</param>
-    /// <param name="fields">The fields value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="entry">The entry parameter.</param>
+    /// <param name="fields">The fields parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static bool HasAny(LogEntryDto entry, IReadOnlyList<Definition> fields)
     {
         foreach (Definition field in fields)
@@ -83,10 +83,10 @@ public static class LogPropertyFilters
     }
 
     /// <summary>
-    /// Executes display name.
+    /// Resolves a user-facing label for a filter key.
     /// </summary>
-    /// <param name="extraKey">The extra key value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="extraKey">The extra key parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static string DisplayName(string extraKey)
     {
         const string prefix = "Properties.";

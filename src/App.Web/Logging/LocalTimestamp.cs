@@ -11,11 +11,11 @@ internal static class LocalTimestamp
     public const string Milliseconds12h = "yyyy-MM-dd hh:mm:ss.fff tt";
 
     /// <summary>
-    /// Executes format.
+    /// Formats the input value for display output.
     /// </summary>
-    /// <param name="value">The value value.</param>
-    /// <param name="format">The format value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="value">Input value to evaluate or transform.</param>
+    /// <param name="format">The format parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static string Format(DateTimeOffset value, string format) =>
         value.ToLocalTime().ToString(format, CultureInfo.InvariantCulture);
 }

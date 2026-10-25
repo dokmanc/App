@@ -45,7 +45,9 @@ public sealed class RateService : IRateService
         this.logger = logger;
     }
 
-    /// <summary>     /// Executes get rates async.     /// </summary>
+    /// <summary>
+    /// Retrieves rates, applying optional name filtering and error handling.
+    /// </summary>
     public async Task<RateListResult> GetRatesAsync(
         string? nameFilter,
         CancellationToken cancellationToken = default)
@@ -62,7 +64,9 @@ public sealed class RateService : IRateService
         }
     }
 
-    /// <summary>     /// Executes get rate async.     /// </summary>
+    /// <summary>
+    /// Retrieves a single rate snapshot by key when it exists.
+    /// </summary>
     public async Task<RateSnapshot?> GetRateAsync(
         RateKey key,
         CancellationToken cancellationToken = default)
@@ -78,7 +82,9 @@ public sealed class RateService : IRateService
         }
     }
 
-    /// <summary>     /// Executes create async.     /// </summary>
+    /// <summary>
+    /// Creates a rate after normalization and business-rule validation.
+    /// </summary>
     public async Task<RateSaveResult> CreateAsync(
         Rate rate,
         CancellationToken cancellationToken = default)
@@ -115,7 +121,9 @@ public sealed class RateService : IRateService
         }
     }
 
-    /// <summary>     /// Executes update async.     /// </summary>
+    /// <summary>
+    /// Updates a rate using optimistic-concurrency checks and validation rules.
+    /// </summary>
     public async Task<RateSaveResult> UpdateAsync(
         RateKey originalKey,
         Rate rate,
@@ -176,7 +184,9 @@ public sealed class RateService : IRateService
         }
     }
 
-    /// <summary>     /// Executes delete async.     /// </summary>
+    /// <summary>
+    /// Deletes a rate using optimistic-concurrency checks.
+    /// </summary>
     public async Task<RateSaveResult> DeleteAsync(
         RateKey key,
         RateVersion expected,
@@ -204,7 +214,9 @@ public sealed class RateService : IRateService
         }
     }
 
-    /// <summary>     /// Executes validate.     /// </summary>
+    /// <summary>
+    /// Validates input and returns any business-rule violations.
+    /// </summary>
     private IReadOnlyList<RateRuleViolation> Validate(Rate rate)
     {
         List<RateRuleViolation> violations = new(
@@ -237,39 +249,39 @@ public sealed class RateService : IRateService
     }
 
     /// <summary>
-    /// Executes nextversion.
+    /// Generates a new version token based on the current UTC timestamp.
     /// </summary>
-    /// <returns>The computed result.</returns>
+    /// <returns>The value produced by this evaluation.</returns>
     private RateVersion NextVersion() => RateVersion.Stamp(this.timeProvider.GetUtcNow());
 
     /// <summary>
-    /// Executes duplicatekey.
+    /// Builds a duplicate-key validation result for the supplied rate.
     /// </summary>
-    /// <param name="key">The k ey value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="key">Domain key identifying the target record.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static RateSaveResult DuplicateKey(RateKey key) =>
         RateSaveResult.Invalid(
             RateFields.EffectiveDate,
             $"Rate '{key.Name}' already has an effective date of {RateRules.Format(key.EffectiveDate)}.");
 
     /// <summary>
-    /// Executes clean.
+    /// Normalizes user-provided rate fields before validation and persistence.
     /// </summary>
-    /// <param name="rate">The rate value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="rate">Rate entity being validated or persisted.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static Rate Clean(Rate rate) => rate with { Name = rate.Name?.Trim() ?? string.Empty };
 
     /// <summary>
-    /// Executes normalize.
+    /// Normalizes optional text by trimming and collapsing empty values to null.
     /// </summary>
-    /// <param name="value">The value value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="value">Input value to evaluate or transform.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     private static string? Normalize(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>
-    /// Converts the current value into d ay.
+    /// Returns today's local date from the configured <see cref="TimeProvider"/>.
     /// </summary>
-    /// <returns>The computed result.</returns>
+    /// <returns>The current local calendar date.</returns>
     private DateOnly Today() => DateOnly.FromDateTime(this.timeProvider.GetLocalNow().Date);
 }

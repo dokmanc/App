@@ -9,13 +9,13 @@ namespace App.Application.Logging;
 public static class LoggerExtensions
 {
     /// <summary>
-    /// Executes log here.
+    /// Writes a log entry enriched with caller metadata.
     /// </summary>
-    /// <param name="logger">The logger value.</param>
-    /// <param name="message">The message value.</param>
-    /// <param name="callerMethod">The caller method value.</param>
-    /// <param name="callerFile">The caller file value.</param>
-    /// <param name="callerLine">The caller line value.</param>
+    /// <param name="logger">Logger used to emit diagnostic events.</param>
+    /// <param name="message">The message parameter.</param>
+    /// <param name="callerMethod">The caller method parameter.</param>
+    /// <param name="callerFile">The caller file parameter.</param>
+    /// <param name="callerLine">The caller line parameter.</param>
     public static void LogHere(
         this ILogger logger,
         string message,
@@ -27,14 +27,14 @@ public static class LoggerExtensions
     }
 
     /// <summary>
-    /// Executes log here.
+    /// Writes a log entry enriched with caller metadata.
     /// </summary>
-    /// <param name="logger">The logger value.</param>
-    /// <param name="exception">The exception value.</param>
-    /// <param name="message">The message value.</param>
-    /// <param name="callerMethod">The caller method value.</param>
-    /// <param name="callerFile">The caller file value.</param>
-    /// <param name="callerLine">The caller line value.</param>
+    /// <param name="logger">Logger used to emit diagnostic events.</param>
+    /// <param name="exception">Exception associated with the operation, when available.</param>
+    /// <param name="message">The message parameter.</param>
+    /// <param name="callerMethod">The caller method parameter.</param>
+    /// <param name="callerFile">The caller file parameter.</param>
+    /// <param name="callerLine">The caller line parameter.</param>
     public static void LogHere(
         this ILogger logger,
         Exception? exception,
@@ -47,14 +47,14 @@ public static class LoggerExtensions
     }
 
     /// <summary>
-    /// Executes write.
+    /// Writes a fallback log entry describing the sink failure.
     /// </summary>
-    /// <param name="logger">The logger value.</param>
-    /// <param name="exception">The exception value.</param>
-    /// <param name="message">The message value.</param>
-    /// <param name="callerMethod">The caller method value.</param>
-    /// <param name="callerFile">The caller file value.</param>
-    /// <param name="callerLine">The caller line value.</param>
+    /// <param name="logger">Logger used to emit diagnostic events.</param>
+    /// <param name="exception">Exception associated with the operation, when available.</param>
+    /// <param name="message">The message parameter.</param>
+    /// <param name="callerMethod">The caller method parameter.</param>
+    /// <param name="callerFile">The caller file parameter.</param>
+    /// <param name="callerLine">The caller line parameter.</param>
     private static void Write(
         ILogger logger,
         Exception? exception,

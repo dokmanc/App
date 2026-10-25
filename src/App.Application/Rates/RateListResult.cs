@@ -8,16 +8,16 @@ public sealed record RateListResult(
     string? Error)
 {
     /// <summary>
-    /// Executes from.
+    /// Creates a result object from repository page data.
     /// </summary>
-    /// <param name="page">The page value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="page">The page parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateListResult From(RatePage page) => new(page.Rates, page.UnkeyedRows, null);
 
     /// <summary>
-    /// Executes failed.
+    /// Creates a failure result for non-validation persistence errors.
     /// </summary>
-    /// <param name="error">The error value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="error">The error parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     public static RateListResult Failed(string error) => new([], 0, error);
 }

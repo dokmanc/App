@@ -28,7 +28,7 @@ internal sealed class LoggingDbConnection : DbConnection
     }
 
     /// <summary>
-    /// Gets the inner.
+    /// Gets the inner used by this component.
     /// </summary>
     internal DbConnection Inner => this.dbConnection;
 
@@ -40,66 +40,66 @@ internal sealed class LoggingDbConnection : DbConnection
     }
 
     /// <summary>
-    /// Gets the database.
+    /// Gets the database used by this component.
     /// </summary>
     public override string Database => this.dbConnection.Database;
 
     /// <summary>
-    /// Gets the data source.
+    /// Gets the data source used by this component.
     /// </summary>
     public override string DataSource => this.dbConnection.DataSource;
 
     /// <summary>
-    /// Gets the server version.
+    /// Gets the server version used by this component.
     /// </summary>
     public override string ServerVersion => this.dbConnection.ServerVersion;
 
     /// <summary>
-    /// Gets the state.
+    /// Gets the state used by this component.
     /// </summary>
     public override ConnectionState State => this.dbConnection.State;
 
     /// <summary>
-    /// Executes changedatabase.
+    /// Changes the current database on the underlying connection.
     /// </summary>
-    /// <param name="database name">The database name value.</param>
+    /// <param name="databaseName">The database name parameter.</param>
     public override void ChangeDatabase(string databaseName) => this.dbConnection.ChangeDatabase(databaseName);
 
     /// <summary>
-    /// Executes close.
+    /// Clears shared sink-failure state during shutdown.
     /// </summary>
     public override void Close() => this.dbConnection.Close();
 
     /// <summary>
-    /// Executes open.
+    /// Opens the underlying database connection.
     /// </summary>
     public override void Open() => this.dbConnection.Open();
 
     /// <summary>
-    /// Executes openasync asynchronously.
+    /// Opens the underlying database connection asynchronously.
     /// </summary>
-    /// <param name="cancellation token">The cancellation token value.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that completes when the operation finishes.</returns>
     public override Task OpenAsync(CancellationToken cancellationToken) => this.dbConnection.OpenAsync(cancellationToken);
 
     /// <summary>
-    /// Executes closeasync asynchronously.
+    /// Closes the underlying database connection asynchronously.
     /// </summary>
     /// <returns>A task that completes when the operation finishes.</returns>
     public override Task CloseAsync() => this.dbConnection.CloseAsync();
 
     /// <summary>
-    /// Executes begindbtransaction.
+    /// Begins a transaction on the underlying connection.
     /// </summary>
-    /// <param name="isolationLevel">The isolationlevel value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="isolationLevel">The isolation level parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
     protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) =>
         this.dbConnection.BeginTransaction(isolationLevel);
 
     /// <summary>
     /// Creates db command.
     /// </summary>
-    /// <returns>The operation result.</returns>
+    /// <returns>The value produced by the operation.</returns>
     protected override DbCommand CreateDbCommand()
     {
         DbCommand command = this.dbConnection.CreateCommand();
@@ -108,9 +108,9 @@ internal sealed class LoggingDbConnection : DbConnection
     }
 
     /// <summary>
-    /// Executes dispose.
+    /// Disposes the wrapped resource and releases associated logging state.
     /// </summary>
-    /// <param name="disposing">The disposing value.</param>
+    /// <param name="disposing">The disposing parameter.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -122,9 +122,9 @@ internal sealed class LoggingDbConnection : DbConnection
     }
 
     /// <summary>
-    /// Executes dispose async.
+    /// Asynchronously disposes the wrapped connection and then disposes the base wrapper state.
     /// </summary>
-    /// <returns>A task that completes when the operation finishes.</returns>
+    /// <returns>A task that completes when both disposal steps finish.</returns>
     public override async ValueTask DisposeAsync()
     {
         await this.dbConnection.DisposeAsync();

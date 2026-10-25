@@ -25,15 +25,15 @@ internal static class SplunkFailureLog
     private static int writing;
 
     /// <summary>
-    /// Gets the sink listener.
+    /// Gets the sink listener used by this component.
     /// </summary>
     public static ILoggingFailureListener SinkListener => FailureListener;
 
     /// <summary>
-    /// Executes attach.
+    /// Attaches log-file diagnostics to Splunk sink failure callbacks.
     /// </summary>
-    /// <param name="logFileRoller">The log file roller value.</param>
-    /// <param name="logDirectory">The log directory value.</param>
+    /// <param name="logFileRoller">The log file roller parameter.</param>
+    /// <param name="logDirectory">The log directory parameter.</param>
     public static void Attach(LogFileRoller logFileRoller, string logDirectory)
     {
         ArgumentNullException.ThrowIfNull(logFileRoller);
@@ -47,7 +47,7 @@ internal static class SplunkFailureLog
     }
 
     /// <summary>
-    /// Executes close.
+    /// Clears shared sink-failure state during shutdown.
     /// </summary>
     public static void Close()
     {
@@ -60,18 +60,18 @@ internal static class SplunkFailureLog
     }
 
     /// <summary>
-    /// Executes report.
+    /// Records a sink failure message and writes it to the fallback log path.
     /// </summary>
-    /// <param name="detail">The detail value.</param>
+    /// <param name="detail">The detail parameter.</param>
     public static void Report(string detail)
     {
         Write(detail, null);
     }
 
     /// <summary>
-    /// Executes write diagnostic.
+    /// Writes a diagnostic warning through Serilog self-log when fallback logging fails.
     /// </summary>
-    /// <param name="message">The message value.</param>
+    /// <param name="message">The message parameter.</param>
     private static void WriteDiagnostic(string message)
     {
         string detail = message;
@@ -86,10 +86,10 @@ internal static class SplunkFailureLog
     }
 
     /// <summary>
-    /// Executes write.
+    /// Writes a fallback log entry describing the sink failure.
     /// </summary>
-    /// <param name="detail">The detail value.</param>
-    /// <param name="exception">The exception value.</param>
+    /// <param name="detail">The detail parameter.</param>
+    /// <param name="exception">Exception associated with the operation, when available.</param>
     private static void Write(string detail, Exception? exception)
     {
         if (Interlocked.CompareExchange(ref writing, 1, 0) != 0)
@@ -141,13 +141,13 @@ internal static class SplunkFailureLog
     private sealed class Listener : ILoggingFailureListener
     {
         /// <summary>
-        /// Executes on logging failed.
+        /// Handles sink failure callbacks and forwards details to fallback logging.
         /// </summary>
-        /// <param name="sender">The sender value.</param>
-        /// <param name="kind">The kind value.</param>
-        /// <param name="message">The message value.</param>
-        /// <param name="events">The events value.</param>
-        /// <param name="exception">The exception value.</param>
+        /// <param name="sender">The sender parameter.</param>
+        /// <param name="kind">The kind parameter.</param>
+        /// <param name="message">The message parameter.</param>
+        /// <param name="events">The events parameter.</param>
+        /// <param name="exception">Exception associated with the operation, when available.</param>
         public void OnLoggingFailed(
             object sender,
             LoggingFailureKind kind,

@@ -22,7 +22,7 @@ public class ErrorModel : PageModel
     }
 
     /// <summary>
-    /// Gets or sets the request ID used by this error page model.
+    /// Gets or sets the request identifier used for correlation or filtering.
     /// </summary>
     public string? RequestId { get; set; }
 

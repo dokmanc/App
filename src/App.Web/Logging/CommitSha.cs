@@ -9,10 +9,10 @@ namespace App.Web.Logging;
 internal static class CommitSha
 {
     /// <summary>
-    /// Executes resolve.
+    /// Resolves the current commit SHA by first querying the local Git repository and then falling back to assembly metadata.
     /// </summary>
-    /// <param name="workingDirectory">The working directory value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="workingDirectory">Directory used when invoking Git commands for commit resolution.</param>
+    /// <returns>The resolved commit SHA when available; otherwise, <see langword="null"/>.</returns>
     public static string? Resolve(string workingDirectory)
     {
         if (TryReadGitHead(workingDirectory, out string? sha))
@@ -29,19 +29,19 @@ internal static class CommitSha
     }
 
     /// <summary>
-    /// Determines whether s ha.
+    /// Determines whether a value is a canonical 40-character hexadecimal Git SHA.
     /// </summary>
-    /// <param name="value">The value value.</param>
-    /// <returns>The computed result.</returns>
+    /// <param name="value">Input value to evaluate or transform.</param>
+    /// <returns><see langword="true"/> when the value matches SHA-1 formatting rules; otherwise, <see langword="false"/>.</returns>
     public static bool IsSha(string? value) =>
         value is { Length: 40 } && value.All(char.IsAsciiHexDigit);
 
     /// <summary>
-    /// Attempts to read git head.
+    /// Attempts to read the current commit SHA from Git by executing <c>git rev-parse HEAD</c>.
     /// </summary>
-    /// <param name="workingDirectory">The working directory value.</param>
-    /// <param name="sha">The sha value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="workingDirectory">Directory used when invoking Git commands for commit resolution.</param>
+    /// <param name="sha">When successful, receives the resolved commit SHA.</param>
+    /// <returns><see langword="true"/> when a valid SHA is returned; otherwise, <see langword="false"/>.</returns>
     private static bool TryReadGitHead(string workingDirectory, out string? sha)
     {
         sha = null;
@@ -86,10 +86,10 @@ internal static class CommitSha
     }
 
     /// <summary>
-    /// Attempts to read assembly sha.
+    /// Attempts to extract a commit SHA suffix from <see cref="AssemblyInformationalVersionAttribute"/> metadata.
     /// </summary>
-    /// <param name="sha">The sha value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="sha">When successful, receives the resolved commit SHA.</param>
+    /// <returns><see langword="true"/> when informational version metadata contains a valid SHA suffix; otherwise, <see langword="false"/>.</returns>
     private static bool TryReadAssemblySha(out string? sha)
     {
         sha = null;
@@ -121,10 +121,10 @@ internal static class CommitSha
     }
 
     /// <summary>
-    /// Determines whether git directory.
+    /// Checks whether the starting directory or any parent directory contains a <c>.git</c> entry.
     /// </summary>
-    /// <param name="startDirectory">The start directory value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="startDirectory">Directory where upward repository-marker lookup begins.</param>
+    /// <returns><see langword="true"/> when a repository marker is found; otherwise, <see langword="false"/>.</returns>
     private static bool HasGitDirectory(string startDirectory)
     {
         DirectoryInfo? directory = new(startDirectory);

@@ -60,7 +60,7 @@ public static class LogFileNames
     /// yyyyMMdd-HHmm[-N+].log.json, where N+ is an optional sequence of digits.
     /// If parsing succeeds, the extracted stamp is returned in the out parameter. Sequence is the numeric value, or 0 when the name has no sequence.
     /// </summary>
-    /// <param name="fileName">The log file name to parse.</param>
+    /// <param name="fileName">Name of the file to read, filter, or export.</param>
     /// <param name="stamp">
     /// When this method returns, contains the extracted timestamp and sequence if parsing succeeded, or the default value if
     /// parsing failed.

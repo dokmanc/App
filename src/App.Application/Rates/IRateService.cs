@@ -14,14 +14,14 @@ public interface IRateService
 
     Task<RateSaveResult> CreateAsync(Rate rate, CancellationToken cancellationToken = default);
 
-    /// <param name="expected">Version the form was loaded with.</param>
+    /// <param name="expected">The expected parameter.</param>
     Task<RateSaveResult> UpdateAsync(
         RateKey originalKey,
         Rate rate,
         RateVersion expected,
         CancellationToken cancellationToken = default);
 
-    /// <param name="expected">Version the confirmation was built from.</param>
+    /// <param name="expected">The expected parameter.</param>
     Task<RateSaveResult> DeleteAsync(
         RateKey key,
         RateVersion expected,

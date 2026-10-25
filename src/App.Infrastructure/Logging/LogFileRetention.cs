@@ -103,11 +103,11 @@ public static class LogFileRetention
     }
 
     /// <summary>
-    /// Executes compare oldest first.
+    /// Sorts log files by oldest timestamp first, then by sequence number.
     /// </summary>
-    /// <param name="left">The left value.</param>
-    /// <param name="right">The right value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="left">The left parameter.</param>
+    /// <param name="right">The right parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static int CompareOldestFirst(LogFileSize left, LogFileSize right)
     {
         int created = left.CreatedLocal.CompareTo(right.CreatedLocal);

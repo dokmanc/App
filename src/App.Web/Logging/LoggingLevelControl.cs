@@ -17,7 +17,7 @@ internal static class LoggingLevelControl
     /// <summary>
     /// Creates a logging level switch initialized from the application configuration.  
     /// </summary>
-    /// <param name="configuration">The application configuration that contains the configured logging level.</param>
+    /// <param name="configuration">The configuration parameter.</param>
     /// <returns>A LoggingLevelSwitch initialized with the configured logging level.</returns>
     public static LoggingLevelSwitch CreateSwitch(IConfiguration configuration)
     {
@@ -25,9 +25,9 @@ internal static class LoggingLevelControl
     }
 
     /// <summary>
-    /// Reads the configured Logging level from the configuration
+    /// Reads configured level from the configured source.
     /// </summary>
-    /// <param name="configuration">The application configuration that contains the configured logging level.</param>
+    /// <param name="configuration">The configuration parameter.</param>
     /// <returns>The configured LogEventLevel or Information if the configuration is invalid.</returns>
     private static LogEventLevel ReadConfiguredLevel(IConfiguration configuration)
     {
@@ -43,8 +43,8 @@ internal static class LoggingLevelControl
     /// Tries to parse the given value to a LogEventLevel
     /// If the value is not a valid LogEventLevel, the level is set to Information but the method returns false
     /// </summary>
-    /// <param name="value"></param>
-    /// <param name="level"></param>
+    /// <param name="value">Input value to evaluate or transform.</param>
+    /// <param name="level">Requested severity level filter.</param>
     /// <returns></returns>
     public static bool TryParse(string? value, out LogEventLevel level)
     {

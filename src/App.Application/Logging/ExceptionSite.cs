@@ -14,13 +14,13 @@ public static class ExceptionSite
         new(@"^<(.+)>d__", RegexOptions.Compiled);
 
     /// <summary>
-    /// Attempts to capture.
+    /// Attempts to capture and reports success without throwing for expected miss paths.
     /// </summary>
-    /// <param name="exception">The exception value.</param>
-    /// <param name="method">The method value.</param>
-    /// <param name="file">The file value.</param>
-    /// <param name="line">The line value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="exception">Exception associated with the operation, when available.</param>
+    /// <param name="method">The method parameter.</param>
+    /// <param name="file">The file parameter.</param>
+    /// <param name="line">The line parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     public static bool TryCapture(Exception exception, out string method, out string file, out int line)
     {
         ArgumentNullException.ThrowIfNull(exception);
@@ -86,10 +86,10 @@ public static class ExceptionSite
     }
 
     /// <summary>
-    /// Determines whether application source.
+    /// Evaluates whether application source.
     /// </summary>
-    /// <param name="fullPath">The full path value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="fullPath">The full path parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static bool IsApplicationSource(string fullPath)
     {
         string normalized = fullPath.Replace('/', '\\');
@@ -97,10 +97,10 @@ public static class ExceptionSite
     }
 
     /// <summary>
-    /// Executes method name.
+    /// Builds a stable method name for logging from reflection metadata.
     /// </summary>
-    /// <param name="method">The method value.</param>
-    /// <returns>The operation result.</returns>
+    /// <param name="method">The method parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
     private static string MethodName(MethodBase method)
     {
         string methodName = method.Name;

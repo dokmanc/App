@@ -9,7 +9,7 @@ namespace App.Application.Rates;
 public sealed record RatePage(IReadOnlyList<Rate> Rates, int UnkeyedRows)
 {
     /// <summary>
-    /// Gets the empty produced by this type.
+    /// Gets the empty used by this component.
     /// </summary>
     public static RatePage Empty { get; } = new([], 0);
 }
