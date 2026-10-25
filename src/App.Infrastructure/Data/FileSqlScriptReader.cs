@@ -11,7 +11,7 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
 {
     private static readonly Regex namePattern = new("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant);
 
-    private readonly SqlFileOptions options;
+    private readonly SqlFileOptions sqlFileOptions;
     private readonly ConcurrentDictionary<string, CachedScript> cache = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
@@ -19,7 +19,7 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
     /// </summary>
     public FileSqlScriptReader(IOptions<SqlFileOptions> options)
     {
-        this.options = options.Value;
+        this.sqlFileOptions = options.Value;
     }
 
     /// <summary>
@@ -36,7 +36,7 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
                 $"SQL script '{storeName}/{scriptName}' is not a valid store or file name.");
         }
 
-        string path = Path.GetFullPath(Path.Combine(this.options.Directory, storeName, scriptName + ".sql"));
+        string path = Path.GetFullPath(Path.Combine(this.sqlFileOptions.Directory, storeName, scriptName + ".sql"));
 
         if (!File.Exists(path))
         {

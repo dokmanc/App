@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\App.Domain\App.Domain.csproj" />
     <ProjectReference Include="..\..\src\App.Application\App.Application.csproj" />
     <ProjectReference Include="..\..\src\App.Infrastructure\App.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\App.Web\App.Web.csproj" />
   </ItemGroup>
 
 </Project>
