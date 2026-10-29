@@ -16,7 +16,7 @@ public class HealthServiceTests
 
         IReadOnlyList<DatabaseHealth> result = await service.GetStatusAsync();
 
-        var single = Assert.Single(result);
+        DatabaseHealth single = Assert.Single(result);
         Assert.Equal(expected, single);
     }
 
@@ -24,10 +24,9 @@ public class HealthServiceTests
     public async Task GetStatusAsync_ReturnsFallbackEntryWhenRepositoryThrows()
     {
         HealthService service = new(new ThrowingHealthRepository(), NullLogger<HealthService>.Instance);
-
         IReadOnlyList<DatabaseHealth> result = await service.GetStatusAsync();
 
-        var single = Assert.Single(result);
+        DatabaseHealth single = Assert.Single(result);
         Assert.Equal(string.Empty, single.Store);
         Assert.Equal(string.Empty, single.Provider);
         Assert.False(single.IsReachable);

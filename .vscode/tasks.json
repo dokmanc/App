@@ -43,6 +43,27 @@
         "focus": false
       },
       "problemMatcher": []
+    },
+    {
+      "label": "build-tests",
+      "type": "shell",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "tests/App.Tests/App.Tests.csproj",
+        "--configuration",
+        "Debug",
+        "/property:GenerateFullPaths=true"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      },
+      "problemMatcher": "$msCompile"
     }
   ]
 }

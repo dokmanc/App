@@ -22,21 +22,26 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
         this.sqlFileOptions = options.Value;
     }
 
-    /// <summary>
-    /// Reads and caches SQL script text for the requested store and script name.
-    /// </summary>
-    /// <param name="storeName">The store name parameter.</param>
-    /// <param name="scriptName">The script name parameter.</param>
-    /// <returns>The value produced by the operation.</returns>
+    /// <inheritdoc />
     public string Read(string storeName, string scriptName)
     {
-        if (!namePattern.IsMatch(storeName) || !namePattern.IsMatch(scriptName))
+        if (!namePattern.IsMatch(storeName) || !TryGetScriptSegments(scriptName, out string[] segments))
         {
             throw new InvalidOperationException(
                 $"SQL script '{storeName}/{scriptName}' is not a valid store or file name.");
         }
 
-        string path = Path.GetFullPath(Path.Combine(this.sqlFileOptions.Directory, storeName, scriptName + ".sql"));
+        string storeDirectory = Path.GetFullPath(Path.Combine(this.sqlFileOptions.Directory, storeName));
+        string path = Path.GetFullPath(Path.Combine(storeDirectory, Path.Combine(segments) + ".sql"));
+
+        string storePrefix = storeDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+            + Path.DirectorySeparatorChar;
+
+        if (!path.StartsWith(storePrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"SQL script '{storeName}/{scriptName}' is not a valid store or file name.");
+        }
 
         if (!File.Exists(path))
         {
@@ -53,6 +58,24 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
         string text = File.ReadAllText(path);
         this.cache[path] = new CachedScript(lastWrite, text);
         return text;
+    }
+
+    /// <summary>
+    /// Splits a script path into folder segments. Each segment must be a single file or folder name.
+    /// </summary>
+    private static bool TryGetScriptSegments(string scriptName, out string[] segments)
+    {
+        segments = scriptName.Split(['/', '\\'], StringSplitOptions.None);
+
+        foreach (string segment in segments)
+        {
+            if (!namePattern.IsMatch(segment))
+            {
+                return false;
+            }
+        }
+
+        return segments.Length > 0;
     }
 
     private sealed record CachedScript(DateTime LastWriteUtc, string Text);

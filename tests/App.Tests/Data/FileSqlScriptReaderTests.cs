@@ -18,7 +18,8 @@ public class FileSqlScriptReaderTests
             const string original = "select * from rate;";
             File.WriteAllText(path, original);
 
-            FileSqlScriptReader reader = new(Options.Create(new SqlFileOptions { Directory = root }));
+            SqlFileOptions sqlFileOptions = new SqlFileOptions { Directory = root };
+            FileSqlScriptReader reader = new(Options.Create(sqlFileOptions));
 
             string first = reader.Read("sales", "GetRate");
             string second = reader.Read("sales", "GetRate");
@@ -27,6 +28,7 @@ public class FileSqlScriptReaderTests
             Assert.Equal(first, second);
 
             File.WriteAllText(path, "select 1;");
+            File.SetLastWriteTimeUtc(path, File.GetLastWriteTimeUtc(path).AddSeconds(1));
             string reloaded = reader.Read("sales", "GetRate");
 
             Assert.Equal("select 1;", reloaded);
@@ -44,6 +46,35 @@ public class FileSqlScriptReaderTests
 
         Assert.Throws<InvalidOperationException>(() => reader.Read("bad/path", "GetRate"));
         Assert.Throws<InvalidOperationException>(() => reader.Read("sales", "GetRate;drop table"));
+        Assert.Throws<InvalidOperationException>(() => reader.Read("sales", "../GetRate"));
+        Assert.Throws<InvalidOperationException>(() => reader.Read("sales", "Rates/../GetRate"));
+        Assert.Throws<InvalidOperationException>(() => reader.Read("sales", "Rates/"));
+    }
+
+    [Fact]
+    public void Read_LoadsScriptFromSubfolder()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "sql-reader-nested-" + Guid.NewGuid().ToString("N"));
+        string folder = Path.Combine(root, "sales", "Rates");
+        Directory.CreateDirectory(folder);
+
+        try
+        {
+            const string original = "select * from rate;";
+            File.WriteAllText(Path.Combine(folder, "GetRate.sql"), original);
+
+            FileSqlScriptReader reader = new(Options.Create(new SqlFileOptions { Directory = root }));
+
+            string forwardSlash = reader.Read("sales", "Rates/GetRate");
+            string backslash = reader.Read("sales", "Rates\\GetRate");
+
+            Assert.Equal(original, forwardSlash);
+            Assert.Equal(original, backslash);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     [Fact]

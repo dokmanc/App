@@ -4,6 +4,12 @@
     <SolutionBuildStampFile>$(MSBuildThisFileDirectory)artifacts\build-stamp.txt</SolutionBuildStampFile>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>embedded</DebugType>
+    <Optimize>false</Optimize>
+  </PropertyGroup>
+
   <Target Name="SetSourceRevisionIdFromGit"
           BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo"
           Condition="'$(SourceRevisionId)' == ''">

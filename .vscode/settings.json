@@ -7,9 +7,53 @@
         "**/Thumbs.db": true
     },
     "dotrush.roslyn.projectOrSolutionFiles": [
-        "${workspaceFolder}/App.sln"
+        "App.sln"
     ],
+    "dotrush.roslyn.dotnetSdkDirectory": "C:\\Program Files\\dotnet\\sdk\\10.0.403",
     "dotnet.defaultSolution": "App.sln",
+    "csharp.debug.justMyCode": false,
+    "csharp.debug.suppressJITOptimizations": true,
+    "csharp.debug.requireExactSource": false,
+    "csharp.unitTestDebuggingOptions": {
+        "justMyCode": false,
+        "suppressJITOptimizations": true,
+        "requireExactSource": false,
+        "symbolOptions": {
+            "searchMicrosoftSymbolServer": false,
+            "moduleFilter": {
+                "mode": "loadAllButExcluded",
+                "excludedModules": [
+                    "testhost.dll",
+                    "testhost.exe",
+                    "Microsoft.TestPlatform.*.dll",
+                    "Microsoft.VisualStudio.TestPlatform.*.dll"
+                ]
+            }
+        }
+    },
+    "dotnet.unitTestDebuggingOptions": {
+        "justMyCode": false,
+        "suppressJITOptimizations": true,
+        "requireExactSource": false,
+        "symbolOptions": {
+            "searchMicrosoftSymbolServer": false,
+            "moduleFilter": {
+                "mode": "loadAllButExcluded",
+                "excludedModules": [
+                    "testhost.dll",
+                    "testhost.exe",
+                    "Microsoft.TestPlatform.*.dll",
+                    "Microsoft.VisualStudio.TestPlatform.*.dll"
+                ]
+            }
+        }
+    },
+    "dotrush.debugger.projectAssembliesOnly": false,
+    "dotrush.debugger.launchBrowser": false,
+    "dotrush.debugger.symbolSearchPaths": [
+        "tests/App.Tests/bin/Debug/net10.0"
+    ],
+    "dotnet-test-explorer.testProjectPath": "tests/App.Tests/App.Tests.csproj",
     "files.associations": {
         "*.mdc": "markdown"
     },
