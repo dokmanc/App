@@ -31,7 +31,18 @@ public class JsonFlattenerTests
     [Fact]
     public void FlattenUsesACustomSeparatorAndColumnMap()
     {
-        using JsonDocument document = JsonDocument.Parse("""{"a":{"b":{"c":1},"d":"x"}}""");
+        using JsonDocument document = JsonDocument.Parse(
+            """
+            {
+              "a": {
+                "b": {
+                  "c": 1
+                },
+                "d": "x"
+              }
+            }
+            """);
+
         JsonFlattenOptions options = new JsonFlattenOptions
         {
             Separator = "_",
@@ -48,7 +59,19 @@ public class JsonFlattenerTests
     [Fact]
     public void FlattenIndexesArrayLeaves()
     {
-        using JsonDocument document = JsonDocument.Parse("""{"items":[{"name":"a"},{"name":"b"}]}""");
+        using JsonDocument document = JsonDocument.Parse(
+            """
+            {
+              "items": [
+                {
+                  "name": "a"
+                },
+                {
+                  "name": "b"
+                }
+              ]
+            }
+            """);
 
         Dictionary<string, string> leaves = JsonFlattener.Flatten(document.RootElement);
 

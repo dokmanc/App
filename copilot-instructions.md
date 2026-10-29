@@ -85,3 +85,33 @@ foreach (int item in items)
     Save(item);
 }
 ```
+
+## Blank lines around multiline statements
+
+When generating or editing C#, add a blank line before and after a multiline statement when it appears between other statements in the same block.
+
+Do not add a leading blank line when the multiline statement is the first statement in the block. Do not add a trailing blank line when the multiline statement is the last statement in the block.
+
+```csharp
+// Bad
+LogEntry entry = GetEntry();
+using JsonDocument document = JsonDocument.Parse(
+    """
+    {
+      "a": 1
+    }
+    """);
+Save(entry, document);
+
+// Good
+LogEntry entry = GetEntry();
+
+using JsonDocument document = JsonDocument.Parse(
+    """
+    {
+      "a": 1
+    }
+    """);
+
+Save(entry, document);
+```

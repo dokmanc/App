@@ -9,11 +9,25 @@ public static class Program
         string assemblyPath = typeof(Program).Assembly.Location;
         using AssemblyRunner runner = AssemblyRunner.WithoutAppDomain(assemblyPath);
         using ManualResetEventSlim finished = new ManualResetEventSlim(false);
-        int failed = 0;
+        List<string> passed = new();
+        List<string> failed = new();
+        object gate = new();
+
+        runner.OnTestPassed = result =>
+        {
+            lock (gate)
+            {
+                passed.Add(result.TestDisplayName);
+            }
+        };
 
         runner.OnTestFailed = result =>
         {
-            failed++;
+            lock (gate)
+            {
+                failed.Add(result.TestDisplayName);
+            }
+
             Console.Error.WriteLine(result.TestDisplayName);
             Console.Error.WriteLine(result.ExceptionMessage);
 
@@ -34,6 +48,30 @@ public static class Program
         runner.Start(options);
         finished.Wait();
 
-        return failed == 0 ? 0 : 1;
+        List<string> passedNames;
+        List<string> failedNames;
+
+        lock (gate)
+        {
+            passedNames = passed.ToList();
+            failedNames = failed.ToList();
+        }
+
+        WriteResults("Passed", passedNames);
+        WriteResults("Failed", failedNames);
+
+        return failedNames.Count == 0 ? 0 : 1;
+    }
+
+    private static void WriteResults(string label, List<string> names)
+    {
+        Console.WriteLine(label + ": " + names.Count);
+
+        foreach (string name in names)
+        {
+            Console.WriteLine("  " + name);
+        }
+
+        Console.WriteLine();
     }
 }
