@@ -27,9 +27,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.Tests", "tests\App.Tests\App.Tests.csproj", "{24AA320F-F1B4-4225-807A-6F090937FA91}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{DA74CFC6-574D-4797-9C6F-5B4E4F9374EF}"
-	ProjectSection(SolutionItems) = preProject
-		Documentation\possible-changes.md = Documentation\possible-changes.md
-	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -9,6 +9,11 @@ namespace App.Infrastructure.Data;
 /// </summary>
 public sealed class FileSqlScriptReader : ISqlScriptReader
 {
+    /// <summary>
+    /// Matches names composed only of ASCII letters, digits, underscores (_), and hyphens (-).
+    /// </summary>
+    /// <remarks>Uses start and end anchors to require the entire input to match and applies culture-invariant
+    /// comparison behavior.</remarks>
     private static readonly Regex namePattern = new("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant);
 
     private readonly SqlFileOptions sqlFileOptions;

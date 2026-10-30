@@ -51,6 +51,12 @@ public class FileSqlScriptReaderTests
         Assert.Throws<InvalidOperationException>(() => reader.Read("sales", "Rates/"));
     }
 
+    /// <summary>
+    /// Verifies that a SQL script in a nested subfolder is loaded when the script path uses either forward slashes or
+    /// backslashes.
+    /// </summary>
+    /// <remarks>Creates a temporary directory structure under the configured root, writes a .sql file, and
+    /// confirms both path separator styles resolve to the same script content.</remarks>
     [Fact]
     public void Read_LoadsScriptFromSubfolder()
     {
@@ -63,7 +69,9 @@ public class FileSqlScriptReaderTests
             const string original = "select * from rate;";
             File.WriteAllText(Path.Combine(folder, "GetRate.sql"), original);
 
-            FileSqlScriptReader reader = new(Options.Create(new SqlFileOptions { Directory = root }));
+            SqlFileOptions sqlFileOptions = new SqlFileOptions { Directory = root };
+            IOptions<SqlFileOptions> iOptions = Options.Create(sqlFileOptions);
+            FileSqlScriptReader reader = new FileSqlScriptReader(iOptions);
 
             string forwardSlash = reader.Read("sales", "Rates/GetRate");
             string backslash = reader.Read("sales", "Rates\\GetRate");
