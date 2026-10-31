@@ -26,8 +26,8 @@ public class LogViewerServiceTests
             extraFilters: extraFilters);
 
         LogEntryDto entry = Assert.Single(entries);
-        Assert.Equal("trace-1", entry.Extras["TraceId"]);
-        Assert.Equal("req-1", entry.RequestId);
+        Assert.Equal("trace-1", entry.Scope.TraceId);
+        Assert.Equal("req-1", entry.Scope.RequestId);
     }
 
     [Fact]
@@ -60,22 +60,14 @@ public class LogViewerServiceTests
             timestamp,
             "Information",
             "hello",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            requestId,
-            null,
-            null,
-            new Dictionary<string, string>
-            {
-                ["TraceId"] = traceId,
-                ["Properties.ActionId"] = actionId
-            });
+            Exception: null,
+            SourceContext: null,
+            Commit: null,
+            Sql: null,
+            Caller: null,
+            new RequestScope(SessionId: null, ConnectionId: null, requestId, traceId, SpanId: null),
+            new RequestRoute(actionId, ActionName: null, RequestPath: null),
+            Extras: new Dictionary<string, string>());
 
     private sealed class StubReader(IReadOnlyList<LogEntryDto> entries) : ILogReader
     {

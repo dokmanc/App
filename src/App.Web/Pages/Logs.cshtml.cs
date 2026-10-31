@@ -255,24 +255,6 @@ public class LogsModel : PageModel
     }
 
     /// <summary>
-    /// Finds the filter definition that corresponds to an extra log-property key.
-    /// </summary>
-    /// <param name="extraKey">Extra-property key from the current log entry.</param>
-    /// <returns>The matching filter definition when supported; otherwise, <see langword="null"/>.</returns>
-    public LogPropertyFilters.Definition? FilterForExtra(string extraKey)
-    {
-        foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
-        {
-            if (string.Equals(definition.ExtraKey, extraKey, StringComparison.Ordinal))
-            {
-                return definition;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
     /// Builds additional key/value filters from supported query parameters.
     /// </summary>
     private Dictionary<string, string> ExtraFilters()
@@ -427,14 +409,16 @@ public class LogsModel : PageModel
     /// <returns>The value produced by the operation.</returns>
     public string? SourceUrl(LogEntryDto entry)
     {
+        string? callerFile = entry.Caller?.File;
+
         if (string.IsNullOrWhiteSpace(this.repositoryRoot) ||
-            string.IsNullOrWhiteSpace(entry.CallerFile) ||
-            entry.CallerFile.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
+            string.IsNullOrWhiteSpace(callerFile) ||
+            callerFile.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
-        string path = entry.CallerFile.Replace('\\', '/').TrimStart('/');
+        string path = callerFile.Replace('\\', '/').TrimStart('/');
 
         if (!path.StartsWith("src/", StringComparison.OrdinalIgnoreCase))
         {
@@ -444,7 +428,7 @@ public class LogsModel : PageModel
         string? revision = CommitSha.IsSha(entry.Commit) ? entry.Commit : "master";
         string url = this.repositoryRoot.TrimEnd('/') + "/blob/" + revision + "/" + path;
 
-        if (entry.CallerLine is { } line && line > 0)
+        if (entry.Caller?.Line is { } line && line > 0)
         {
             url += "#L" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }

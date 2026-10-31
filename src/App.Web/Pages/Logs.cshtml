@@ -107,31 +107,31 @@ else
                     <td class="text-break">
                         <div>@entry.Message</div>
 
-                        @if (!string.IsNullOrWhiteSpace(entry.Sql) || !string.IsNullOrWhiteSpace(entry.Parameters) || entry.ElapsedSeconds.HasValue)
+                        @if (entry.Sql is { } sql && (!string.IsNullOrWhiteSpace(sql.Text) || !string.IsNullOrWhiteSpace(sql.Parameters) || sql.ElapsedSeconds.HasValue))
                         {
                             <details class="log-exception">
                                 <summary>
                                     <span class="logElement">SQL</span>
                                 </summary>
-                                @if (!string.IsNullOrWhiteSpace(entry.Sql))
+                                @if (!string.IsNullOrWhiteSpace(sql.Text))
                                 {
                                     <div>
                                         <span class="logElement">SqlCommandText:</span>
-                                        <pre class="log-sql"><code>@SqlHighlight.Format(entry.Sql)</code></pre>
+                                        <pre class="log-sql"><code>@SqlHighlight.Format(sql.Text)</code></pre>
                                     </div>
                                 }
-                                @if (!string.IsNullOrWhiteSpace(entry.Parameters))
+                                @if (!string.IsNullOrWhiteSpace(sql.Parameters))
                                 {
                                     <div>
                                         <span class="logElement">Parameters:</span>
-                                        <code class="log-parameters">@entry.Parameters</code>
+                                        <code class="log-parameters">@sql.Parameters</code>
                                     </div>
                                 }
-                                @if (entry.ElapsedSeconds.HasValue)
+                                @if (sql.ElapsedSeconds.HasValue)
                                 {
                                     <div>
                                         <span class="logElement">ElapsedSeconds:</span>
-                                        @entry.ElapsedSeconds.Value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)
+                                        @sql.ElapsedSeconds.Value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)
                                     </div>
                                 }
                             </details>
@@ -177,63 +177,63 @@ else
                             </div>
                         }
 
-                        @if (!string.IsNullOrWhiteSpace(entry.CallerFile))
+                        @if (!string.IsNullOrWhiteSpace(entry.Commit))
                         {
                             <div>
-                                <span class="logElement">CallerFile:</span>
-                                @if (Model.SourceUrl(entry) is { } fileUrl)
-                                {
-                                    <a href="@fileUrl" target="_blank" rel="noopener noreferrer">@entry.CallerFile</a>
-                                }
-                                else
-                                {
-                                    @entry.CallerFile
-                                }
+                                <span class="logElement">Commit:</span>
+                                @entry.Commit
                             </div>
                         }
 
-                        @if (!string.IsNullOrWhiteSpace(entry.CallerMethod))
+                        @if (entry.Caller is { } caller)
                         {
-                            <div>
-                                <span class="logElement">CallerMethod:</span>
-                                @entry.CallerMethod
-                            </div>
-                        }
-
-                        @if (entry.CallerLine is not null)
-                        {
-                            <div>
-                                <span class="logElement">CallerLine:</span>
-                                @if (Model.SourceUrl(entry) is { } lineUrl)
-                                {
-                                    <a href="@lineUrl" target="_blank" rel="noopener noreferrer">@entry.CallerLine</a>
-                                }
-                                else
-                                {
-                                    @entry.CallerLine
-                                }
-                            </div>
-                        }
-
-                        @{
-                            List<KeyValuePair<string, string>> leftovers = [];
-
-                            foreach (KeyValuePair<string, string> extra in entry.Extras)
+                            @if (!string.IsNullOrWhiteSpace(caller.File))
                             {
-                                if (Model.FilterForExtra(extra.Key) is null)
-                                {
-                                    leftovers.Add(extra);
-                                }
+                                <div>
+                                    <span class="logElement">CallerFile:</span>
+                                    @if (Model.SourceUrl(entry) is { } fileUrl)
+                                    {
+                                        <a href="@fileUrl" target="_blank" rel="noopener noreferrer">@caller.File</a>
+                                    }
+                                    else
+                                    {
+                                        @caller.File
+                                    }
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(caller.Method))
+                            {
+                                <div>
+                                    <span class="logElement">CallerMethod:</span>
+                                    @caller.Method
+                                </div>
+                            }
+
+                            @if (caller.Line is not null)
+                            {
+                                <div>
+                                    <span class="logElement">CallerLine:</span>
+                                    @if (Model.SourceUrl(entry) is { } lineUrl)
+                                    {
+                                        <a href="@lineUrl" target="_blank" rel="noopener noreferrer">@caller.Line</a>
+                                    }
+                                    else
+                                    {
+                                        @caller.Line
+                                    }
+                                </div>
                             }
                         }
-                        @if (leftovers.Count > 0)
+
+                        @if (entry.Extras.Count > 0)
                         {
                             <details class="log-exception">
                                 <summary>
                                     <span class="logElement">Other properties:</span>
-                                    @leftovers.Count
+                                    @entry.Extras.Count
                                 </summary>
-                                @foreach (KeyValuePair<string, string> extra in leftovers)
+                                @foreach (KeyValuePair<string, string> extra in entry.Extras)
                                 {
                                     <div>
                                         <span class="logElement">@LogPropertyFilters.DisplayName(extra.Key):</span>

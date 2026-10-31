@@ -49,14 +49,14 @@ public sealed class LogViewerService : ILogViewerService
         if (!string.IsNullOrWhiteSpace(requestId))
         {
             entries = entries
-                .Where(entry => string.Equals(entry.RequestId, requestId, StringComparison.Ordinal))
+                .Where(entry => string.Equals(entry.Scope.RequestId, requestId, StringComparison.Ordinal))
                 .ToList();
         }
 
         if (!string.IsNullOrWhiteSpace(sessionId))
         {
             entries = entries
-                .Where(entry => string.Equals(entry.SessionId, sessionId, StringComparison.Ordinal))
+                .Where(entry => string.Equals(entry.Scope.SessionId, sessionId, StringComparison.Ordinal))
                 .ToList();
         }
 
@@ -79,9 +79,7 @@ public sealed class LogViewerService : ILogViewerService
 
             string match = expected;
             entries = entries
-                .Where(entry =>
-                    entry.Extras.TryGetValue(definition.ExtraKey, out string? actual) &&
-                    string.Equals(actual, match, StringComparison.Ordinal))
+                .Where(entry => string.Equals(LogPropertyFilters.Value(entry, definition), match, StringComparison.Ordinal))
                 .ToList();
         }
 
@@ -98,15 +96,22 @@ public sealed class LogViewerService : ILogViewerService
     /// <returns>The value produced by this evaluation.</returns>
     private static bool Matches(LogEntryDto entry, string q) =>
         Contains(entry.Message, q)
-        || Contains(entry.Sql, q)
-        || Contains(entry.Parameters, q)
-        || Contains(entry.CallerMethod, q)
-        || Contains(entry.CallerFile, q)
+        || Contains(entry.Sql?.Text, q)
+        || Contains(entry.Sql?.Parameters, q)
+        || Contains(entry.Caller?.Method, q)
+        || Contains(entry.Caller?.File, q)
         || Contains(entry.Exception, q)
-        || Contains(entry.RequestId, q)
-        || Contains(entry.SessionId, q)
+        || Contains(entry.Scope.RequestId, q)
+        || Contains(entry.Scope.SessionId, q)
+        || Contains(entry.Scope.ConnectionId, q)
+        || Contains(entry.Scope.TraceId, q)
+        || Contains(entry.Scope.SpanId, q)
+        || Contains(entry.Route.ActionId, q)
+        || Contains(entry.Route.ActionName, q)
+        || Contains(entry.Route.RequestPath, q)
         || Contains(entry.SourceContext, q)
-        || Contains(entry.CallerLine?.ToString(CultureInfo.InvariantCulture), q)
+        || Contains(entry.Commit, q)
+        || Contains(entry.Caller?.Line?.ToString(CultureInfo.InvariantCulture), q)
         || entry.Extras.Any(pair => Contains(pair.Key, q) || Contains(pair.Value, q));
 
     /// <summary>

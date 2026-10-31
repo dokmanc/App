@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" GroupingSetting="Access" MembersFormat="FullSignature">
+  <Class Name="App.Infrastructure.Logging.LogFileRoller">
+    <Position X="1.25" Y="1" Width="2.75" />
+    <Members>
+      <Method Name="CreateNewFileName" Hidden="true" />
+      <Field Name="currentFileName" Hidden="true" />
+      <Field Name="directory" Hidden="true" />
+      <Method Name="FindResumableFileName" Hidden="true" />
+      <Field Name="gate" Hidden="true" />
+      <Method Name="GetFileByteLength" Hidden="true" />
+      <Field Name="logger" Hidden="true" />
+      <Field Name="maxFileBytes" Hidden="true" />
+      <Field Name="maxFolderBytes" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAQABACAAAAAAEAAAACAAAIABAAAAAAAgA=</HashCode>
+      <FileName>Logging\LogFileRoller.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="App.Infrastructure.Logging.JsonLogReader">
+    <Position X="5" Y="2.5" Width="7.25" />
+    <Members>
+      <Field Name="ClaimedProperties" Hidden="true" />
+      <Method Name="IsClaimed" Hidden="true" />
+      <Field Name="options" Hidden="true" />
+      <Method Name="ReadDouble" Hidden="true" />
+      <Method Name="ReadExtras" Hidden="true" />
+      <Method Name="ReadInt32" Hidden="true" />
+      <Method Name="ReadString" Hidden="true" />
+      <Method Name="TryGetProperty" Hidden="true" />
+      <Method Name="TryMap" Hidden="true" />
+      <Method Name="TryReadTimestamp" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>EEAgAAACAAAAAAAAAAAAgIAAAACAAQAAAAUAAAQAAAA=</HashCode>
+      <FileName>Logging\JsonLogReader.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" />
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

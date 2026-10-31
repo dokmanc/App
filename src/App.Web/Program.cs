@@ -16,7 +16,8 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    WebApplicationBuilder? webApplicationBuilder = WebApplication.CreateBuilder(args);
+    WebApplicationBuilder webApplicationBuilder = WebApplication.CreateBuilder(args);
+
     LoggingLevelSwitch minimumLevelSwitch = LoggingLevelControl.CreateSwitch(webApplicationBuilder.Configuration);
     webApplicationBuilder.Services.AddSingleton(minimumLevelSwitch);
 
@@ -26,13 +27,15 @@ try
         
     webApplicationBuilder.Services.AddSingleton(buildInfo);
 
-    webApplicationBuilder.Host.UseSerilog((HostBuilderContext hostBuilderContext, IServiceProvider iServiceProvider, LoggerConfiguration loggerConfiguration) =>
+    webApplicationBuilder.Host.UseSerilog((HostBuilderContext hostBuilderContext, 
+                                           IServiceProvider iServiceProvider, 
+                                           LoggerConfiguration loggerConfiguration) =>
     {
         LogFileOptions logFileOptions = iServiceProvider.GetRequiredService<IOptions<LogFileOptions>>().Value;
         string logDirectory = logFileOptions.Directory;
         Directory.CreateDirectory(logDirectory);
 
-        LogFileRoller roller = new(
+        LogFileRoller roller = new LogFileRoller(
             logDirectory,
             logFileOptions.MaxFileKb,
             logFileOptions.MaxFolderKb,

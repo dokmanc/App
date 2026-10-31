@@ -139,37 +139,61 @@ public sealed class JsonLogReader : ILogReader
             ? bag
             : default;
 
+        string? sql = ReadString(properties, "Sql");
+        double? elapsedSeconds = ReadDouble(properties, "ElapsedSeconds");
+        string? parameters = ReadString(properties, "Parameters");
+        SqlDetail? sqlDetail = sql is null && elapsedSeconds is null && parameters is null
+            ? null
+            : new SqlDetail(sql, elapsedSeconds, parameters);
+
+        string? callerMethod = ReadString(properties, "CallerMethod");
+        string? callerFile = ReadString(properties, "CallerFile");
+        int? callerLine = ReadInt32(properties, "CallerLine");
+        CallerDetail? caller = callerMethod is null && callerFile is null && callerLine is null
+            ? null
+            : new CallerDetail(callerMethod, callerFile, callerLine);
+
         entry = new LogEntryDto(
             timestamp,
             ReadString(root, "Level") ?? string.Empty,
             ReadString(root, "RenderedMessage") ?? ReadString(root, "MessageTemplate") ?? string.Empty,
             ReadString(root, "Exception"),
             ReadString(properties, "SourceContext"),
-            ReadString(properties, "Sql"),
-            ReadDouble(properties, "ElapsedSeconds"),
-            ReadString(properties, "Parameters"),
-            ReadString(properties, "CallerMethod"),
-            ReadString(properties, "CallerFile"),
-            ReadInt32(properties, "CallerLine"),
-            ReadString(properties, "RequestId"),
-            ReadString(properties, "SessionId"),
             ReadString(properties, "Commit"),
-            ReadExtras(root));
+            sqlDetail,
+            caller,
+            new RequestScope(
+                ReadString(properties, "SessionId"),
+                ReadString(properties, "ConnectionId"),
+                ReadString(properties, "RequestId"),
+                ReadString(properties, "TraceId") ?? ReadString(root, "TraceId"),
+                ReadString(properties, "SpanId") ?? ReadString(root, "SpanId")),
+            new RequestRoute(
+                ReadString(properties, "ActionId"),
+                ReadString(properties, "ActionName"),
+                ReadString(properties, "RequestPath")),
+            ReadExtras(properties));
 
         return true;
     }
 
     /// <summary>
-    /// Reads non-core log properties into a flattened key/value dictionary.
+    /// Copies Serilog properties the page does not name into a short-name dictionary.
     /// </summary>
-    private static IReadOnlyDictionary<string, string> ReadExtras(JsonElement root)
+    private static IReadOnlyDictionary<string, string> ReadExtras(JsonElement properties)
     {
-        Dictionary<string, string> flat = JsonFlattener.Flatten(root, SerilogLogColumns.Page);
         SortedDictionary<string, string> extras = new(StringComparer.Ordinal);
+
+        if (properties.ValueKind != JsonValueKind.Object)
+        {
+            return extras;
+        }
+
+        Dictionary<string, string> flat = JsonFlattener.Flatten(properties);
 
         foreach (KeyValuePair<string, string> pair in flat)
         {
-            if (SerilogLogColumns.ShownOnLogsPage.Contains(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+            if (IsClaimed(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
             {
                 continue;
             }
@@ -179,6 +203,36 @@ public sealed class JsonLogReader : ILogReader
 
         return extras;
     }
+
+    /// <summary>
+    /// Reports whether a flattened property path belongs to a named log-entry field.
+    /// </summary>
+    private static bool IsClaimed(string key)
+    {
+        int dot = key.IndexOf('.');
+        string name = dot < 0 ? key : key[..dot];
+        return ClaimedProperties.Contains(name);
+    }
+
+    private static readonly HashSet<string> ClaimedProperties = new(StringComparer.Ordinal)
+    {
+        "SourceContext",
+        "Commit",
+        "Sql",
+        "ElapsedSeconds",
+        "Parameters",
+        "CallerMethod",
+        "CallerFile",
+        "CallerLine",
+        "SessionId",
+        "ConnectionId",
+        "RequestId",
+        "TraceId",
+        "SpanId",
+        "ActionId",
+        "ActionName",
+        "RequestPath"
+    };
 
     /// <summary>
     /// Attempts to read timestamp and reports success without throwing for expected miss paths.
