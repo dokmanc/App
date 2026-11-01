@@ -24,7 +24,7 @@ try
     BuildInfo buildInfo = new(
         CommitSha.Resolve(webApplicationBuilder.Environment.ContentRootPath),
         SolutionBuildStamp.Resolve(webApplicationBuilder.Environment.ContentRootPath));
-        
+
     webApplicationBuilder.Services.AddSingleton(buildInfo);
 
     webApplicationBuilder.Host.UseSerilog((HostBuilderContext hostBuilderContext, 

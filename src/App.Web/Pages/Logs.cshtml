@@ -32,6 +32,7 @@
     <div class="col-auto">
         <button type="submit" class="btn btn-outline-primary">Search</button>
     </div>
+    
     <input type="hidden" asp-for="RequestId" />
     <input type="hidden" asp-for="SessionId" />
     <input type="hidden" asp-for="TraceId" />
@@ -40,6 +41,7 @@
     <input type="hidden" asp-for="ActionId" />
     <input type="hidden" asp-for="ActionName" />
     <input type="hidden" asp-for="RequestPath" />
+
     @if (!string.IsNullOrWhiteSpace(Model.LogFile))
     {
         <div class="col-auto">
@@ -109,7 +111,7 @@ else
 
                         @if (entry.Sql is { } sql && (!string.IsNullOrWhiteSpace(sql.Text) || !string.IsNullOrWhiteSpace(sql.Parameters) || sql.ElapsedSeconds.HasValue))
                         {
-                            <details class="log-exception">
+                            <details class="log-exception log-nested">
                                 <summary>
                                     <span class="logElement">SQL</span>
                                 </summary>
@@ -228,7 +230,7 @@ else
 
                         @if (entry.Extras.Count > 0)
                         {
-                            <details class="log-exception">
+                            <details class="log-exception log-nested">
                                 <summary>
                                     <span class="logElement">Other properties:</span>
                                     @entry.Extras.Count
@@ -245,7 +247,7 @@ else
 
                         @if (!string.IsNullOrWhiteSpace(entry.Exception))
                         {
-                            <details class="log-exception">
+                            <details class="log-exception log-nested">
                                 <summary>
                                     <span class="logElement">Exception:</span>
                                     <code class="log-parameters">@ExceptionSummary(entry.Exception)</code>

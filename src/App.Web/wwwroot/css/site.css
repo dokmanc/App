@@ -195,9 +195,14 @@ footer {
   cursor: pointer;
 }
 
+.log-nested > :not(summary) {
+  margin-left: 1.25rem;
+}
+
 .log-exception pre {
   white-space: pre-wrap;
-  margin: 0.25rem 0 0;
+  margin-top: 0.25rem;
+  margin-bottom: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 1em;
 }
