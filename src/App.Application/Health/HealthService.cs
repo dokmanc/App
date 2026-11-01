@@ -29,8 +29,8 @@ public sealed class HealthService : IHealthService
     public async Task<IReadOnlyList<DatabaseHealth>> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         try
-        {
-            logger.LogHere("Getting Health status...");
+        {            
+            logger.LogHere("Getting Health status");
             return await this.repository.CheckAllAsync(cancellationToken);            
         }
         catch (Exception ex)
