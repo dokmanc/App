@@ -104,10 +104,7 @@ else
                 <tr>
                     <td class="table-col-fit">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12h)</td>
                     <td class="table-col-fit">
-                        <span class="badge log-level @LevelBadgeClass(entry.Level)">
-                            <img src="@LevelIcon(entry.Level)" alt="" width="16" height="16" asp-append-version="true" />
-                            @entry.Level
-                        </span>
+                        <log-level level="@entry.Level" />
                     </td>
                     <td class="text-break">
                         <div>@entry.Message</div>
@@ -267,27 +264,6 @@ else
 }
 
 @functions {
-    private static string LevelBadgeClass(string level) => level switch
-    {
-        "Verbose" => "log-level-verbose",
-        "Debug" => "log-level-debug",
-        "Information" => "log-level-information",
-        "Warning" => "log-level-warning",
-        "Error" => "log-level-error",
-        "Fatal" => "log-level-fatal",
-        _ => "log-level-verbose"
-    };
-
-    private static string LevelIcon(string level)
-    {
-        string name = level switch
-        {
-            "Verbose" or "Debug" or "Information" or "Warning" or "Error" or "Fatal" => level.ToLowerInvariant(),
-            _ => "verbose"
-        };
-        return $"~/images/{name}.png";
-    }
-
     private static string ExceptionSummary(string exception)
     {
         int newline = exception.IndexOfAny(['\r', '\n']);
