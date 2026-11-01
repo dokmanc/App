@@ -25,7 +25,10 @@ public sealed record SqlDetail(string? Text, double? ElapsedSeconds, string? Par
 /// <summary>
 /// Source location captured for a log line.
 /// </summary>
-public sealed record CallerDetail(string? Method, string? File, int? Line);
+public sealed record CallerDetail(
+       string? File, 
+       string? Method, 
+       int? Line);
 
 /// <summary>
 /// Identifiers that tie a line to a browser session, connection, request, trace, and span.

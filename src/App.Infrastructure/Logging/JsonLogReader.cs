@@ -142,16 +142,18 @@ public sealed class JsonLogReader : ILogReader
         string? sql = ReadString(properties, "Sql");
         double? elapsedSeconds = ReadDouble(properties, "ElapsedSeconds");
         string? parameters = ReadString(properties, "Parameters");
+
         SqlDetail? sqlDetail = sql is null && elapsedSeconds is null && parameters is null
             ? null
             : new SqlDetail(sql, elapsedSeconds, parameters);
 
-        string? callerMethod = ReadString(properties, "CallerMethod");
         string? callerFile = ReadString(properties, "CallerFile");
+        string? callerMethod = ReadString(properties, "CallerMethod");
         int? callerLine = ReadInt32(properties, "CallerLine");
+
         CallerDetail? caller = callerMethod is null && callerFile is null && callerLine is null
             ? null
-            : new CallerDetail(callerMethod, callerFile, callerLine);
+            : new CallerDetail(callerFile, callerMethod, callerLine);
 
         entry = new LogEntryDto(
             timestamp,

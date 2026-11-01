@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var containerClass = ViewData["FullWidth"] is true ? "container-fluid" : "container";
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -12,7 +16,7 @@
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow">
-            <div class="container">
+            <div class="@containerClass">
                 <a class="navbar-brand" asp-area="" asp-page="/Index">App</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +50,7 @@
                 </div>
             </div>
         </nav>
-        <div class="container py-3">
+        <div class="@containerClass py-3">
             @if (IsSectionDefined("Heading"))
             {
                 @await RenderSectionAsync("Heading")
@@ -58,7 +62,7 @@
         </div>
     </header>
     <main id="page-container" class="page_container">
-        <div class="container py-3">
+        <div class="@containerClass py-3">
             @RenderBody()
         </div>
     </main>
@@ -76,7 +80,7 @@
     </button>
 
     <footer class="text-muted">
-        <div class="container">
+        <div class="@containerClass">
             &copy; 2026 - App - <a asp-area="" asp-page="/Privacy">Privacy</a>
         </div>
     </footer>

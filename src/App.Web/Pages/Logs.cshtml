@@ -5,7 +5,9 @@
 @model LogsModel
 @{
     ViewData["Title"] = "Logs";
+    ViewData["FullWidth"] = true;
 }
+
 
 @section Heading {
     <h1 class="h3 mb-1">Logs</h1>
@@ -208,53 +210,48 @@ else
                             </div>
                         }
 
-                        @if (!string.IsNullOrWhiteSpace(entry.Commit))
+@*                         @if (!string.IsNullOrWhiteSpace(entry.Commit))
                         {
                             <div>
                                 <span class="logElement">Commit:</span>
                                 @entry.Commit
                             </div>
+                        } *@
+
+                        @if (entry.Caller is { } caller && (HasCallerText(caller.Method) || HasCallerText(caller.File)))
+                        {
+                            <div>
+                                <span class="logElement">Caller:</span>
+                                @(HasCallerText(caller.Method) ? caller.Method : "unknown")
+                                at
+                                @if (CallerFileName(caller.File) is string fileName)
+                                {
+                                    string linkText = caller.Line is > 0 ? $"{fileName}:{caller.Line}" : fileName;
+                                    if (Model.SourceUrl(entry) is { } sourceUrl)
+                                    {
+                                        <a href="@sourceUrl" title="@caller.File" target="_blank" rel="noopener noreferrer">@linkText</a>
+                                    }
+                                    else
+                                    {
+                                        <span title="@caller.File">@linkText</span>
+                                    }
+                                }
+                                else
+                                {
+                                    @:unknown
+                                }
+                            </div>
                         }
 
-                        @if (entry.Caller is { } caller)
+                        @if (!string.IsNullOrWhiteSpace(entry.Exception))
                         {
-                            @if (!string.IsNullOrWhiteSpace(caller.File))
-                            {
-                                <div>
-                                    <span class="logElement">CallerFile:</span>
-                                    @if (Model.SourceUrl(entry) is { } fileUrl)
-                                    {
-                                        <a href="@fileUrl" target="_blank" rel="noopener noreferrer">@caller.File</a>
-                                    }
-                                    else
-                                    {
-                                        @caller.File
-                                    }
-                                </div>
-                            }
-
-                            @if (!string.IsNullOrWhiteSpace(caller.Method))
-                            {
-                                <div>
-                                    <span class="logElement">CallerMethod:</span>
-                                    @caller.Method
-                                </div>
-                            }
-
-                            @if (caller.Line is not null)
-                            {
-                                <div>
-                                    <span class="logElement">CallerLine:</span>
-                                    @if (Model.SourceUrl(entry) is { } lineUrl)
-                                    {
-                                        <a href="@lineUrl" target="_blank" rel="noopener noreferrer">@caller.Line</a>
-                                    }
-                                    else
-                                    {
-                                        @caller.Line
-                                    }
-                                </div>
-                            }
+                            <details class="log-exception log-nested">
+                                <summary>
+                                    <span class="logElement">Exception:</span>
+                                    <code class="log-parameters">@ExceptionSummary(entry.Exception)</code>
+                                </summary>
+                                <pre>@entry.Exception</pre>
+                            </details>
                         }
 
                         @if (entry.Extras.Count > 0)
@@ -273,17 +270,6 @@ else
                                 }
                             </details>
                         }
-
-                        @if (!string.IsNullOrWhiteSpace(entry.Exception))
-                        {
-                            <details class="log-exception log-nested">
-                                <summary>
-                                    <span class="logElement">Exception:</span>
-                                    <code class="log-parameters">@ExceptionSummary(entry.Exception)</code>
-                                </summary>
-                                <pre>@entry.Exception</pre>
-                            </details>
-                        }
                     </td>
                 </tr>
             }
@@ -298,5 +284,12 @@ else
         int newline = exception.IndexOfAny(['\r', '\n']);
         return newline < 0 ? exception : exception[..newline];
     }
+
+    private static bool HasCallerText(string? value) =>
+        !string.IsNullOrWhiteSpace(value) &&
+        !value.Equals("Unknown", StringComparison.OrdinalIgnoreCase);
+
+    private static string? CallerFileName(string? file) =>
+        HasCallerText(file) ? System.IO.Path.GetFileName(file) : null;
 }
 
