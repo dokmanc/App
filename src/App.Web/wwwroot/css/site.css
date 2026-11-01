@@ -120,6 +120,59 @@ footer {
   white-space: nowrap;
 }
 
+.badge.log-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.badge.log-level img {
+  width: 1em;
+  height: 1em;
+}
+
+.badge.log-level-verbose {
+  background-color: #808080;
+  color: #fff;
+}
+
+.badge.log-level-debug {
+  background-color: #6B46C1;
+  color: #fff;
+}
+
+.badge.log-level-information {
+  background-color: #0078D4;
+  color: #fff;
+}
+
+.badge.log-level-warning {
+  background-color: #FFB900;
+  color: #1a1a1a;
+}
+
+.badge.log-level-error {
+  background-color: #D13438;
+  color: #fff;
+}
+
+.badge.log-level-fatal {
+  background-color: #A4262C;
+  color: #fff;
+  font-weight: 700;
+}
+
+[data-bs-theme=dark] .badge.log-level-debug {
+  background-color: #9B7EDE;
+  color: #1a1a1a;
+}
+
+[data-bs-theme=dark] .badge.log-level-information {
+  background-color: #4BA3E3;
+  color: #1a1a1a;
+}
+
 .logElement {
     /*color:royalblue;*/
     font-weight :bold;
