@@ -48,8 +48,17 @@ public sealed class LogLevelTagHelper : TagHelper
         image.Attributes["height"] = "16";
 
         output.Content.AppendHtml(image);
-        output.Content.Append(Level);
+        output.Content.Append(DisplayName(Level));
     }
+
+    /// <summary>
+    /// Visible pill text. The level value itself stays the Serilog name.
+    /// </summary>
+    private static string DisplayName(string level) => level switch
+    {
+        "Information" => "Info",
+        _ => level
+    };
 
     private static string BadgeClass(string level) => level switch
     {

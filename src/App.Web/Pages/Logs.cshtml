@@ -22,8 +22,37 @@
         <select asp-for="LogFile" asp-items="Model.FileOptions" class="form-select"></select>
     </div>
     <div class="col-auto">
-        <label asp-for="Level" class="form-label">Level or higher</label>
-        <select asp-for="Level" asp-items="Model.LevelOptions" class="form-select"></select>
+        <label for="Level" class="form-label">Level or higher</label>
+        <div class="dropdown">
+            <button type="button" id="Level" class="form-select log-level-picker text-start" data-bs-toggle="dropdown" aria-expanded="false">
+                @if (Model.Level == "All")
+                {
+                    <span>All</span>
+                }
+                else
+                {
+                    <log-level level="@Model.Level" />
+                }
+            </button>
+            <ul class="dropdown-menu log-level-menu">
+                @foreach (var option in Model.LevelOptions)
+                {
+                    <li>
+                        <label class="dropdown-item" aria-current="@(option.Selected ? "true" : "false")">
+                            <input type="radio" name="Level" value="@option.Value" checked="@option.Selected" />
+                            @if (option.Value == "All")
+                            {
+                                <span>All</span>
+                            }
+                            else
+                            {
+                                <log-level level="@option.Value" />
+                            }
+                        </label>
+                    </li>
+                }
+            </ul>
+        </div>
     </div>
     <div class="col-auto">
         <label asp-for="Q" class="form-label"></label>
