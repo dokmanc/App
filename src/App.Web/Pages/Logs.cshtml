@@ -155,7 +155,7 @@ else
                             <div class="log-id-groups">
                                 @if (showScope)
                                 {
-                                    <details class="log-id-group" open>
+                                    <details class="log-id-group">
                                         <summary>Request Scope</summary>
                                         @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Scope)
                                         {
@@ -172,7 +172,7 @@ else
 
                                 @if (showRoute)
                                 {
-                                    <details class="log-id-group" open>
+                                    <details class="log-id-group">
                                         <summary>Request Route</summary>
                                         @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Route)
                                         {
@@ -189,7 +189,7 @@ else
 
                                 @if (showSource || showCaller)
                                 {
-                                    <details class="log-id-group" open>
+                                    <details class="log-id-group">
                                         <summary>Source</summary>
                                         @if (showSource)
                                         {
