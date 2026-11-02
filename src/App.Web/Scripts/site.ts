@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     bindAutoSubmit();
+    bindLogLevelPickers();
     bindPageScroll();
     bindScrollToTop();
 });
@@ -40,6 +41,31 @@ function bindAutoSubmit(): void {                                               
                 }
 
                 form.submit();
+            });
+        });
+    });
+}
+
+function bindLogLevelPickers(): void {
+    document.querySelectorAll<HTMLButtonElement>(".log-level-picker").forEach((button) => {
+        const menu = button.parentElement?.querySelector<HTMLElement>(".log-level-menu");
+
+        if (!menu) {
+            return;
+        }
+
+        menu.querySelectorAll<HTMLInputElement>("input[type='radio']").forEach((radio) => {
+            radio.addEventListener("change", () => {
+                const badge = radio.parentElement?.querySelector(".log-level");
+
+                if (badge) {
+                    button.replaceChildren(badge.cloneNode(true));
+                }
+
+                menu.querySelectorAll<HTMLElement>(".dropdown-item").forEach((item) => {
+                    const input = item.querySelector<HTMLInputElement>("input[type='radio']");
+                    item.setAttribute("aria-current", input?.checked ? "true" : "false");
+                });
             });
         });
     });

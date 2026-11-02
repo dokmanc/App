@@ -25,22 +25,7 @@
     </div>
     <div class="col-auto">
         <label for="Level" class="form-label">Level or Higher</label>
-        <div class="dropdown">
-            <button type="button" id="Level" class="form-select log-level-picker text-start" data-bs-toggle="dropdown" aria-expanded="false">
-                <log-level level="@Model.Level" />
-            </button>
-            <ul class="dropdown-menu log-level-menu">
-                @foreach (var option in Model.LevelOptions)
-                {
-                    <li>
-                        <label class="dropdown-item" aria-current="@(option.Selected ? "true" : "false")">
-                            <input type="radio" name="Level" value="@option.Value" checked="@option.Selected" />
-                            <log-level level="@option.Value" />
-                        </label>
-                    </li>
-                }
-            </ul>
-        </div>
+        <log-level-picker asp-for="Level" />
     </div>
     <div class="col-auto">
         <label asp-for="Q" class="form-label"></label>
@@ -125,7 +110,7 @@ else
                 <tr>
                     <td class="table-col-fit">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12h)</td>
                     <td class="table-col-fit">
-                        <log-level level="@entry.Level" />
+                        <log-level-pill level="@entry.Level" />
                     </td>
                     <td class="text-break">
                         <div class="log-message">@entry.Message</div>

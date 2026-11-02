@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Options;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
@@ -46,12 +45,6 @@ public class AdminModel : PageModel
     /// </summary>
     [TempData]
     public string? StatusMessage { get; set; }
-
-    /// <summary>
-    /// Gets the level options exposed to the Razor page.
-    /// </summary>
-    public IEnumerable<SelectListItem> LevelOptions =>
-        LoggingLevelControl.LevelNames.Select(level => new SelectListItem(level, level, level == Level));
 
     /// <summary>
     /// Gets the source-control commit identifier exposed to the Razor page.

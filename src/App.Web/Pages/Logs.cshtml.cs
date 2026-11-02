@@ -16,8 +16,6 @@ namespace App.Web.Pages;
 /// </summary>
 public class LogsModel : PageModel
 {
-    private static readonly string[] levels = Enum.GetNames<LogSeverity>();
-
     private readonly ILogViewerService logViewerService;
     private readonly string? repositoryRoot;
     private readonly string logDirectory;
@@ -103,7 +101,7 @@ public class LogsModel : PageModel
     /// Gets or sets the selected log severity level filter used for page input and rendering state.
     /// </summary>
     [BindProperty(SupportsGet = true)]
-    public string Level { get; set; } = nameof(LogSeverity.Verbose);
+    public string? Level { get; set; } = nameof(LogSeverity.Verbose);
 
     /// <summary>
     /// Gets or sets the request identifier used for correlation or filtering.
@@ -197,12 +195,6 @@ public class LogsModel : PageModel
     /// </summary>
     public IEnumerable<SelectListItem> FileOptions =>
         LogFiles.Select(file => new SelectListItem(file.FileName, file.FileName));
-
-    /// <summary>
-    /// Gets the level options exposed to the Razor page.
-    /// </summary>
-    public IEnumerable<SelectListItem> LevelOptions =>
-        levels.Select(level => new SelectListItem(level, level, level == Level));
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.
