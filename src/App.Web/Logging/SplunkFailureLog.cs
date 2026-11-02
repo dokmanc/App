@@ -63,9 +63,10 @@ internal static class SplunkFailureLog
     /// Records a sink failure message and writes it to the fallback log path.
     /// </summary>
     /// <param name="detail">The detail parameter.</param>
-    public static void Report(string detail)
+    /// <param name="exception">Exception associated with the operation, when available.</param>
+    public static void Report(string detail, Exception? exception = null)
     {
-        Write(detail, null);
+        Write(detail, exception);
     }
 
     /// <summary>

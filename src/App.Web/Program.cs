@@ -77,7 +77,7 @@ try
             }
             catch (UriFormatException ex)
             {
-                SplunkFailureLog.Report(splunkHecUrl + " " + ex.Message);
+                SplunkFailureLog.Report(splunkHecUrl + " " + ex.Message, ex);
             }
 
             if (hecUri is not null)
