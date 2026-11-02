@@ -49,7 +49,7 @@ public sealed class RateRepository : IRateRepository
         using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         IEnumerable<RateRow> rows = await connection.QueryAsync<RateRow>(
-            new CommandDefinition(sql, new { nameFilter }, cancellationToken: cancellationToken));
+            new CommandDefinition(sql, new { nameFilter }, cancellationToken: cancellationToken), "Query to get a list of Rates");
 
         List<Rate> rates = new();
         int unkeyed = 0;
