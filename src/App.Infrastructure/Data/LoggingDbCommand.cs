@@ -234,7 +234,14 @@ internal sealed class LoggingDbCommand : DbCommand
         using (LogContext.PushProperty("CallerFile", caller.File))
         using (LogContext.PushProperty("CallerLine", caller.Line))
         {
-            this.logger.LogTrace("Executed SQL");
+            string description = SqlLog.Description ?? "Executed SQL";
+            
+            this.logger.Log(
+                LogLevel.Trace,
+                default,
+                description,
+                null,
+                static (state, _) => state);
         }
     }
 

@@ -82,7 +82,7 @@ public sealed class RateRepository : IRateRepository
         using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         RateRow? row = await connection.QueryFirstOrDefaultAsync<RateRow>(
-            new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken));
+            new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken), "Querying Rates");
 
         return row?.ToSnapshot();
     }
@@ -97,7 +97,7 @@ public sealed class RateRepository : IRateRepository
         using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         return await connection.ExecuteScalarAsync<int>(
-            new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken));
+            new CommandDefinition(sql, KeyParameters(key), cancellationToken: cancellationToken), "Executing query to get Rate Count");
     }
 
     /// <summary>
@@ -118,7 +118,7 @@ public sealed class RateRepository : IRateRepository
         try
         {
             return await connection.ExecuteAsync(
-                new CommandDefinition(sql, parameters, cancellationToken: cancellationToken));
+                new CommandDefinition(sql, parameters, cancellationToken: cancellationToken), "Execute SQL to Insert a Rate");
         }
         catch (OracleException ex) when (ex.Number == UniqueConstraintViolated)
         {
@@ -151,7 +151,7 @@ public sealed class RateRepository : IRateRepository
         try
         {
             return await connection.ExecuteAsync(
-                new CommandDefinition(sql, parameters, cancellationToken: cancellationToken));
+                new CommandDefinition(sql, parameters, cancellationToken: cancellationToken), "Execute SQL to Update a Rate");
         }
         catch (OracleException ex) when (ex.Number == UniqueConstraintViolated)
         {
@@ -177,7 +177,7 @@ public sealed class RateRepository : IRateRepository
         using IDbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
         return await connection.ExecuteAsync(
-            new CommandDefinition(sql, parameters, cancellationToken: cancellationToken));
+            new CommandDefinition(sql, parameters, cancellationToken: cancellationToken), "Execute SQL to Delete a Rate");
     }
 
     // DbType.Date keeps the date columns bound as Oracle DATE. Left to infer,

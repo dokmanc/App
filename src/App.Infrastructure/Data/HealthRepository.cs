@@ -50,7 +50,8 @@ public sealed class HealthRepository : IHealthRepository
             using System.Data.IDbConnection connection = await factory.OpenConnectionAsync(cancellationToken);
 
             int result = await connection.ExecuteScalarAsync<int>(
-                new CommandDefinition(probeSql, new { probe = 1 }, cancellationToken: cancellationToken));
+                new CommandDefinition(probeSql, new { probe = 1 }, cancellationToken: cancellationToken),
+                "Health probe");
 
             bool reachable = result == 1;
 
