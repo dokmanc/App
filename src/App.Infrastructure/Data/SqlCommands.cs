@@ -1,4 +1,5 @@
 using System.Data;
+using System.Runtime.CompilerServices;
 using Dapper;
 
 namespace App.Infrastructure.Data;
@@ -12,56 +13,81 @@ internal static class SqlCommands
     /// <summary>
     /// Executes a scalar command and records <paramref name="message"/> as the log line.
     /// </summary>
-    public static async Task<T> ExecuteScalarAsync<T>(
+    public static Task<T> ExecuteScalarAsync<T>(
         this IDbConnection connection,
         CommandDefinition command,
-        string? message)
-    {
-        using (SqlLog.Describe(message))
-        {
-            return (await connection.ExecuteScalarAsync<T>(command))!;
-        }
-    }
+        string? message,
+        [CallerMemberName] string? callerMethod = null,
+        [CallerFilePath] string? callerFile = null,
+        [CallerLineNumber] int callerLine = 0) =>
+        Run(
+            message,
+            callerMethod,
+            callerFile,
+            callerLine,
+            async () => (await connection.ExecuteScalarAsync<T>(command))!);
 
     /// <summary>
     /// Executes a non-query command and records <paramref name="message"/> as the log line.
     /// </summary>
-    public static async Task<int> ExecuteAsync(
+    public static Task<int> ExecuteAsync(
         this IDbConnection connection,
         CommandDefinition command,
-        string? message)
-    {
-        using (SqlLog.Describe(message))
-        {
-            return await connection.ExecuteAsync(command);
-        }
-    }
+        string? message,
+        [CallerMemberName] string? callerMethod = null,
+        [CallerFilePath] string? callerFile = null,
+        [CallerLineNumber] int callerLine = 0) =>
+        Run(
+            message,
+            callerMethod,
+            callerFile,
+            callerLine,
+            () => connection.ExecuteAsync(command));
 
     /// <summary>
     /// Queries rows and records <paramref name="message"/> as the log line.
     /// </summary>
-    public static async Task<IEnumerable<T>> QueryAsync<T>(
+    public static Task<IEnumerable<T>> QueryAsync<T>(
         this IDbConnection connection,
         CommandDefinition command,
-        string? message)
-    {
-        using (SqlLog.Describe(message))
-        {
-            return await connection.QueryAsync<T>(command);
-        }
-    }
+        string? message,
+        [CallerMemberName] string? callerMethod = null,
+        [CallerFilePath] string? callerFile = null,
+        [CallerLineNumber] int callerLine = 0) =>
+        Run(
+            message,
+            callerMethod,
+            callerFile,
+            callerLine,
+            () => connection.QueryAsync<T>(command));
 
     /// <summary>
     /// Queries the first row, or the default value, and records <paramref name="message"/> as the log line.
     /// </summary>
-    public static async Task<T?> QueryFirstOrDefaultAsync<T>(
+    public static Task<T?> QueryFirstOrDefaultAsync<T>(
         this IDbConnection connection,
         CommandDefinition command,
-        string? message)
+        string? message,
+        [CallerMemberName] string? callerMethod = null,
+        [CallerFilePath] string? callerFile = null,
+        [CallerLineNumber] int callerLine = 0) =>
+        Run(
+            message,
+            callerMethod,
+            callerFile,
+            callerLine,
+            () => connection.QueryFirstOrDefaultAsync<T>(command));
+
+    private static async Task<T> Run<T>(
+        string? message,
+        string? callerMethod,
+        string? callerFile,
+        int callerLine,
+        Func<Task<T>> execute)
     {
-        using (SqlLog.Describe(message))
+        using (SqlLog.Describe(message, callerMethod ?? string.Empty, callerFile ?? string.Empty, callerLine))
         {
-            return await connection.QueryFirstOrDefaultAsync<T>(command);
+            return await execute();
         }
     }
 }

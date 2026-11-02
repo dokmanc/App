@@ -178,7 +178,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
         // Capture before the call so the timer starts after we have the frame,
         // and so async continuations cannot change what we attribute the SQL to.
-        CallerInfo caller = CaptureCaller();
+        CallerInfo caller = CurrentCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
         try
         {
@@ -204,7 +204,7 @@ internal sealed class LoggingDbCommand : DbCommand
             return await execute();
         }
 
-        CallerInfo caller = CaptureCaller();
+        CallerInfo caller = CurrentCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -249,6 +249,20 @@ internal sealed class LoggingDbCommand : DbCommand
     /// Walks past this wrapper, Dapper, the driver, and the BCL until it finds
     /// a frame in an assembly marked with <see cref="SqlCallerAttribute"/>.
     /// </summary>
+    /// <summary>
+    /// Uses the call recorded by <see cref="SqlCommands"/> when the command was named there.
+    /// Otherwise walks the stack to the repository method.
+    /// </summary>
+    private static CallerInfo CurrentCaller()
+    {
+        if (SqlLog.Site is { } caller)
+        {
+            return new CallerInfo(caller.Method, CallerFile.Relativize(caller.File), caller.Line);
+        }
+
+        return CaptureCaller();
+    }
+
     private static CallerInfo CaptureCaller()
     {
         StackTrace stack = new(fNeedFileInfo: true);
@@ -310,7 +324,10 @@ internal sealed class LoggingDbCommand : DbCommand
     {
         for (Type? current = type; current is not null; current = current.DeclaringType)
         {
-            if (current == typeof(LoggingDbCommand) || current == typeof(LoggingDbConnection))
+            if (current == typeof(LoggingDbCommand)
+                || current == typeof(LoggingDbConnection)
+                || current == typeof(SqlCommands)
+                || current == typeof(SqlLog))
             {
                 return true;
             }
