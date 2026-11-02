@@ -136,7 +136,8 @@ public sealed class LogViewerService : ILogViewerService
 
         if (string.IsNullOrWhiteSpace(level) || level.Equals("All", StringComparison.OrdinalIgnoreCase))
         {
-            return false;
+            rank = (int)LogSeverity.Verbose;
+            return true;
         }
 
         rank = GetRank(level);

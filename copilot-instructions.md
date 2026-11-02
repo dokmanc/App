@@ -115,3 +115,18 @@ using JsonDocument document = JsonDocument.Parse(
 
 Save(entry, document);
 ```
+
+## Title Case for UI text
+
+Use Title Case for visible UI text: button text, labels, column headings, panel headings, and menu items. Capitalize the first letter of every word, including the second word in a two-word heading.
+
+Keep acronyms in all caps (`SQL`, `CSV`, `JSON`). Do not change the casing of field names shown as data, such as `SessionId` or `RequestPath`. Do not capitalize small words like "of", "and" and "the".
+
+```html
+<!-- Bad -->
+<summary>Request scope</summary>
+<button>Download as csv</button>
+
+<!-- Good -->
+<summary>Request Scope</summary>
+<button>Download as CSV</button>

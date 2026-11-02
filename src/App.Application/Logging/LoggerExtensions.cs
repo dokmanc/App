@@ -81,9 +81,11 @@ public static class LoggerExtensions
         }
 
         string? generated = method.DeclaringType?.Name;
+
         if (generated is not null && generated.StartsWith('<'))
         {
             int end = generated.IndexOf('>');
+
             if (end > 1)
             {
                 return generated[1..end];

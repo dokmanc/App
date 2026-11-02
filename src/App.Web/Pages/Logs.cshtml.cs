@@ -16,7 +16,7 @@ namespace App.Web.Pages;
 /// </summary>
 public class LogsModel : PageModel
 {
-    private static readonly string[] levels = ["All", .. Enum.GetNames<LogSeverity>()];
+    private static readonly string[] levels = Enum.GetNames<LogSeverity>();
 
     private readonly ILogViewerService logViewerService;
     private readonly string? repositoryRoot;
@@ -103,7 +103,7 @@ public class LogsModel : PageModel
     /// Gets or sets the selected log severity level filter used for page input and rendering state.
     /// </summary>
     [BindProperty(SupportsGet = true)]
-    public string Level { get; set; } = "All";
+    public string Level { get; set; } = nameof(LogSeverity.Verbose);
 
     /// <summary>
     /// Gets or sets the request identifier used for correlation or filtering.
@@ -213,9 +213,13 @@ public class LogsModel : PageModel
     {
         LogFiles = this.logViewerService.ListLogFiles();
 
-        if (string.IsNullOrWhiteSpace(Level))
+        if (!Enum.TryParse(Level, ignoreCase: true, out LogSeverity severity) || !Enum.IsDefined(severity))
         {
-            Level = "All";
+            Level = nameof(LogSeverity.Verbose);
+        }
+        else
+        {
+            Level = severity.ToString();
         }
 
         if (LogFiles.Count == 0)

@@ -24,17 +24,10 @@
         <select asp-for="LogFile" asp-items="Model.FileOptions" class="form-select"></select>
     </div>
     <div class="col-auto">
-        <label for="Level" class="form-label">Level or higher</label>
+        <label for="Level" class="form-label">Level or Higher</label>
         <div class="dropdown">
             <button type="button" id="Level" class="form-select log-level-picker text-start" data-bs-toggle="dropdown" aria-expanded="false">
-                @if (Model.Level == "All")
-                {
-                    <span>All</span>
-                }
-                else
-                {
-                    <log-level level="@Model.Level" />
-                }
+                <log-level level="@Model.Level" />
             </button>
             <ul class="dropdown-menu log-level-menu">
                 @foreach (var option in Model.LevelOptions)
@@ -42,14 +35,7 @@
                     <li>
                         <label class="dropdown-item" aria-current="@(option.Selected ? "true" : "false")">
                             <input type="radio" name="Level" value="@option.Value" checked="@option.Selected" />
-                            @if (option.Value == "All")
-                            {
-                                <span>All</span>
-                            }
-                            else
-                            {
-                                <log-level level="@option.Value" />
-                            }
+                            <log-level level="@option.Value" />
                         </label>
                     </li>
                 }
@@ -119,6 +105,10 @@ else if (Model.Entries.Count == 0)
 }
 else
 {
+    <div class="d-flex gap-2 mb-2">
+        <button type="button" class="btn btn-outline-secondary" id="expand-all-panels">Expand All</button>
+        <button type="button" class="btn btn-outline-secondary" id="collapse-all-panels">Collapse All</button>
+    </div>
     <p class="small text-muted mb-2">@Model.Entries.Count entries</p>
     <div class="table-sticky-wrap">
         <table class="table table-hover table-sm mb-0">
@@ -142,10 +132,8 @@ else
 
                         @if (entry.Sql is { } sql && (!string.IsNullOrWhiteSpace(sql.Text) || !string.IsNullOrWhiteSpace(sql.Parameters) || sql.ElapsedSeconds.HasValue))
                         {
-                            <details class="log-exception log-nested">
-                                <summary>
-                                    <span class="logElement">SQL</span>
-                                </summary>
+                            <details class="log-panel">
+                                <summary>SQL</summary>
                                 @if (!string.IsNullOrWhiteSpace(sql.Text))
                                 {
                                     <div>
@@ -170,43 +158,87 @@ else
                             </details>
                         }
 
-                        @if (LogPropertyFilters.HasAny(entry, LogPropertyFilters.Scope))
-                        {
-                            <div class="log-id-group">
-                                @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Scope)
-                                {
-                                    if (LogPropertyFilters.Value(entry, field) is string scopeValue && !string.IsNullOrWhiteSpace(scopeValue))
-                                    {
-                                        <div>
-                                            <span class="logElement">@field.Label:</span>
-                                            <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(field.QueryName, scopeValue))">@scopeValue</a>
-                                        </div>
-                                    }
-                                }
-                            </div>
+                        @{
+                            bool showScope = LogPropertyFilters.HasAny(entry, LogPropertyFilters.Scope);
+                            bool showRoute = LogPropertyFilters.HasAny(entry, LogPropertyFilters.Route);
+                            bool showSource = !string.IsNullOrWhiteSpace(entry.SourceContext);
+                            CallerDetail? caller = entry.Caller;
+                            bool showCaller = caller is not null && (HasCallerText(caller.Method) || HasCallerText(caller.File));
                         }
-
-                        @if (LogPropertyFilters.HasAny(entry, LogPropertyFilters.Route))
+                        @if (showScope || showRoute || showSource || showCaller)
                         {
-                            <div class="log-id-group">
-                                @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Route)
+                            <div class="log-id-groups">
+                                @if (showScope)
                                 {
-                                    if (LogPropertyFilters.Value(entry, field) is string routeValue && !string.IsNullOrWhiteSpace(routeValue))
-                                    {
-                                        <div>
-                                            <span class="logElement">@field.Label:</span>
-                                            <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(field.QueryName, routeValue))">@routeValue</a>
-                                        </div>
-                                    }
+                                    <details class="log-id-group" open>
+                                        <summary>Request Scope</summary>
+                                        @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Scope)
+                                        {
+                                            if (LogPropertyFilters.Value(entry, field) is string scopeValue && !string.IsNullOrWhiteSpace(scopeValue))
+                                            {
+                                                <div>
+                                                    <span class="logElement">@field.Label:</span>
+                                                    <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(field.QueryName, scopeValue))">@scopeValue</a>
+                                                </div>
+                                            }
+                                        }
+                                    </details>
                                 }
-                            </div>
-                        }
 
-                        @if (!string.IsNullOrWhiteSpace(entry.SourceContext))
-                        {
-                            <div>
-                                <span class="logElement">Source:</span>
-                                @entry.SourceContext
+                                @if (showRoute)
+                                {
+                                    <details class="log-id-group" open>
+                                        <summary>Request Route</summary>
+                                        @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Route)
+                                        {
+                                            if (LogPropertyFilters.Value(entry, field) is string routeValue && !string.IsNullOrWhiteSpace(routeValue))
+                                            {
+                                                <div>
+                                                    <span class="logElement">@field.Label:</span>
+                                                    <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(field.QueryName, routeValue))">@routeValue</a>
+                                                </div>
+                                            }
+                                        }
+                                    </details>
+                                }
+
+                                @if (showSource || showCaller)
+                                {
+                                    <details class="log-id-group log-id-group-caller" open>
+                                        <summary>Source</summary>
+                                        @if (showSource)
+                                        {
+                                            <div>
+                                                <span class="logElement">Source Context:</span>
+                                                @entry.SourceContext
+                                            </div>
+                                        }
+                                        @if (showCaller)
+                                        {
+                                            <div>
+                                                <span class="logElement">Location:</span>
+                                                @(HasCallerText(caller!.Method) ? caller.Method : "unknown")
+                                                at
+                                                @if (CallerFileName(caller.File) is string fileName)
+                                                {
+                                                    string linkText = caller.Line is > 0 ? $"{fileName}:{caller.Line}" : fileName;
+                                                    if (Model.SourceUrl(entry) is { } sourceUrl)
+                                                    {
+                                                        <a href="@sourceUrl" title="@caller.File" target="_blank" rel="noopener noreferrer">@linkText</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span title="@caller.File">@linkText</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    @:unknown
+                                                }
+                                            </div>
+                                        }
+                                    </details>
+                                }
                             </div>
                         }
 
@@ -218,36 +250,11 @@ else
                             </div>
                         } *@
 
-                        @if (entry.Caller is { } caller && (HasCallerText(caller.Method) || HasCallerText(caller.File)))
-                        {
-                            <div>
-                                <span class="logElement">Caller:</span>
-                                @(HasCallerText(caller.Method) ? caller.Method : "unknown")
-                                at
-                                @if (CallerFileName(caller.File) is string fileName)
-                                {
-                                    string linkText = caller.Line is > 0 ? $"{fileName}:{caller.Line}" : fileName;
-                                    if (Model.SourceUrl(entry) is { } sourceUrl)
-                                    {
-                                        <a href="@sourceUrl" title="@caller.File" target="_blank" rel="noopener noreferrer">@linkText</a>
-                                    }
-                                    else
-                                    {
-                                        <span title="@caller.File">@linkText</span>
-                                    }
-                                }
-                                else
-                                {
-                                    @:unknown
-                                }
-                            </div>
-                        }
-
                         @if (!string.IsNullOrWhiteSpace(entry.Exception))
                         {
-                            <details class="log-exception log-nested">
+                            <details class="log-panel">
                                 <summary>
-                                    <span class="logElement">Exception:</span>
+                                    Exception
                                     <code class="log-parameters">@ExceptionSummary(entry.Exception)</code>
                                 </summary>
                                 <pre>@entry.Exception</pre>
@@ -256,10 +263,10 @@ else
 
                         @if (entry.Extras.Count > 0)
                         {
-                            <details class="log-exception log-nested">
+                            <details class="log-panel">
                                 <summary>
-                                    <span class="logElement">Other properties:</span>
-                                    @entry.Extras.Count
+                                    Other properties
+                                    <span class="log-panel-aside">@entry.Extras.Count</span>
                                 </summary>
                                 @foreach (KeyValuePair<string, string> extra in entry.Extras)
                                 {
@@ -291,5 +298,9 @@ else
 
     private static string? CallerFileName(string? file) =>
         HasCallerText(file) ? System.IO.Path.GetFileName(file) : null;
+}
+
+@section Scripts {
+    <script src="~/js/logs.js" asp-append-version="true"></script>
 }
 
