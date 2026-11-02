@@ -93,8 +93,18 @@ footer {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
+.form-control::-moz-placeholder {
+  color: rgba(var(--bs-body-color-rgb), 0.35);
+  opacity: 1;
+}
+
+.form-control::placeholder {
+  color: rgba(var(--bs-body-color-rgb), 0.35);
+  opacity: 1;
+}
+
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
+  color: rgba(var(--bs-body-color-rgb), 0.35);
   text-align: end;
 }
 
@@ -204,6 +214,10 @@ footer {
 .logElement {
     /*color:royalblue;*/
     font-weight :bold;
+}
+
+.log-message {
+  font-weight: 700;
 }
 
 .log-sql,
@@ -330,6 +344,10 @@ footer {
   font-weight: 400;
   font-size: 1rem;
   margin-left: 0.35rem;
+}
+
+.log-panel > summary .log-panel-aside {
+  color: var(--bs-secondary-color);
 }
 
 .log-panel > :not(summary),

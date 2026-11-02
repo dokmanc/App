@@ -233,7 +233,8 @@ public sealed class JsonLogReader : ILogReader
         "SpanId",
         "ActionId",
         "ActionName",
-        "RequestPath"
+        "RequestPath",
+        "State"
     };
 
     /// <summary>

@@ -44,7 +44,8 @@ public class JsonLogReaderTests
                     new LogEventProperty("Commit", new ScalarValue("abc123")),
                     new LogEventProperty("Parameters", new ScalarValue(null)),
                     new LogEventProperty("ParentId", new ScalarValue("parent-1")),
-                    new LogEventProperty("Extra", new ScalarValue("kept-in-file"))
+                    new LogEventProperty("Extra", new ScalarValue("kept-in-file")),
+                    new LogEventProperty("State", new ScalarValue("Executed {Sql}"))
                 ]);
 
             StringWriter buffer = new StringWriter();
@@ -92,6 +93,7 @@ public class JsonLogReaderTests
             Assert.False(entry.Extras.ContainsKey("Sql"));
             Assert.False(entry.Extras.ContainsKey("RequestId"));
             Assert.False(entry.Extras.ContainsKey("TraceId"));
+            Assert.False(entry.Extras.ContainsKey("State"));
         }
         finally
         {

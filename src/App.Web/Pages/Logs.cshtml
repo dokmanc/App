@@ -128,7 +128,7 @@ else
                         <log-level level="@entry.Level" />
                     </td>
                     <td class="text-break">
-                        <div>@entry.Message</div>
+                        <div class="log-message">@entry.Message</div>
 
                         @if (entry.Sql is { } sql && (!string.IsNullOrWhiteSpace(sql.Text) || !string.IsNullOrWhiteSpace(sql.Parameters) || sql.ElapsedSeconds.HasValue))
                         {
@@ -265,8 +265,8 @@ else
                         {
                             <details class="log-panel">
                                 <summary>
-                                    Other properties
-                                    <span class="log-panel-aside">@entry.Extras.Count</span>
+                                    Other Properties
+                                    <span class="log-panel-aside">(@entry.Extras.Count)</span>
                                 </summary>
                                 @foreach (KeyValuePair<string, string> extra in entry.Extras)
                                 {
