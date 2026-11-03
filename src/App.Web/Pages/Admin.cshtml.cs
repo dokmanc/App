@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
+using App.Application.Health;
+using App.Domain;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
 using Serilog;
@@ -11,13 +13,15 @@ using Serilog.Events;
 namespace App.Web.Pages;
 
 /// <summary>
-/// Handles administrative settings for runtime log level control and build metadata display.
+/// Handles administrative settings, build metadata, and application health.
 /// </summary>
 public class AdminModel : PageModel
 {
     private readonly LoggingLevelSwitch levelSwitch;
     private readonly BuildInfo buildInfo;
     private readonly string? repositoryRoot;
+    private readonly IHealthService healthService;
+    private readonly ISplunkHealthCheck splunkHealthCheck;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AdminModel"/> class.
@@ -25,11 +29,15 @@ public class AdminModel : PageModel
     public AdminModel(
         LoggingLevelSwitch levelSwitch,
         BuildInfo buildInfo,
-        IOptions<LogFileOptions> logFileOptions)
+        IOptions<LogFileOptions> logFileOptions,
+        IHealthService healthService,
+        ISplunkHealthCheck splunkHealthCheck)
     {
         this.levelSwitch = levelSwitch;
         this.buildInfo = buildInfo;
         this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
+        this.healthService = healthService;
+        this.splunkHealthCheck = splunkHealthCheck;
     }
 
     /// <summary>
@@ -78,22 +86,60 @@ public class AdminModel : PageModel
             : null;
 
     /// <summary>
+    /// Gets the database store health checks.
+    /// </summary>
+    public IReadOnlyList<DatabaseHealth> HealthChecks { get; private set; } = [];
+
+    /// <summary>
+    /// Gets whether every configured database store responded.
+    /// </summary>
+    public bool AllReachable => HealthChecks.Count > 0 && HealthChecks.All(health => health.IsReachable);
+
+    /// <summary>
+    /// Gets the Splunk collector status.
+    /// </summary>
+    public SplunkHealth Splunk { get; private set; } =
+        new(SplunkHealthStatus.Disabled, DateTimeOffset.Now, "Splunk is turned off in app settings.");
+
+    /// <summary>
+    /// Gets the status word shown for Splunk.
+    /// </summary>
+    public string SplunkStatusLabel => this.Splunk.Status switch
+    {
+        SplunkHealthStatus.Working => "Working",
+        SplunkHealthStatus.Error => "Error",
+        _ => "Disabled"
+    };
+
+    /// <summary>
+    /// Gets the Bootstrap alert class for the Splunk status.
+    /// </summary>
+    public string SplunkAlertClass => this.Splunk.Status switch
+    {
+        SplunkHealthStatus.Working => "alert-success",
+        SplunkHealthStatus.Error => "alert-danger",
+        _ => "alert-secondary"
+    };
+
+    /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
-    public void OnGet()
+    public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         Level = this.levelSwitch.MinimumLevel.ToString();
+        await this.LoadHealthAsync(cancellationToken);
     }
 
     /// <summary>
     /// Handles HTTP POST requests for this page model.
     /// </summary>
     /// <returns>The value produced by the operation.</returns>
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
         if (!LoggingLevelControl.TryParse(Level, out LogEventLevel parsed))
         {
             ModelState.AddModelError(nameof(Level), "Choose a valid log level.");
+            await this.LoadHealthAsync(cancellationToken);
             return Page();
         }
 
@@ -129,5 +175,14 @@ public class AdminModel : PageModel
 
         StatusMessage = "Logged an Error event with an exception.";
         return RedirectToPage();
+    }
+
+    /// <summary>
+    /// Loads database and Splunk health for the control panel.
+    /// </summary>
+    private async Task LoadHealthAsync(CancellationToken cancellationToken)
+    {
+        HealthChecks = await this.healthService.GetStatusAsync(cancellationToken);
+        this.Splunk = await this.splunkHealthCheck.CheckAsync(cancellationToken);
     }
 }

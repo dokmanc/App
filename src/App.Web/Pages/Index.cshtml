@@ -1,57 +1,5 @@
 ﻿@page
-@using App.Domain
 @model IndexModel
 @{
     ViewData["Title"] = "Home";
 }
-
-@section Heading {
-    <h1 class="h3 mb-1">Application Health</h1>
-    <p class="text-muted mb-0">Each store in <code>Databases</code> is probed with SQL from <code>sql/{store}/HealthProbe.sql</code>. SQL and parameters are written to the JSON log when the logging level is Verbose.</p>
-}
-
-<h2 class="h5 mt-4">Databases Connectivity</h2>
-
-@if (Model.HealthChecks.Count == 0)
-{
-    <div class="alert alert-warning" role="status">No database stores are configured.</div>
-}
-else
-{
-    <div class="alert @(Model.AllReachable ? "alert-success" : "alert-warning")" role="status">
-        @(Model.AllReachable ? "All stores reachable" : "One or more stores unreachable")
-    </div>
-
-    <div class="table-sticky-wrap">
-        <table class="table table-hover mb-0">
-            <thead>
-                <tr>
-                    <th scope="col">Store</th>
-                    <th scope="col">Provider</th>
-                    <th scope="col">Checked</th>
-                    <th scope="col">Reachable</th>
-                    <th scope="col">Message</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (DatabaseHealth health in Model.HealthChecks)
-                {
-                    <tr>
-                        <td>@health.Store</td>
-                        <td>@health.Provider</td>
-                        <td>@LocalTimestamp.Format(health.CheckedAt, LocalTimestamp.Seconds)</td>
-                        <td>@(health.IsReachable ? "Yes" : "No")</td>
-                        <td>@health.Message</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
-
-<h2 class="h5 mt-4">Splunk Logging</h2>
-<div class="alert @Model.SplunkAlertClass mb-0" role="status">
-    <div class="fw-semibold">@Model.SplunkStatusLabel</div>
-    <div>@Model.Splunk.Message</div>
-    <div class="small mt-1">Checked @LocalTimestamp.Format(Model.Splunk.CheckedAt, LocalTimestamp.Seconds)</div>
-</div>
