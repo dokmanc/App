@@ -1,3 +1,4 @@
+using System.Net.Security;
 using Microsoft.Extensions.Options;
 using App.Application;
 using App.Infrastructure;
@@ -62,10 +63,13 @@ try
 
         AddRollingFile(loggerConfiguration);
 
+        bool splunkEnabled = hostBuilderContext.Configuration.GetValue<bool>("Splunk:Enabled");
         string? splunkHecUrl = hostBuilderContext.Configuration["Splunk:HecUrl"];
         string? splunkToken = hostBuilderContext.Configuration["Splunk:Token"];
 
-        if (!string.IsNullOrWhiteSpace(splunkHecUrl) && !string.IsNullOrWhiteSpace(splunkToken))
+        if (splunkEnabled
+            && !string.IsNullOrWhiteSpace(splunkHecUrl)
+            && !string.IsNullOrWhiteSpace(splunkToken))
         {
             SplunkFailureLog.Attach(roller, logDirectory);
 
@@ -105,6 +109,16 @@ try
     });
 
     webApplicationBuilder.Services.Configure<SplunkOptions>(webApplicationBuilder.Configuration.GetSection(SplunkOptions.SectionName));
+    webApplicationBuilder.Services.AddHttpClient(SplunkHealthCheck.HttpClientName, client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(5);
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    {
+        ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
+            errors == SslPolicyErrors.None || request.RequestUri?.IsLoopback == true
+    });
+    webApplicationBuilder.Services.AddScoped<ISplunkHealthCheck, SplunkHealthCheck>();
     webApplicationBuilder.Services.AddApplication();
     webApplicationBuilder.Services.AddInfrastructure(webApplicationBuilder.Configuration, webApplicationBuilder.Environment.ContentRootPath);
     webApplicationBuilder.Services.AddRazorPages();

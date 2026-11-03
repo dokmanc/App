@@ -8,7 +8,22 @@ public sealed class SplunkOptions
     public const string SectionName = "Splunk";
 
     /// <summary>
-    /// Gets or sets the configured configured Splunk web URL used by UI links value.
+    /// Gets or sets whether the app posts log events to the HTTP Event Collector.
+    /// </summary>
+    public bool Enabled { get; set; }
+
+    /// <summary>
+    /// Gets or sets the HTTP Event Collector host, without the <c>/services/collector</c> path.
+    /// </summary>
+    public string? HecUrl { get; set; }
+
+    /// <summary>
+    /// Gets or sets the HTTP Event Collector token.
+    /// </summary>
+    public string? Token { get; set; }
+
+    /// <summary>
+    /// Gets or sets the Splunk web URL used by UI links.
     /// </summary>
     public string? WebUrl { get; set; }
 }

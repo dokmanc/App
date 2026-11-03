@@ -6,9 +6,11 @@
 }
 
 @section Heading {
-    <h1 class="h3 mb-1">Database Health</h1>
+    <h1 class="h3 mb-1">Application Health</h1>
     <p class="text-muted mb-0">Each store in <code>Databases</code> is probed with SQL from <code>sql/{store}/HealthProbe.sql</code>. SQL and parameters are written to the JSON log when the logging level is Verbose.</p>
 }
+
+<h2 class="h5 mt-4">Databases Connectivity</h2>
 
 @if (Model.HealthChecks.Count == 0)
 {
@@ -46,3 +48,10 @@ else
         </table>
     </div>
 }
+
+<h2 class="h5 mt-4">Splunk Logging</h2>
+<div class="alert @Model.SplunkAlertClass mb-0" role="status">
+    <div class="fw-semibold">@Model.SplunkStatusLabel</div>
+    <div>@Model.Splunk.Message</div>
+    <div class="small mt-1">Checked @LocalTimestamp.Format(Model.Splunk.CheckedAt, LocalTimestamp.Seconds)</div>
+</div>

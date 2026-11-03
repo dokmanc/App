@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using App.Application.Health;
 using App.Domain;
+using App.Web.Logging;
 
 namespace App.Web.Pages;
 
@@ -10,13 +11,15 @@ namespace App.Web.Pages;
 public class IndexModel : PageModel
 {
     private readonly IHealthService healthService;
+    private readonly ISplunkHealthCheck splunkHealthCheck;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="IndexModel"/> class.
     /// </summary>
-    public IndexModel(IHealthService healthService)
+    public IndexModel(IHealthService healthService, ISplunkHealthCheck splunkHealthCheck)
     {
         this.healthService = healthService;
+        this.splunkHealthCheck = splunkHealthCheck;
     }
 
     /// <summary>
@@ -30,6 +33,32 @@ public class IndexModel : PageModel
     public bool AllReachable => HealthChecks.Count > 0 && HealthChecks.All(health => health.IsReachable);
 
     /// <summary>
+    /// Gets the Splunk collector status shown below the database checks.
+    /// </summary>
+    public SplunkHealth Splunk { get; private set; } =
+        new(SplunkHealthStatus.Disabled, DateTimeOffset.Now, "Splunk is turned off in app settings.");
+
+    /// <summary>
+    /// Gets the status word shown for Splunk.
+    /// </summary>
+    public string SplunkStatusLabel => this.Splunk.Status switch
+    {
+        SplunkHealthStatus.Working => "Working",
+        SplunkHealthStatus.Error => "Error",
+        _ => "Disabled"
+    };
+
+    /// <summary>
+    /// Gets the Bootstrap alert class for the Splunk status.
+    /// </summary>
+    public string SplunkAlertClass => this.Splunk.Status switch
+    {
+        SplunkHealthStatus.Working => "alert-success",
+        SplunkHealthStatus.Error => "alert-danger",
+        _ => "alert-secondary"
+    };
+
+    /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
@@ -37,5 +66,6 @@ public class IndexModel : PageModel
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         HealthChecks = await this.healthService.GetStatusAsync(cancellationToken);
+        this.Splunk = await this.splunkHealthCheck.CheckAsync(cancellationToken);
     }
 }
