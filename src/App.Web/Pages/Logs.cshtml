@@ -14,7 +14,7 @@
     <p class="text-muted mb-0">A new JSON file starts when the current log reaches @Model.MaxFileSizeLabel. It's named by the local time it was created (<code>yyyyMMdd-HHmm.log.json</code>). Oldest files are removed when the log folder exceeds @Model.MaxFolderSizeLabel. Restarts append to the current file if it is under the cap. Newest files and events appear first.</p>
     @if (Model.SplunkWebUrl is not null)
     {
-        <p class="text-muted mb-0 mt-2">These events are also available in the <a href="@Model.SplunkWebUrl" target="_blank" rel="noopener noreferrer">Splunk search for index=main</a>.</p>
+        <p class="text-muted mb-0 mt-2">These events are also available in the <a href="@Model.SplunkWebUrl" target="_blank" rel="noopener noreferrer">Splunk</a>.</p>
     }
 }
 

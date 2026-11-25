@@ -49,8 +49,8 @@ public class LogFileRollerTests
             string resolved = roller.ResolveKey(local);
 
             Assert.NotEqual(current, resolved);
-            Assert.True(resolved.StartsWith("20260101-1200-", StringComparison.Ordinal));
-            Assert.True(resolved.EndsWith(".log.json", StringComparison.Ordinal));
+            Assert.StartsWith("20260101-1200-", resolved, StringComparison.Ordinal);
+            Assert.EndsWith(".log.json", resolved, StringComparison.Ordinal);
         }
         finally
         {
