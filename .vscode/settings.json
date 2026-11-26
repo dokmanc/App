@@ -10,7 +10,7 @@
     "dotrush.roslyn.projectOrSolutionFiles": [
         "App.sln"
     ],
-    "dotrush.roslyn.dotnetSdkDirectory": "C:\\Program Files\\dotnet\\sdk\\10.0.403",
+    "dotrush.roslyn.dotnetSdkDirectory": "C:\\Program Files\\dotnet\\sdk\\11.0.100",
     "dotnet.defaultSolution": "App.sln",
     "csharp.debug.justMyCode": false,
     "csharp.debug.suppressJITOptimizations": true,
@@ -52,7 +52,7 @@
     "dotrush.debugger.projectAssembliesOnly": false,
     "dotrush.debugger.launchBrowser": false,
     "dotrush.debugger.symbolSearchPaths": [
-        "tests/App.Tests/bin/Debug/net10.0"
+        "tests/App.Tests/bin/Debug/net11.0"
     ],
     "dotnet-test-explorer.testProjectPath": "tests/App.Tests/App.Tests.csproj",
     "files.associations": {

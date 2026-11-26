@@ -12,13 +12,13 @@ namespace App.Web.TagHelpers;
 [HtmlTargetElement("log-level-picker", Attributes = "asp-for")]
 public sealed class LogLevelPickerTagHelper : TagHelper
 {
-    private readonly IFileVersionProvider _fileVersionProvider;
-    private readonly IUrlHelperFactory _urlHelperFactory;
+    private readonly IFileVersionProvider fileVersionProvider;
+    private readonly IUrlHelperFactory urlHelperFactory;
 
     public LogLevelPickerTagHelper(IFileVersionProvider fileVersionProvider, IUrlHelperFactory urlHelperFactory)
     {
-        _fileVersionProvider = fileVersionProvider;
-        _urlHelperFactory = urlHelperFactory;
+        this.fileVersionProvider = fileVersionProvider;
+        this.urlHelperFactory = urlHelperFactory;
     }
 
     /// <summary>Model property that receives the chosen level name.</summary>
@@ -37,6 +37,7 @@ public sealed class LogLevelPickerTagHelper : TagHelper
         string name = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
         string id = TagBuilder.CreateSanitizedId(name, "_");
         string current = For.Model?.ToString() ?? "";
+
         string? selected = LogLevelBadge.Levels.FirstOrDefault(level =>
             level.Equals(current, StringComparison.OrdinalIgnoreCase));
 
@@ -46,11 +47,12 @@ public sealed class LogLevelPickerTagHelper : TagHelper
         button.AddCssClass("form-select log-level-picker text-start");
         button.Attributes["data-bs-toggle"] = "dropdown";
         button.Attributes["aria-expanded"] = "false";
+
         button.InnerHtml.AppendHtml(LogLevelBadge.Create(
             selected ?? current,
             ViewContext,
-            _urlHelperFactory,
-            _fileVersionProvider));
+            urlHelperFactory,
+            fileVersionProvider));
 
         if (ViewContext.ModelState.TryGetValue(name, out var state) && state.Errors.Count > 0)
         {
@@ -79,7 +81,7 @@ public sealed class LogLevelPickerTagHelper : TagHelper
             label.AddCssClass("dropdown-item");
             label.Attributes["aria-current"] = isSelected ? "true" : "false";
             label.InnerHtml.AppendHtml(input);
-            label.InnerHtml.AppendHtml(LogLevelBadge.Create(level, ViewContext, _urlHelperFactory, _fileVersionProvider));
+            label.InnerHtml.AppendHtml(LogLevelBadge.Create(level, ViewContext, this.urlHelperFactory, this.fileVersionProvider));
 
             TagBuilder item = new("li");
             item.InnerHtml.AppendHtml(label);

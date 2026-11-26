@@ -2,11 +2,18 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "ReSharper: Launch .NET Project",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/App.Web/App.Web.csproj",
+      "launchConfigurationId": "TargetFramework=net11.0;http"
+    },
+    {
       "name": "App.Web",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/src/App.Web/bin/Debug/net10.0/App.Web.dll",
+      "program": "${workspaceFolder}/src/App.Web/bin/Debug/net11.0/App.Web.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/App.Web",
       "stopAtEntry": false,
@@ -26,8 +33,8 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-tests",
-      "program": "${workspaceFolder}/tests/App.Tests/bin/Debug/net10.0/App.Tests.dll",
-      "cwd": "${workspaceFolder}/tests/App.Tests/bin/Debug/net10.0",
+      "program": "${workspaceFolder}/tests/App.Tests/bin/Debug/net11.0/App.Tests.dll",
+      "cwd": "${workspaceFolder}/tests/App.Tests/bin/Debug/net11.0",
       "console": "integratedTerminal",
       "stopAtEntry": false,
       "justMyCode": false,
