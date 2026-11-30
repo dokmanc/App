@@ -40,29 +40,21 @@ try
             logFileOptions.MaxFolderKb,
             new LiveSerilogLogger<LogFileRoller>());
 
-        void AddRollingFile(LoggerConfiguration loggerConfiguration)
-        {
-            loggerConfiguration.WriteTo.Map(
-
-                keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
-
-                configure:(string fileName, LoggerSinkConfiguration loggerSinkConfiguration) =>
-                    loggerSinkConfiguration.File(
-                                                formatter: new ExcludingLogPropertiesJsonFormatter(Array.Empty<string>()),
-                                                path: Path.Combine(logDirectory, fileName),
-                                                shared: true),
-                sinkMapCountLimit: 1);
-        }
-
         loggerConfiguration
             .ReadFrom.Configuration(hostBuilderContext.Configuration)
             .MinimumLevel.ControlledBy(minimumLevelSwitch)
             .Enrich.FromLogContext()
             .Enrich.With<ExceptionCallerEnricher>()
             .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
-            .WriteTo.Console(theme: AnsiConsoleTheme.Code);
-
-        AddRollingFile(loggerConfiguration);
+            .WriteTo.Console(theme: AnsiConsoleTheme.Code)
+            .WriteTo.Map(
+                keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
+                configure: (string fileName, LoggerSinkConfiguration loggerSinkConfiguration) =>
+                    loggerSinkConfiguration.File(
+                        formatter: new ExcludingLogPropertiesJsonFormatter(Array.Empty<string>()),
+                        path: Path.Combine(logDirectory, fileName),
+                        shared: true),
+                sinkMapCountLimit: 1);
 
         SplunkOptions splunk = serviceProvider.GetRequiredService<IOptions<SplunkOptions>>().Value;
 
@@ -110,9 +102,9 @@ try
     webApplicationBuilder.Services.Configure<SplunkOptions>(webApplicationBuilder.Configuration.GetSection(SplunkOptions.SectionName));
 
     webApplicationBuilder.Services
-        .AddHttpClient(SplunkHealthCheck.HttpClientName, configureClient =>
+        .AddHttpClient(SplunkHealthCheck.HttpClientName, httpClient =>
             {
-                configureClient.Timeout = TimeSpan.FromSeconds(5);
+                httpClient.Timeout = TimeSpan.FromSeconds(5);
             })
         .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
         {
@@ -126,9 +118,7 @@ try
     webApplicationBuilder.Services.AddRazorPages();
 
     WebApplication? webApplication = webApplicationBuilder.Build();
-
     Log.Information("Starting web host");
-
     LogFileOptions? logFileOptions = webApplication.Services.GetRequiredService<IOptions<LogFileOptions>>().Value;
 
     LogFileRetention.TrimToBudget(
