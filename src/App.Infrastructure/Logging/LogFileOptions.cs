@@ -1,7 +1,8 @@
 namespace App.Infrastructure.Logging;
 
 /// <summary>
-/// Binds settings that control log-file location, size budgets, and source-link metadata.
+/// Binds the LogFiles section from appsettings.json and its environment-specific sister files, such as appsettings.Development.json.
+/// The values control log-file location, size budgets, and source-link metadata.
 /// </summary>
 public sealed class LogFileOptions
 {

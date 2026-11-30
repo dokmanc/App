@@ -58,7 +58,7 @@ public class LogViewerServiceTests
     private static LogEntryDto Entry(string requestId, string traceId, string actionId, DateTimeOffset timestamp) =>
         new(
             timestamp,
-            "Information",
+            LogSeverity.Information,
             "hello",
             Exception: null,
             SourceContext: null,

@@ -19,8 +19,8 @@ public class LogsModel : PageModel
     private readonly ILogViewerService logViewerService;
     private readonly string? repositoryRoot;
     private readonly string logDirectory;
-    private readonly long MaxFolderKb;
-    private readonly long MaxFileKb;
+    private readonly long maxFolderKb;
+    private readonly long maxFileKb;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LogsModel"/> class.
@@ -33,9 +33,9 @@ public class LogsModel : PageModel
         this.logViewerService = logViewerService;
         this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
         this.logDirectory = logFileOptions.Value.Directory;
-        this.MaxFolderKb = logFileOptions.Value.MaxFolderKb;
-        this.MaxFileKb = logFileOptions.Value.MaxFileKb;
-        this.SplunkWebUrl = ReadWebUrl(splunkOptions.Value.WebUrl);
+        this.maxFolderKb = logFileOptions.Value.MaxFolderKb;
+        this.maxFileKb = logFileOptions.Value.MaxFileKb;
+        this.SplunkWebUrl = NormalizeWebUrl(splunkOptions.Value.WebUrl);
     }
 
     /// <summary>
@@ -44,11 +44,11 @@ public class LogsModel : PageModel
     public string? SplunkWebUrl { get; }
 
     /// <summary>
-    /// Reads web url from the configured source.
+    /// Returns the standardized absolute form of an http or https URL, or null when the value is blank or not an http(s) URL.
     /// </summary>
-    /// <param name="value">Input value to evaluate or transform.</param>
-    /// <returns>The value produced by the operation.</returns>
-    private static string? ReadWebUrl(string? value)
+    /// <param name="value">The URL string to validate.</param>
+    /// <returns>The standardized absolute URI, or null.</returns>
+    private static string? NormalizeWebUrl(string? value)
     {
         if (string.IsNullOrWhiteSpace(value) || !Uri.TryCreate(value.Trim(), UriKind.Absolute, out Uri? uri))
         {
@@ -66,12 +66,12 @@ public class LogsModel : PageModel
     /// <summary>
     /// Gets the max file size label exposed to the Razor page.
     /// </summary>
-    public string MaxFileSizeLabel => FormatKilobytes(this.MaxFileKb);
+    public string MaxFileSizeLabel => FormatKilobytes(this.maxFileKb);
 
     /// <summary>
     /// Gets the max folder size label exposed to the Razor page.
     /// </summary>
-    public string MaxFolderSizeLabel => FormatKilobytes(this.MaxFolderKb);
+    public string MaxFolderSizeLabel => FormatKilobytes(this.maxFolderKb);
 
     /// <summary>
     /// Formats kilobytes.

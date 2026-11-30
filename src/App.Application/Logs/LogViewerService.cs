@@ -42,7 +42,7 @@ public sealed class LogViewerService : ILogViewerService
         if (TryGetMinimumRank(level, out int minimumRank))
         {
             entries = entries
-                .Where(entry => GetRank(entry.Level) >= minimumRank)
+                .Where(entry => (int)entry.Level >= minimumRank)
                 .ToList();
         }
 

@@ -19,7 +19,7 @@ internal static class LogLevelBadge
     /// Creates the pill for a level, including its versioned icon.
     /// </summary>
     public static TagBuilder Create(
-        string level,
+        LogSeverity level,
         ViewContext viewContext,
         IUrlHelperFactory urlHelperFactory,
         IFileVersionProvider fileVersionProvider)
@@ -27,12 +27,17 @@ internal static class LogLevelBadge
         string path = urlHelperFactory.GetUrlHelper(viewContext).Content($"~/images/{IconName(level)}.png");
         string versionedPath = fileVersionProvider.AddFileVersionToPath(viewContext.HttpContext.Request.PathBase, path);
 
-        TagBuilder image = new("img");
-        image.TagRenderMode = TagRenderMode.SelfClosing;
-        image.Attributes["src"] = versionedPath;
-        image.Attributes["alt"] = "";
-        image.Attributes["width"] = "16";
-        image.Attributes["height"] = "16";
+        TagBuilder image = new("img")
+        {
+            TagRenderMode = TagRenderMode.SelfClosing,
+            Attributes =
+            {
+                ["src"] = versionedPath,
+                ["alt"] = "",
+                ["width"] = "16",
+                ["height"] = "16"
+            }
+        };
 
         TagBuilder badge = new("span");
         badge.AddCssClass($"badge log-level {BadgeClass(level)}");
@@ -44,26 +49,13 @@ internal static class LogLevelBadge
     /// <summary>
     /// Visible pill text. The level value itself stays the Serilog name.
     /// </summary>
-    public static string DisplayName(string level) => level switch
+    public static string DisplayName(LogSeverity level) => level switch
     {
-        "Information" => "Info",
-        _ => level
+        LogSeverity.Information => "Info",
+        _ => level.ToString()
     };
 
-    private static string BadgeClass(string level) => level switch
-    {
-        "Verbose" => "log-level-verbose",
-        "Debug" => "log-level-debug",
-        "Information" => "log-level-information",
-        "Warning" => "log-level-warning",
-        "Error" => "log-level-error",
-        "Fatal" => "log-level-fatal",
-        _ => "log-level-verbose"
-    };
+    private static string BadgeClass(LogSeverity level) => $"log-level-{level.ToString().ToLowerInvariant()}";
 
-    private static string IconName(string level) => level switch
-    {
-        "Verbose" or "Debug" or "Information" or "Warning" or "Error" or "Fatal" => level.ToLowerInvariant(),
-        _ => "verbose"
-    };
+    private static string IconName(LogSeverity level) => level.ToString().ToLowerInvariant();
 }

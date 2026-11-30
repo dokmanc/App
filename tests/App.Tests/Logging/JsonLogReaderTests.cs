@@ -65,7 +65,7 @@ public class JsonLogReaderTests
 
             LogEntryDto entry = Assert.Single(entries);
             Assert.Equal(timestamp, entry.Timestamp);
-            Assert.Equal(nameof(LogEventLevel.Error), entry.Level);
+            Assert.Equal(LogSeverity.Error, entry.Level);
             Assert.Equal(logEvent.MessageTemplate.Render(logEvent.Properties), entry.Message);
             Assert.Equal(exception.ToString(), entry.Exception);
             Assert.Equal("RateRepository", entry.SourceContext);

@@ -2,26 +2,20 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
+using App.Application.Logging;
 
 namespace App.Web.TagHelpers;
 
 /// <summary>
 /// Renders a log level as a colored pill with its icon to the left of the name.
 /// </summary>
-[HtmlTargetElement("log-level-pill", Attributes = "level")]
-public sealed class LogLevelPillTagHelper : TagHelper
+[HtmlTargetElement("log-level-pill", Attributes = "level")] 
+public sealed class LogLevelPillTagHelper(
+    IFileVersionProvider fileVersionProvider,
+    IUrlHelperFactory urlHelperFactory) : TagHelper
 {
-    private readonly IFileVersionProvider _fileVersionProvider;
-    private readonly IUrlHelperFactory _urlHelperFactory;
-
-    public LogLevelPillTagHelper(IFileVersionProvider fileVersionProvider, IUrlHelperFactory urlHelperFactory)
-    {
-        _fileVersionProvider = fileVersionProvider;
-        _urlHelperFactory = urlHelperFactory;
-    }
-
-    /// <summary>Serilog level name, such as Information or Fatal.</summary>
-    public string Level { get; set; } = "";
+    /// <summary>Serilog severity, such as Information or Fatal. The markup attribute is still the level name.</summary>
+    public LogSeverity Level { get; set; } = LogSeverity.Verbose;
 
     [ViewContext]
     [HtmlAttributeNotBound]
@@ -30,9 +24,11 @@ public sealed class LogLevelPillTagHelper : TagHelper
     /// <summary>
     /// Replaces the tag with the level pill.
     /// </summary>
-    public override void Process(TagHelperContext context, TagHelperOutput output)
+    public override void
+        Process(TagHelperContext context,
+            TagHelperOutput output)
     {
         output.TagName = null;
-        output.Content.SetHtmlContent(LogLevelBadge.Create(Level, ViewContext, _urlHelperFactory, _fileVersionProvider));
+        output.Content.SetHtmlContent(LogLevelBadge.Create(Level, ViewContext, urlHelperFactory, fileVersionProvider));
     }
 }

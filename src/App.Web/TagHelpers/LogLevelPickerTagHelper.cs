@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
+using App.Application.Logging;
 
 namespace App.Web.TagHelpers;
 
@@ -40,6 +42,9 @@ public sealed class LogLevelPickerTagHelper : TagHelper
 
         string? selected = LogLevelBadge.Levels.FirstOrDefault(level =>
             level.Equals(current, StringComparison.OrdinalIgnoreCase));
+        LogSeverity shown = Enum.TryParse(selected ?? current, ignoreCase: true, out LogSeverity parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : LogSeverity.Verbose;
 
         TagBuilder button = new("button");
         button.Attributes["type"] = "button";
@@ -49,12 +54,12 @@ public sealed class LogLevelPickerTagHelper : TagHelper
         button.Attributes["aria-expanded"] = "false";
 
         button.InnerHtml.AppendHtml(LogLevelBadge.Create(
-            selected ?? current,
+            shown,
             ViewContext,
             urlHelperFactory,
             fileVersionProvider));
 
-        if (ViewContext.ModelState.TryGetValue(name, out var state) && state.Errors.Count > 0)
+        if (ViewContext.ModelState.TryGetValue(name, out ModelStateEntry? state) && state.Errors.Count > 0)
         {
             button.AddCssClass("is-invalid");
         }
@@ -81,7 +86,11 @@ public sealed class LogLevelPickerTagHelper : TagHelper
             label.AddCssClass("dropdown-item");
             label.Attributes["aria-current"] = isSelected ? "true" : "false";
             label.InnerHtml.AppendHtml(input);
-            label.InnerHtml.AppendHtml(LogLevelBadge.Create(level, ViewContext, this.urlHelperFactory, this.fileVersionProvider));
+            label.InnerHtml.AppendHtml(LogLevelBadge.Create(
+                Enum.Parse<LogSeverity>(level),
+                ViewContext,
+                this.urlHelperFactory,
+                this.fileVersionProvider));
 
             TagBuilder item = new("li");
             item.InnerHtml.AppendHtml(label);

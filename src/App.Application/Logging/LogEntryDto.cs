@@ -6,7 +6,7 @@ namespace App.Application.Logging;
 /// </summary>
 public sealed record LogEntryDto(
     DateTimeOffset Timestamp,
-    string Level,
+    LogSeverity Level,
     string Message,
     string? Exception,
     string? SourceContext,

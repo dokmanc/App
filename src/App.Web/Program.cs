@@ -28,28 +28,29 @@ try
 
     webApplicationBuilder.Services.AddSingleton(buildInfo);
 
-    webApplicationBuilder.Host.UseSerilog((HostBuilderContext hostBuilderContext, 
-                                           IServiceProvider iServiceProvider, 
-                                           LoggerConfiguration loggerConfiguration) =>
+    webApplicationBuilder.Host.UseSerilog((hostBuilderContext, serviceProvider, loggerConfiguration) =>
     {
-        LogFileOptions logFileOptions = iServiceProvider.GetRequiredService<IOptions<LogFileOptions>>().Value;
+        LogFileOptions logFileOptions = serviceProvider.GetRequiredService<IOptions<LogFileOptions>>().Value;
         string logDirectory = logFileOptions.Directory;
         Directory.CreateDirectory(logDirectory);
 
-        LogFileRoller roller = new LogFileRoller(
+        LogFileRoller roller = new (
             logDirectory,
             logFileOptions.MaxFileKb,
             logFileOptions.MaxFolderKb,
             new LiveSerilogLogger<LogFileRoller>());
 
-        void AddRollingFile(LoggerConfiguration configuration)
+        void AddRollingFile(LoggerConfiguration loggerConfiguration)
         {
-            configuration.WriteTo.Map(
+            loggerConfiguration.WriteTo.Map(
+
                 keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
-                configure: (string fileName, LoggerSinkConfiguration writeTo) => writeTo.File(
-                    formatter: new ExcludingLogPropertiesJsonFormatter(Array.Empty<string>()),
-                    path: Path.Combine(logDirectory, fileName),
-                    shared: true),
+
+                configure:(string fileName, LoggerSinkConfiguration loggerSinkConfiguration) =>
+                    loggerSinkConfiguration.File(
+                                                formatter: new ExcludingLogPropertiesJsonFormatter(Array.Empty<string>()),
+                                                path: Path.Combine(logDirectory, fileName),
+                                                shared: true),
                 sinkMapCountLimit: 1);
         }
 
@@ -63,13 +64,11 @@ try
 
         AddRollingFile(loggerConfiguration);
 
-        bool splunkEnabled = hostBuilderContext.Configuration.GetValue<bool>("Splunk:Enabled");
-        string? splunkHecUrl = hostBuilderContext.Configuration["Splunk:HecUrl"];
-        string? splunkToken = hostBuilderContext.Configuration["Splunk:Token"];
+        SplunkOptions splunk = serviceProvider.GetRequiredService<IOptions<SplunkOptions>>().Value;
 
-        if (splunkEnabled
-            && !string.IsNullOrWhiteSpace(splunkHecUrl)
-            && !string.IsNullOrWhiteSpace(splunkToken))
+        if (splunk.Enabled
+            && !string.IsNullOrWhiteSpace(splunk.HecUrl)
+            && !string.IsNullOrWhiteSpace(splunk.Token))
         {
             SplunkFailureLog.Attach(roller, logDirectory);
 
@@ -77,11 +76,11 @@ try
 
             try
             {
-                hecUri = new Uri(splunkHecUrl);
+                hecUri = new Uri(splunk.HecUrl);
             }
             catch (UriFormatException ex)
             {
-                SplunkFailureLog.Report(splunkHecUrl + " " + ex.Message, ex);
+                SplunkFailureLog.Report(splunk.HecUrl + " " + ex.Message, ex);
             }
 
             if (hecUri is not null)
@@ -98,8 +97,8 @@ try
 
                 loggerConfiguration.WriteTo.Fallible(
                     writeTo => writeTo.EventCollector(
-                        splunkHecUrl,
-                        splunkToken,
+                        splunk.HecUrl,
+                        splunk.Token,
                         renderTemplate: true,
                         renderMessage: true,
                         messageHandler: messageHandler),
@@ -109,15 +108,18 @@ try
     });
 
     webApplicationBuilder.Services.Configure<SplunkOptions>(webApplicationBuilder.Configuration.GetSection(SplunkOptions.SectionName));
-    webApplicationBuilder.Services.AddHttpClient(SplunkHealthCheck.HttpClientName, client =>
-    {
-        client.Timeout = TimeSpan.FromSeconds(5);
-    })
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-    {
-        ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
-            errors == SslPolicyErrors.None || request.RequestUri?.IsLoopback == true
-    });
+
+    webApplicationBuilder.Services
+        .AddHttpClient(SplunkHealthCheck.HttpClientName, configureClient =>
+            {
+                configureClient.Timeout = TimeSpan.FromSeconds(5);
+            })
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
+                errors == SslPolicyErrors.None || request.RequestUri?.IsLoopback == true
+        });
+
     webApplicationBuilder.Services.AddScoped<ISplunkHealthCheck, SplunkHealthCheck>();
     webApplicationBuilder.Services.AddApplication();
     webApplicationBuilder.Services.AddInfrastructure(webApplicationBuilder.Configuration, webApplicationBuilder.Environment.ContentRootPath);

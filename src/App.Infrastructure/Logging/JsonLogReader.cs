@@ -155,9 +155,13 @@ public sealed class JsonLogReader : ILogReader
             ? null
             : new CallerDetail(callerFile, callerMethod, callerLine);
 
+        LogSeverity level = Enum.TryParse(ReadString(root, "Level"), ignoreCase: true, out LogSeverity parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : LogSeverity.Verbose;
+
         entry = new LogEntryDto(
             timestamp,
-            ReadString(root, "Level") ?? string.Empty,
+            level,
             ReadString(root, "RenderedMessage") ?? ReadString(root, "MessageTemplate") ?? string.Empty,
             ReadString(root, "Exception"),
             ReadString(properties, "SourceContext"),
