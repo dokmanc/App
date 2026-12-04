@@ -18,9 +18,9 @@ public sealed record LogEntryDto(
     IReadOnlyDictionary<string, string> Extras);
 
 /// <summary>
-/// SQL text, bound parameters, and duration for a database trace line.
+/// SQL text, the database key, bound parameters, and duration for a database trace line.
 /// </summary>
-public sealed record SqlDetail(string? Text, double? ElapsedSeconds, string? Parameters);
+public sealed record SqlDetail(string? Text, double? ElapsedSeconds, string? Parameters, string? Database = null);
 
 /// <summary>
 /// Source location captured for a log line.

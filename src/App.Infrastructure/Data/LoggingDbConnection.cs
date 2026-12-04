@@ -19,13 +19,20 @@ internal sealed class LoggingDbConnection : DbConnection
     /// </summary>
     public LoggingDbConnection(
         DbConnection inner,
+        string storeName,
         ILogger logger,
         Action<DbCommand>? configureCommand = null)
     {
         this.dbConnection = inner;
+        this.StoreName = storeName;
         this.logger = logger;
         this.configureCommand = configureCommand;
     }
+
+    /// <summary>
+    /// Gets the database key from the Databases section, such as Fds or Safer.
+    /// </summary>
+    internal string StoreName { get; }
 
     /// <summary>
     /// Gets the inner used by this component.

@@ -14,6 +14,7 @@ public static class SerilogLogColumns
         {
             ["RenderedMessage"] = "Message",
             ["Properties.SourceContext"] = "SourceContext",
+            ["Properties.Database"] = "Database",
             ["Properties.Sql"] = "Sql",
             ["Properties.ElapsedSeconds"] = "ElapsedSeconds",
             ["Properties.Parameters"] = "Parameters",
@@ -31,6 +32,7 @@ public static class SerilogLogColumns
             "Message",
             "Exception",
             "SourceContext",
+            "Database",
             "Sql",
             "ElapsedSeconds",
             "Parameters",

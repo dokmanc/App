@@ -56,11 +56,11 @@ try
                         shared: true),
                 sinkMapCountLimit: 1);
 
-        SplunkOptions splunk = serviceProvider.GetRequiredService<IOptions<SplunkOptions>>().Value;
+        SplunkOptions splunkOptions = serviceProvider.GetRequiredService<IOptions<SplunkOptions>>().Value;
 
-        if (splunk.Enabled
-            && !string.IsNullOrWhiteSpace(splunk.HecUrl)
-            && !string.IsNullOrWhiteSpace(splunk.Token))
+        if (splunkOptions.Enabled
+            && !string.IsNullOrWhiteSpace(splunkOptions.HecUrl)
+            && !string.IsNullOrWhiteSpace(splunkOptions.Token))
         {
             SplunkFailureLog.Attach(roller, logDirectory);
 
@@ -68,11 +68,11 @@ try
 
             try
             {
-                hecUri = new Uri(splunk.HecUrl);
+                hecUri = new Uri(splunkOptions.HecUrl);
             }
             catch (UriFormatException ex)
             {
-                SplunkFailureLog.Report(splunk.HecUrl + " " + ex.Message, ex);
+                SplunkFailureLog.Report(splunkOptions.HecUrl + " " + ex.Message, ex);
             }
 
             if (hecUri is not null)
@@ -82,6 +82,7 @@ try
                 if (hecUri.IsLoopback && hecUri.Scheme == Uri.UriSchemeHttps)
                 {
                     messageHandler = new HttpClientHandler
+                        
                     {
                         ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
                     };
@@ -89,8 +90,8 @@ try
 
                 loggerConfiguration.WriteTo.Fallible(
                     writeTo => writeTo.EventCollector(
-                        splunk.HecUrl,
-                        splunk.Token,
+                        splunkOptions.HecUrl,
+                        splunkOptions.Token,
                         renderTemplate: true,
                         renderMessage: true,
                         messageHandler: messageHandler),

@@ -140,12 +140,13 @@ public sealed class JsonLogReader : ILogReader
             : default;
 
         string? sql = ReadString(properties, "Sql");
+        string? database = ReadString(properties, "Database");
         double? elapsedSeconds = ReadDouble(properties, "ElapsedSeconds");
         string? parameters = ReadString(properties, "Parameters");
 
-        SqlDetail? sqlDetail = sql is null && elapsedSeconds is null && parameters is null
+        SqlDetail? sqlDetail = sql is null && database is null && elapsedSeconds is null && parameters is null
             ? null
-            : new SqlDetail(sql, elapsedSeconds, parameters);
+            : new SqlDetail(sql, elapsedSeconds, parameters, database);
 
         string? callerFile = ReadString(properties, "CallerFile");
         string? callerMethod = ReadString(properties, "CallerMethod");
@@ -224,6 +225,7 @@ public sealed class JsonLogReader : ILogReader
     {
         "SourceContext",
         "Commit",
+        "Database",
         "Sql",
         "ElapsedSeconds",
         "Parameters",

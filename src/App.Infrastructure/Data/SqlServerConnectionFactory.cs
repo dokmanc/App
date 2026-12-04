@@ -51,6 +51,7 @@ public sealed class SqlServerConnectionFactory : IDbConnectionFactory
 
         LoggingDbConnection connection = new(
             sqlConnection,
+            this.storeName,
             this.loggerFactory.CreateLogger(typeof(LoggingDbConnection).FullName!));
 
         await connection.OpenAsync(cancellationToken);

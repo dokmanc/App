@@ -27,6 +27,7 @@ public class JsonLogReaderTests
                 exception,
                 new MessageTemplateParser().Parse("Executed {Sql}"),
                 [
+                    new LogEventProperty("Database", new ScalarValue("Fds")),
                     new LogEventProperty("Sql", new ScalarValue(sql)),
                     new LogEventProperty("ElapsedSeconds", new ScalarValue(1.5d)),
                     new LogEventProperty("CallerLine", new ScalarValue(42)),
@@ -70,7 +71,9 @@ public class JsonLogReaderTests
             Assert.Equal(exception.ToString(), entry.Exception);
             Assert.Equal("RateRepository", entry.SourceContext);
             Assert.NotNull(entry.Sql);
+            Assert.Equal("Fds", entry.Sql.Database);
             Assert.Equal(sql, entry.Sql.Text);
+            Assert.False(entry.Extras.ContainsKey("Database"));
             Assert.Equal(1.5d, entry.Sql.ElapsedSeconds);
             Assert.Null(entry.Sql.Parameters);
             Assert.NotNull(entry.Caller);

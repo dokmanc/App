@@ -115,10 +115,17 @@ else
                     <td class="text-break">
                         <div class="log-message">@entry.Message</div>
 
-                        @if (entry.Sql is { } sql && (!string.IsNullOrWhiteSpace(sql.Text) || !string.IsNullOrWhiteSpace(sql.Parameters) || sql.ElapsedSeconds.HasValue))
+                        @if (entry.Sql is { } sql && (!string.IsNullOrWhiteSpace(sql.Database) || !string.IsNullOrWhiteSpace(sql.Text) || !string.IsNullOrWhiteSpace(sql.Parameters) || sql.ElapsedSeconds.HasValue))
                         {
                             <details class="log-panel">
                                 <summary>SQL</summary>
+                                @if (!string.IsNullOrWhiteSpace(sql.Database))
+                                {
+                                    <div>
+                                        <span class="logElement">Database:</span>
+                                        @sql.Database
+                                    </div>
+                                }
                                 @if (!string.IsNullOrWhiteSpace(sql.Text))
                                 {
                                     <div>

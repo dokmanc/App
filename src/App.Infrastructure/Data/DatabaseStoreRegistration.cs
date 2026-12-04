@@ -31,9 +31,10 @@ internal static class DatabaseStoreRegistration
             string? connectionString = store["ConnectionString"];
 
             storeNames.Add(storeName);
+
             services.AddKeyedSingleton<IDbConnectionFactory>(
-                storeName,
-                (sp, _) => CreateFactory(storeName, provider, connectionString, sp));
+                serviceKey: storeName,
+                (serviceProvider, _) => CreateFactory(storeName, provider, connectionString, serviceProvider));
         }
 
         services.AddSingleton<IReadOnlyList<IDbConnectionFactory>>(sp =>
@@ -50,15 +51,15 @@ internal static class DatabaseStoreRegistration
     /// <param name="storeName">The store name parameter.</param>
     /// <param name="provider">The provider parameter.</param>
     /// <param name="connectionString">The connection string parameter.</param>
-    /// <param name="services">The services parameter.</param>
+    /// <param name="serviceProvider">The services parameter.</param>
     /// <returns>The value produced by the operation.</returns>
     private static IDbConnectionFactory CreateFactory(
         string storeName,
         string provider,
         string? connectionString,
-        IServiceProvider services)
+        IServiceProvider serviceProvider)
     {
-        ILoggerFactory loggerFactory = services.GetRequiredService<ILoggerFactory>();
+        ILoggerFactory loggerFactory = serviceProvider.GetRequiredService<ILoggerFactory>();
 
         return provider switch
         {

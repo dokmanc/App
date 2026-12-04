@@ -1,3 +1,5 @@
+using System.Data.Common;
+using System.Globalization;
 using App.Application.Abstractions;
 using App.Domain;
 using Dapper;
@@ -49,9 +51,18 @@ public sealed class HealthRepository : IHealthRepository
             string probeSql = this.sql.Read(factory.StoreName, SqlScripts.HealthProbe);
             using System.Data.IDbConnection connection = await factory.OpenConnectionAsync(cancellationToken);
 
+            // Dapper version, kept so it can be restored:
             int result = await connection.ExecuteScalarAsync<int>(
                 new CommandDefinition(probeSql, new { probe = 1 }, cancellationToken: cancellationToken),
                 "Health probe");
+
+            //using DbCommand command = ((DbConnection)connection).CreateCommand();
+            //command.CommandText = probeSql;
+            //DbParameter parameter = command.CreateParameter();
+            //parameter.ParameterName = "probe";
+            //parameter.Value = 1;
+            //command.Parameters.Add(parameter);
+            //int result = Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
 
             bool reachable = result == 1;
 

@@ -48,8 +48,10 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
         }
 
         OracleConnection oracleConnection = new(this.connectionString);
-        LoggingDbConnection connection = new(
+
+        LoggingDbConnection loggingDbConnection = new(
             oracleConnection,
+            this.storeName,
             this.loggerFactory.CreateLogger(typeof(LoggingDbConnection).FullName!),
             command =>
             {
@@ -59,7 +61,7 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
                 }
             });
 
-        await connection.OpenAsync(cancellationToken);
-        return connection;
+        await loggingDbConnection.OpenAsync(cancellationToken);
+        return loggingDbConnection;
     }
 }

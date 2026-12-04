@@ -180,6 +180,7 @@ internal sealed class LoggingDbCommand : DbCommand
         // and so async continuations cannot change what we attribute the SQL to.
         CallerInfo caller = CurrentCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
+
         try
         {
             return execute();
@@ -227,6 +228,7 @@ internal sealed class LoggingDbCommand : DbCommand
     {
         double elapsedSeconds = elapsedMs / 1000.00;
 
+        using (LogContext.PushProperty("Database", this.owner.StoreName))
         using (LogContext.PushProperty("Sql", CommandText))
         using (LogContext.PushProperty("Parameters", FormatParameters()))
         using (LogContext.PushProperty("ElapsedSeconds", elapsedSeconds))
