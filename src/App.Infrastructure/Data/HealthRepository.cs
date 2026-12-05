@@ -1,9 +1,7 @@
 using System.Data.Common;
-using System.Globalization;
 using App.Application.Abstractions;
 using App.Domain;
-using Dapper;
-
+//using Dapper; --comment in and out depending on whether we are toggling Dapper or ADO for the health probe.  Dapper is the default, but ADO is kept so it can be restored if needed.
 namespace App.Infrastructure.Data;
 
 /// <summary>
@@ -52,17 +50,21 @@ public sealed class HealthRepository : IHealthRepository
             using System.Data.IDbConnection connection = await factory.OpenConnectionAsync(cancellationToken);
 
             // Dapper version, kept so it can be restored:
-            int result = await connection.ExecuteScalarAsync<int>(
-                new CommandDefinition(probeSql, new { probe = 1 }, cancellationToken: cancellationToken),
-                "Health probe");
+            //int result = await connection.ExecuteScalarAsync<int>(
+            //    new CommandDefinition(probeSql, new { probe = 1 }, cancellationToken: cancellationToken),
+            //    "Health probe");
 
-            //using DbCommand command = ((DbConnection)connection).CreateCommand();
-            //command.CommandText = probeSql;
-            //DbParameter parameter = command.CreateParameter();
-            //parameter.ParameterName = "probe";
-            //parameter.Value = 1;
-            //command.Parameters.Add(parameter);
-            //int result = Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
+            int result = await connection.ExecuteScalarAsync<int>(
+                probeSql,
+                "Health probe",
+                cancellationToken,
+                command =>
+                {
+                    DbParameter parameter = command.CreateParameter();
+                    parameter.ParameterName = "probe";
+                    parameter.Value = 1;
+                    command.Parameters.Add(parameter);
+                });
 
             bool reachable = result == 1;
 

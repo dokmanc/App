@@ -15,7 +15,7 @@ internal static class SqlCommands
     /// </summary>
     public static Task<T> ExecuteScalarAsync<T>(
         this IDbConnection connection,
-        CommandDefinition command,
+        CommandDefinition commandDefinition,
         string? message,
         [CallerMemberName] string? callerMethod = null,
         [CallerFilePath] string? callerFile = null,
@@ -25,7 +25,7 @@ internal static class SqlCommands
             callerMethod,
             callerFile,
             callerLine,
-            async () => (await connection.ExecuteScalarAsync<T>(command))!);
+            async () => (await connection.ExecuteScalarAsync<T>(commandDefinition))!);
 
     /// <summary>
     /// Executes a non-query command and records <paramref name="message"/> as the log line.

@@ -2,7 +2,7 @@ namespace App.Infrastructure.Data;
 
 /// <summary>
 /// Holds the description and call site for the SQL command executing on this async flow.
-/// <see cref="SqlCommands"/> sets them for one call. <see cref="LoggingDbCommand"/> reads them.
+/// <see cref="SqlCommands"/> and <see cref="AdoCommands"/> set them for one call. <see cref="LoggingDbCommand"/> reads them.
 /// </summary>
 internal static class SqlLog
 {
