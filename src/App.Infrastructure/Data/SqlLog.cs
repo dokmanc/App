@@ -13,13 +13,24 @@ internal static class SqlLog
     /// </summary>
     public static string? Description =>
         string.IsNullOrWhiteSpace(current.Value?.Message) ? null : current.Value.Message;
-
+  
     /// <summary>
     /// Gets the repository call that named this command, when one was supplied.
     /// </summary>
-    public static CallSite? Site => current.Value is { File: { Length: > 0 } file } state
-        ? new CallSite(state.Method, file, state.Line)
-        : null;
+    public static CallSite? Site
+    {
+        get
+        {
+            State? state = current.Value;
+
+            if (state != null && !string.IsNullOrEmpty(state.File))
+            {
+                return new CallSite(state.Method, state.File, state.Line);
+            }
+
+            return null;
+        }
+    }
 
     /// <summary>
     /// Sets the description and call site until the returned scope is disposed.

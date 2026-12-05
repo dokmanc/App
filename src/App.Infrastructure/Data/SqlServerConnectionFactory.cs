@@ -49,12 +49,12 @@ public sealed class SqlServerConnectionFactory : IDbConnectionFactory
 
         SqlConnection sqlConnection = new(this.connectionString);
 
-        LoggingDbConnection connection = new(
+        LoggingDbConnection loggingDbConnection = new(
             sqlConnection,
             this.storeName,
             this.loggerFactory.CreateLogger(typeof(LoggingDbConnection).FullName!));
 
-        await connection.OpenAsync(cancellationToken);
-        return connection;
+        await loggingDbConnection.OpenAsync(cancellationToken);
+        return loggingDbConnection;
     }
 }

@@ -18,12 +18,12 @@ internal sealed class LoggingDbConnection : DbConnection
     /// Initializes a new instance of the <see cref="LoggingDbConnection"/> class.
     /// </summary>
     public LoggingDbConnection(
-        DbConnection inner,
+        DbConnection dbConnection,
         string storeName,
         ILogger logger,
         Action<DbCommand>? configureCommand = null)
     {
-        this.dbConnection = inner;
+        this.dbConnection = dbConnection;
         this.StoreName = storeName;
         this.logger = logger;
         this.configureCommand = configureCommand;
@@ -35,9 +35,9 @@ internal sealed class LoggingDbConnection : DbConnection
     internal string StoreName { get; }
 
     /// <summary>
-    /// Gets the inner used by this component.
+    /// Gets the inner DbConnection used by this component.
     /// </summary>
-    internal DbConnection Inner => this.dbConnection;
+    internal DbConnection DbConnection => this.dbConnection;
 
     [AllowNull]
     public override string ConnectionString

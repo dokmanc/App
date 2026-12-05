@@ -50,10 +50,10 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
         OracleConnection oracleConnection = new(this.connectionString);
 
         LoggingDbConnection loggingDbConnection = new(
-            oracleConnection,
-            this.storeName,
-            this.loggerFactory.CreateLogger(typeof(LoggingDbConnection).FullName!),
-            command =>
+            dbConnection: oracleConnection,
+            storeName: this.storeName,
+            logger: this.loggerFactory.CreateLogger(typeof(LoggingDbConnection).FullName!),
+            configureCommand: command =>
             {
                 if (command is OracleCommand oracleCommand)
                 {

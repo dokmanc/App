@@ -25,91 +25,91 @@ internal sealed class LoggingDbCommand : DbCommand
     private static readonly Regex asyncStateMachineMethod =
         new(@"^<(.+)>d__", RegexOptions.Compiled);
 
-    private readonly DbCommand inner;
+    private readonly DbCommand dbCommand;
     private readonly LoggingDbConnection owner;
     private readonly ILogger logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
     /// </summary>
-    public LoggingDbCommand(DbCommand inner, LoggingDbConnection owner, ILogger logger)
+    public LoggingDbCommand(DbCommand dbCommand, LoggingDbConnection owner, ILogger logger)
     {
-        this.inner = inner;
+        this.dbCommand = dbCommand;
         this.owner = owner;
-        this.logger = logger;
+        this.logger = logger;        
     }
 
     [AllowNull]
     public override string CommandText
     {
-        get => this.inner.CommandText ?? string.Empty;
-        set => this.inner.CommandText = value ?? string.Empty;
+        get => this.dbCommand.CommandText ?? string.Empty;
+        set => this.dbCommand.CommandText = value ?? string.Empty;
     }
 
     public override int CommandTimeout
     {
-        get => this.inner.CommandTimeout;
-        set => this.inner.CommandTimeout = value;
+        get => this.dbCommand.CommandTimeout;
+        set => this.dbCommand.CommandTimeout = value;
     }
 
     public override CommandType CommandType
     {
-        get => this.inner.CommandType;
-        set => this.inner.CommandType = value;
+        get => this.dbCommand.CommandType;
+        set => this.dbCommand.CommandType = value;
     }
 
     public override bool DesignTimeVisible
     {
-        get => this.inner.DesignTimeVisible;
-        set => this.inner.DesignTimeVisible = value;
+        get => this.dbCommand.DesignTimeVisible;
+        set => this.dbCommand.DesignTimeVisible = value;
     }
 
     public override UpdateRowSource UpdatedRowSource
     {
-        get => this.inner.UpdatedRowSource;
-        set => this.inner.UpdatedRowSource = value;
+        get => this.dbCommand.UpdatedRowSource;
+        set => this.dbCommand.UpdatedRowSource = value;
     }
 
     protected override DbConnection? DbConnection
     {
-        get => this.inner.Connection;
-        set => this.inner.Connection = value is LoggingDbConnection logging ? logging.Inner : value;
+        get => this.dbCommand.Connection;
+        set => this.dbCommand.Connection = value is LoggingDbConnection logging ? logging.DbConnection : value;
     }
 
     /// <summary>
     /// Gets the db parameter collection used by this component.
     /// </summary>
-    protected override DbParameterCollection DbParameterCollection => this.inner.Parameters;
+    protected override DbParameterCollection DbParameterCollection => this.dbCommand.Parameters;
 
     protected override DbTransaction? DbTransaction
     {
-        get => this.inner.Transaction;
-        set => this.inner.Transaction = value;
+        get => this.dbCommand.Transaction;
+        set => this.dbCommand.Transaction = value;
     }
 
     /// <summary>
     /// Cancels the underlying database command.
     /// </summary>
-    public override void Cancel() => this.inner.Cancel();
+    public override void Cancel() => this.dbCommand.Cancel();
 
     /// <summary>
     /// Prepares the underlying database command for execution.
     /// </summary>
-    public override void Prepare() => this.inner.Prepare();
+    public override void Prepare() => this.dbCommand.Prepare();
 
     /// <summary>
     /// Executes a non-query command and records SQL timing metadata when trace logging is enabled.
     /// </summary>
     /// <returns>The affected-row count returned by the database provider.</returns>
     public override int ExecuteNonQuery() =>
-        ExecuteLogged(() => this.inner.ExecuteNonQuery());
+        ExecuteLogged(() => this.dbCommand.ExecuteNonQuery());
 
     /// <summary>
     /// Executes a scalar command and records SQL timing metadata when trace logging is enabled.
     /// </summary>
     /// <returns>The scalar value returned by the database provider.</returns>
     public override object? ExecuteScalar() =>
-        ExecuteLogged(() => this.inner.ExecuteScalar());
+        ExecuteLogged(() => this.dbCommand.ExecuteScalar());
 
     /// <summary>
     /// Executes a reader command and records SQL timing metadata when trace logging is enabled.
@@ -117,7 +117,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <param name="behavior">Reader behavior flags that control buffering and result semantics.</param>
     /// <returns>An open data reader for consuming command results.</returns>
     protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior) =>
-        ExecuteLogged(() => this.inner.ExecuteReader(behavior));
+        ExecuteLogged(() => this.dbCommand.ExecuteReader(behavior));
 
     /// <summary>
     /// Executes a non-query command asynchronously and records SQL timing metadata when trace logging is enabled.
@@ -125,7 +125,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that produces the affected-row count.</returns>
     public override Task<int> ExecuteNonQueryAsync(CancellationToken cancellationToken) =>
-        ExecuteLoggedAsync(() => this.inner.ExecuteNonQueryAsync(cancellationToken));
+        ExecuteLoggedAsync(() => this.dbCommand.ExecuteNonQueryAsync(cancellationToken));
 
     /// <summary>
     /// Executes a scalar command asynchronously and records SQL timing metadata when trace logging is enabled.
@@ -133,7 +133,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that produces the scalar value.</returns>
     public override Task<object?> ExecuteScalarAsync(CancellationToken cancellationToken) =>
-        ExecuteLoggedAsync(() => this.inner.ExecuteScalarAsync(cancellationToken));
+        ExecuteLoggedAsync(() => this.dbCommand.ExecuteScalarAsync(cancellationToken));
 
     /// <summary>
     /// Executes a reader command asynchronously and captures SQL timing and caller metadata when enabled.
@@ -141,13 +141,13 @@ internal sealed class LoggingDbCommand : DbCommand
     protected override Task<DbDataReader> ExecuteDbDataReaderAsync(
         CommandBehavior behavior,
         CancellationToken cancellationToken) =>
-        ExecuteLoggedAsync(() => this.inner.ExecuteReaderAsync(behavior, cancellationToken));
+        ExecuteLoggedAsync(() => this.dbCommand.ExecuteReaderAsync(behavior, cancellationToken));
 
     /// <summary>
     /// Creates db parameter after applying validation and normalization rules.
     /// </summary>
     /// <returns>The value produced by this evaluation.</returns>
-    protected override DbParameter CreateDbParameter() => this.inner.CreateParameter();
+    protected override DbParameter CreateDbParameter() => this.dbCommand.CreateParameter();
 
     /// <summary>
     /// Disposes the wrapped resource and releases associated logging state.
@@ -157,7 +157,7 @@ internal sealed class LoggingDbCommand : DbCommand
     {
         if (disposing)
         {
-            this.inner.Dispose();
+            this.dbCommand.Dispose();
         }
 
         base.Dispose(disposing);
