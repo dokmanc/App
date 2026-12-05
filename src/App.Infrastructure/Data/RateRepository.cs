@@ -24,7 +24,7 @@ public sealed class RateRepository : IRateRepository
     /// </summary>
     public RateRepository(
         [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory,
-        ISqlScriptReader sql)
+        ISqlScriptReader sql) // {NOTE} unfiled/mdU7c618iDv1uSYJCHTXon.md {EDIT} {DELETE}
     {
         this.connectionFactory = connectionFactory;
         this.sql = sql;

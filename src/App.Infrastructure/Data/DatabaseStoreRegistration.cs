@@ -22,7 +22,7 @@ internal static class DatabaseStoreRegistration
         IConfiguration configuration)
     {
         IConfigurationSection section = configuration.GetSection(SectionName);
-        List<string> storeNames = new();
+        List<string> storeNames = [];
 
         foreach (IConfigurationSection store in section.GetChildren())
         {
@@ -34,14 +34,16 @@ internal static class DatabaseStoreRegistration
 
             services.AddKeyedSingleton<IDbConnectionFactory>(
                 serviceKey: storeName,
-                (serviceProvider, _) => CreateFactory(storeName, provider, connectionString, serviceProvider));
+                (serviceProvider, _) =>
+                    CreateFactory(storeName, provider, connectionString,
+                        serviceProvider));                                                          // {NOTE} unfiled/rpyLABB5dBdCUyXWZywBhf.md {EDIT} {DELETE}
         }
 
-        services.AddSingleton<IReadOnlyList<IDbConnectionFactory>>(sp =>
+        services.AddSingleton<IReadOnlyList<IDbConnectionFactory>>(serviceProvider =>
             storeNames
-                .Select(name => sp.GetRequiredKeyedService<IDbConnectionFactory>(name))
+                .Select(name => serviceProvider.GetRequiredKeyedService<IDbConnectionFactory>(name))
                 .ToList());
-
+        
         return services;
     }
 

@@ -118,9 +118,9 @@ try
     webApplicationBuilder.Services.AddInfrastructure(webApplicationBuilder.Configuration, webApplicationBuilder.Environment.ContentRootPath);
     webApplicationBuilder.Services.AddRazorPages();
 
-    WebApplication? webApplication = webApplicationBuilder.Build();
+    WebApplication webApplication = webApplicationBuilder.Build();
     Log.Information("Starting web host");
-    LogFileOptions? logFileOptions = webApplication.Services.GetRequiredService<IOptions<LogFileOptions>>().Value;
+    LogFileOptions logFileOptions = webApplication.Services.GetRequiredService<IOptions<LogFileOptions>>().Value;
 
     LogFileRetention.TrimToBudget(
         logFileOptions.Directory,
