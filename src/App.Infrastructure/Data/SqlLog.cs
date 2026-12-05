@@ -33,18 +33,63 @@ internal static class SqlLog
     }
 
     /// <summary>
-    /// Sets the description and call site until the returned scope is disposed.
+    /// Reports whether the current command asked to omit this parameter value from the log.
     /// </summary>
-    public static IDisposable Describe(string? message, string method, string file, int line)
+    public static bool IsRedacted(string? parameterName)
+    {
+        HashSet<string>? names = current.Value?.Redacted;
+        return names is not null && names.Contains(ParameterName(parameterName));
+    }
+
+    /// <summary>
+    /// Sets the description, call site, and omitted parameter names until the returned scope is disposed.
+    /// </summary>
+    public static IDisposable Describe(
+        string? message,
+        string method,
+        string file,
+        int line,
+        IEnumerable<string>? redact = null)
     {
         State? previous = current.Value;
-        current.Value = new State(message, method, file, line);
+        current.Value = new State(message, method, file, line, RedactedNames(redact));
         return new Scope(previous);
+    }
+
+    private static HashSet<string> RedactedNames(IEnumerable<string>? redact)
+    {
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+        if (redact is null)
+        {
+            return names;
+        }
+
+        foreach (string name in redact)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                names.Add(ParameterName(name));
+            }
+        }
+
+        return names;
+    }
+
+    private static string ParameterName(string? parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(parameterName))
+        {
+            return string.Empty;
+        }
+
+        return parameterName[0] is ':' or '@'
+            ? parameterName[1..]
+            : parameterName;
     }
 
     internal readonly record struct CallSite(string Method, string File, int Line);
 
-    private sealed record State(string? Message, string Method, string File, int Line);
+    private sealed record State(string? Message, string Method, string File, int Line, HashSet<string> Redacted);
 
     private sealed class Scope(State? previous) : IDisposable
     {

@@ -17,6 +17,7 @@ internal static class SqlCommands
         this IDbConnection connection,
         CommandDefinition commandDefinition,
         string? message,
+        IEnumerable<string>? redact = null,
         [CallerMemberName] string? callerMethod = null,
         [CallerFilePath] string? callerFile = null,
         [CallerLineNumber] int callerLine = 0) =>
@@ -25,7 +26,8 @@ internal static class SqlCommands
             callerMethod,
             callerFile,
             callerLine,
-            async () => (await connection.ExecuteScalarAsync<T>(commandDefinition))!);
+            async () => (await connection.ExecuteScalarAsync<T>(commandDefinition))!,
+            redact);
 
     /// <summary>
     /// Executes a non-query command and records <paramref name="message"/> as the log line.
@@ -34,6 +36,7 @@ internal static class SqlCommands
         this IDbConnection connection,
         CommandDefinition command,
         string? message,
+        IEnumerable<string>? redact = null,
         [CallerMemberName] string? callerMethod = null,
         [CallerFilePath] string? callerFile = null,
         [CallerLineNumber] int callerLine = 0) =>
@@ -42,7 +45,8 @@ internal static class SqlCommands
             callerMethod,
             callerFile,
             callerLine,
-            () => connection.ExecuteAsync(command));
+            () => connection.ExecuteAsync(command),
+            redact);
 
     /// <summary>
     /// Queries rows and records <paramref name="message"/> as the log line.
@@ -51,6 +55,7 @@ internal static class SqlCommands
         this IDbConnection connection,
         CommandDefinition command,
         string? message,
+        IEnumerable<string>? redact = null,
         [CallerMemberName] string? callerMethod = null,
         [CallerFilePath] string? callerFile = null,
         [CallerLineNumber] int callerLine = 0) =>
@@ -59,7 +64,8 @@ internal static class SqlCommands
             callerMethod,
             callerFile,
             callerLine,
-            () => connection.QueryAsync<T>(command));
+            () => connection.QueryAsync<T>(command),
+            redact);
 
     /// <summary>
     /// Queries the first row, or the default value, and records <paramref name="message"/> as the log line.
@@ -68,6 +74,7 @@ internal static class SqlCommands
         this IDbConnection connection,
         CommandDefinition command,
         string? message,
+        IEnumerable<string>? redact = null,
         [CallerMemberName] string? callerMethod = null,
         [CallerFilePath] string? callerFile = null,
         [CallerLineNumber] int callerLine = 0) =>
@@ -76,16 +83,18 @@ internal static class SqlCommands
             callerMethod,
             callerFile,
             callerLine,
-            () => connection.QueryFirstOrDefaultAsync<T>(command));
+            () => connection.QueryFirstOrDefaultAsync<T>(command),
+            redact);
 
     private static async Task<T> Run<T>(
         string? message,
         string? callerMethod,
         string? callerFile,
         int callerLine,
-        Func<Task<T>> execute)
+        Func<Task<T>> execute,
+        IEnumerable<string>? redact = null)
     {
-        using (SqlLog.Describe(message, callerMethod ?? string.Empty, callerFile ?? string.Empty, callerLine))
+        using (SqlLog.Describe(message, callerMethod ?? string.Empty, callerFile ?? string.Empty, callerLine, redact))
         {
             return await execute();
         }

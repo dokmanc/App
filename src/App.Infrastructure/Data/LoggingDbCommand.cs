@@ -418,9 +418,9 @@ internal sealed class LoggingDbCommand : DbCommand
 
         string name = parameter.ParameterName ?? string.Empty;
 
-        if (sensitiveNameParts.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)))
+        if (SqlLog.IsRedacted(name) || sensitiveNameParts.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)))
         {
-            return "***";
+            return "******";
         }
 
         return parameter.Value switch

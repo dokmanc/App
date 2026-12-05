@@ -19,11 +19,12 @@ internal static class AdoCommands
         string? message,
         CancellationToken cancellationToken = default,
         Action<DbCommand>? configure = null,
+        IEnumerable<string>? redact = null,
         [CallerMemberName] string? callerMethod = null,
         [CallerFilePath] string? callerFile = null,
         [CallerLineNumber] int callerLine = 0)
     {
-        using (SqlLog.Describe(message, callerMethod ?? string.Empty, callerFile ?? string.Empty, callerLine))
+        using (SqlLog.Describe(message, callerMethod ?? string.Empty, callerFile ?? string.Empty, callerLine, redact))
         {
             using DbCommand command = ((DbConnection)connection).CreateCommand();
             command.CommandText = commandText;
