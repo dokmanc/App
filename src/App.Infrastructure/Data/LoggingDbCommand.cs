@@ -27,6 +27,7 @@ internal sealed class LoggingDbCommand : DbCommand
     private readonly ILogger logger;
     private string? description;
     private HashSet<string>? redacted;
+    private CallerInfo? caller;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
@@ -87,21 +88,32 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Stores the log message and omitted parameter names for the next execute on this command.
+    /// Stores the log message, omitted parameter names, and repository execute line for the next execute on this command.
     /// </summary>
-    internal void SetLog(string? message, IEnumerable<string>? redact)
+    internal void SetLog(
+        string? message,
+        IEnumerable<string>? redact,
+        string? method,
+        string? file,
+        int line)
     {
         this.description = string.IsNullOrWhiteSpace(message) ? null : message;
         this.redacted = RedactedNames(redact);
+
+        this.caller = new CallerInfo(
+            string.IsNullOrEmpty(method) ? "Unknown" : method,
+            CallerFile.Relativize(file),
+            line);
     }
 
     /// <summary>
-    /// Clears the log message and omitted parameter names stored for this command.
+    /// Clears the log message, omitted parameter names, and execute line stored for this command.
     /// </summary>
     internal void ClearLog()
     {
         this.description = null;
         this.redacted = null;
+        this.caller = null;
     }
 
     /// <summary>
@@ -195,7 +207,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
         // Capture before the call so the timer starts after we have the frame,
         // and so async continuations cannot change what we attribute the SQL to.
-        CallerInfo caller = CaptureCaller();
+        CallerInfo caller = this.caller ?? CaptureCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -222,7 +234,7 @@ internal sealed class LoggingDbCommand : DbCommand
             return await execute();
         }
 
-        CallerInfo caller = CaptureCaller();
+        CallerInfo caller = this.caller ?? CaptureCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -266,6 +278,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
     /// <summary>
     /// Walks past the logging wrappers to the repository execute call.
+    /// An execute extension records its own call site, so this walk is the fallback.
     /// </summary>
     private static CallerInfo CaptureCaller()
     {

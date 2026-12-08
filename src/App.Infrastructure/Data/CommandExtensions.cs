@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using System.Data.Common;
+using System.Runtime.CompilerServices;
 
 namespace App.Infrastructure.Data;
 
@@ -27,9 +28,20 @@ internal static class CommandExtensions
         this DbCommand command,
         string message,
         CancellationToken cancellationToken = default,
-        IEnumerable<string>? redact = null)
+        IEnumerable<string>? redact = null,
+        [CallerMemberName] string? callerMethod = null,
+        [CallerFilePath] string? callerFile = null,
+        [CallerLineNumber] int callerLine = 0)
     {
-        return Execute(command, message, redact, command.ExecuteNonQueryAsync, cancellationToken);
+        return Execute(
+            command,
+            message,
+            redact,
+            command.ExecuteNonQueryAsync,
+            cancellationToken,
+            callerMethod,
+            callerFile,
+            callerLine);
     }
 
     /// <summary>
@@ -39,9 +51,20 @@ internal static class CommandExtensions
         this DbCommand command,
         string message,
         CancellationToken cancellationToken = default,
-        IEnumerable<string>? redact = null)
+        IEnumerable<string>? redact = null,
+        [CallerMemberName] string? callerMethod = null,
+        [CallerFilePath] string? callerFile = null,
+        [CallerLineNumber] int callerLine = 0)
     {
-        return Execute(command, message, redact, command.ExecuteScalarAsync, cancellationToken);
+        return Execute(
+            command,
+            message,
+            redact,
+            command.ExecuteScalarAsync,
+            cancellationToken,
+            callerMethod,
+            callerFile,
+            callerLine);
     }
 
     /// <summary>
@@ -51,9 +74,20 @@ internal static class CommandExtensions
         this DbCommand command,
         string message,
         CancellationToken cancellationToken = default,
-        IEnumerable<string>? redact = null)
+        IEnumerable<string>? redact = null,
+        [CallerMemberName] string? callerMethod = null,
+        [CallerFilePath] string? callerFile = null,
+        [CallerLineNumber] int callerLine = 0)
     {
-        return Execute(command, message, redact, command.ExecuteReaderAsync, cancellationToken);
+        return Execute(
+            command,
+            message,
+            redact,
+            command.ExecuteReaderAsync,
+            cancellationToken,
+            callerMethod,
+            callerFile,
+            callerLine);
     }
 
     private static async Task<T> Execute<T>(
@@ -61,10 +95,13 @@ internal static class CommandExtensions
         string message,
         IEnumerable<string>? redact,
         Func<CancellationToken, Task<T>> execute,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? callerMethod,
+        string? callerFile,
+        int callerLine)
     {
         LoggingDbCommand? logging = command as LoggingDbCommand;
-        logging?.SetLog(message, redact);
+        logging?.SetLog(message, redact, callerMethod, callerFile, callerLine);
 
         try
         {
