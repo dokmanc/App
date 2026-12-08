@@ -25,6 +25,8 @@ internal sealed class LoggingDbCommand : DbCommand
     private readonly DbCommand dbCommand;
     private readonly LoggingDbConnection owner;
     private readonly ILogger logger;
+    private string? description;
+    private HashSet<string>? redacted;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
@@ -82,6 +84,24 @@ internal sealed class LoggingDbCommand : DbCommand
     {
         get => this.dbCommand.Transaction;
         set => this.dbCommand.Transaction = value;
+    }
+
+    /// <summary>
+    /// Stores the log message and omitted parameter names for the next execute on this command.
+    /// </summary>
+    internal void SetLog(string? message, IEnumerable<string>? redact)
+    {
+        this.description = string.IsNullOrWhiteSpace(message) ? null : message;
+        this.redacted = RedactedNames(redact);
+    }
+
+    /// <summary>
+    /// Clears the log message and omitted parameter names stored for this command.
+    /// </summary>
+    internal void ClearLog()
+    {
+        this.description = null;
+        this.redacted = null;
     }
 
     /// <summary>
@@ -233,7 +253,7 @@ internal sealed class LoggingDbCommand : DbCommand
         using (LogContext.PushProperty("CallerFile", caller.File))
         using (LogContext.PushProperty("CallerLine", caller.Line))
         {
-            string description = SqlLog.Description ?? "Executed SQL";
+            string description = this.description ?? "Executed SQL";
             
             this.logger.Log(
                 LogLevel.Trace,
@@ -246,7 +266,6 @@ internal sealed class LoggingDbCommand : DbCommand
 
     /// <summary>
     /// Walks past the logging wrappers to the repository execute call.
-    /// <see cref="SqlLog.Describe"/> supplies the message and does not supply this line.
     /// </summary>
     private static CallerInfo CaptureCaller()
     {
@@ -311,7 +330,7 @@ internal sealed class LoggingDbCommand : DbCommand
         {
             if (current == typeof(LoggingDbCommand)
                 || current == typeof(LoggingDbConnection)
-                || current == typeof(SqlLog))
+                || current == typeof(CommandExtensions))
             {
                 return true;
             }
@@ -391,14 +410,14 @@ internal sealed class LoggingDbCommand : DbCommand
     /// </summary>
     /// <param name="parameter">The parameter parameter.</param>
     /// <returns>The value produced by the operation.</returns>
-    private static object? JsonValue(IDataParameter parameter)
+    private object? JsonValue(IDataParameter parameter)
     {
         if (parameter.Value is null or DBNull)
         {
             return null;
         }
 
-        if (SqlLog.IsRedacted(parameter.ParameterName))
+        if (this.IsRedacted(parameter.ParameterName))
         {
             return "******";
         }
@@ -418,5 +437,42 @@ internal sealed class LoggingDbCommand : DbCommand
             string text => text,
             _ => Convert.ToString(parameter.Value, CultureInfo.InvariantCulture)
         };
+    }
+
+    private bool IsRedacted(string? parameterName)
+    {
+        return this.redacted is not null && this.redacted.Contains(ParameterName(parameterName));
+    }
+
+    private static HashSet<string>? RedactedNames(IEnumerable<string>? redact)
+    {
+        if (redact is null)
+        {
+            return null;
+        }
+
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string name in redact)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                names.Add(ParameterName(name));
+            }
+        }
+
+        return names;
+    }
+
+    private static string ParameterName(string? parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(parameterName))
+        {
+            return string.Empty;
+        }
+
+        return parameterName[0] is ':' or '@'
+            ? parameterName[1..]
+            : parameterName;
     }
 }

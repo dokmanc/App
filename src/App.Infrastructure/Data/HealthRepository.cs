@@ -58,12 +58,10 @@ public sealed class HealthRepository : IHealthRepository
             command.CommandText = probeSql;
             command.AddParameter("probe", 1, DbType.Int32);
 
-            object? value;
-
-            using (SqlLog.Describe("Health probe", redact: ["probe"]))
-            {
-                value = await command.ExecuteScalarAsync(cancellationToken);
-            }
+            object? value = await command.ExecuteScalarAsync(
+                "Health probe",
+                cancellationToken,
+                redact: ["probe"]);
 
             int result = Convert.ToInt32(value, CultureInfo.InvariantCulture);
 

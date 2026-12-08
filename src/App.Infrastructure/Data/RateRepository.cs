@@ -52,25 +52,19 @@ public sealed class RateRepository : IRateRepository
         command.CommandText = sql;
         command.AddParameter("nameFilter", nameFilter, DbType.String);
 
-        DbDataReader reader;
+        await using DbDataReader reader = await command.ExecuteReaderAsync(
+            "Query to get a list of Rates",
+            cancellationToken);
 
-        using (SqlLog.Describe("Query to get a list of Rates"))
+        SqlRow row = new(reader);
+        List<RateRow> rows = [];
+
+        while (await reader.ReadAsync(cancellationToken))
         {
-            reader = await command.ExecuteReaderAsync(cancellationToken);
+            rows.Add(ReadRateRow(row));
         }
 
-        await using (reader)
-        {
-            SqlRow row = new(reader);
-            List<RateRow> rows = [];
-
-            while (await reader.ReadAsync(cancellationToken))
-            {
-                rows.Add(ReadRateRow(row));
-            }
-
-            return rows.ConvertAll(rateRow => rateRow.ToRate());
-        }
+        return rows.ConvertAll(rateRow => rateRow.ToRate());
     }
 
     /// <summary>
@@ -87,24 +81,18 @@ public sealed class RateRepository : IRateRepository
         command.CommandText = sql;
         AddKeyParameters(command, key);
 
-        DbDataReader reader;
+        await using DbDataReader reader = await command.ExecuteReaderAsync(
+            "Querying Rates",
+            cancellationToken);
 
-        using (SqlLog.Describe("Querying Rates"))
+        SqlRow row = new(reader);
+
+        if (!await reader.ReadAsync(cancellationToken))
         {
-            reader = await command.ExecuteReaderAsync(cancellationToken);
+            return null;
         }
 
-        await using (reader)
-        {
-            SqlRow row = new(reader);
-
-            if (!await reader.ReadAsync(cancellationToken))
-            {
-                return null;
-            }
-
-            return ReadRateRow(row).ToSnapshot();
-        }
+        return ReadRateRow(row).ToSnapshot();
     }
 
     /// <summary>
@@ -119,12 +107,9 @@ public sealed class RateRepository : IRateRepository
         command.CommandText = sql;
         AddKeyParameters(command, key);
 
-        object? value;
-
-        using (SqlLog.Describe("Executing query to get Rate Count"))
-        {
-            value = await command.ExecuteScalarAsync(cancellationToken);
-        }
+        object? value = await command.ExecuteScalarAsync(
+            "Executing query to get Rate Count",
+            cancellationToken);
 
         return Convert.ToInt32(value, CultureInfo.InvariantCulture);
     }
@@ -148,10 +133,9 @@ public sealed class RateRepository : IRateRepository
             AddRateParameters(command, rate);
             command.AddParameter("updatedAt", version.ToTimestamp(), DbType.DateTime);
 
-            using (SqlLog.Describe("Execute SQL to Insert a Rate"))
-            {
-                return await command.ExecuteNonQueryAsync(cancellationToken);
-            }
+            return await command.ExecuteNonQueryAsync(
+                "Execute SQL to Insert a Rate",
+                cancellationToken);
         }
         catch (OracleException ex) when (ex.Number == UniqueConstraintViolated)
         {
@@ -185,10 +169,9 @@ public sealed class RateRepository : IRateRepository
             command.AddParameter("originalEffectiveDate", ToDateTime(originalKey.EffectiveDate), DbType.Date);
             command.AddParameter("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
 
-            using (SqlLog.Describe("Execute SQL to Update a Rate"))
-            {
-                return await command.ExecuteNonQueryAsync(cancellationToken);
-            }
+            return await command.ExecuteNonQueryAsync(
+                "Execute SQL to Update a Rate",
+                cancellationToken);
         }
         catch (OracleException ex) when (ex.Number == UniqueConstraintViolated)
         {
@@ -214,10 +197,9 @@ public sealed class RateRepository : IRateRepository
         AddKeyParameters(command, key);
         command.AddParameter("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
 
-        using (SqlLog.Describe("Execute SQL to Delete a Rate"))
-        {
-            return await command.ExecuteNonQueryAsync(cancellationToken);
-        }
+        return await command.ExecuteNonQueryAsync(
+            "Execute SQL to Delete a Rate",
+            cancellationToken);
     }
 
     // DbType.Date keeps the date columns bound as Oracle DATE. Left to infer,
