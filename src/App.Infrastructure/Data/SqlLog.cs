@@ -1,10 +1,9 @@
-using System.Runtime.CompilerServices;
-
 namespace App.Infrastructure.Data;
 
 /// <summary>
-/// Holds the description and call site for the SQL command executing on this async flow.
-/// The repository sets them for one call. <see cref="LoggingDbCommand"/> reads them.
+/// Holds the description for the SQL command executing on this async flow.
+/// The repository sets it for one call. <see cref="LoggingDbCommand"/> reads it.
+/// The execute call supplies the caller line.
 /// </summary>
 internal static class SqlLog
 {
@@ -15,24 +14,6 @@ internal static class SqlLog
     /// </summary>
     public static string? Description =>
         string.IsNullOrWhiteSpace(current.Value?.Message) ? null : current.Value.Message;
-  
-    /// <summary>
-    /// Gets the repository call that named this command, when one was supplied.
-    /// </summary>
-    public static CallSite? Site
-    {
-        get
-        {
-            State? state = current.Value;
-
-            if (state != null && !string.IsNullOrEmpty(state.File))
-            {
-                return new CallSite(state.Method, state.File, state.Line);
-            }
-
-            return null;
-        }
-    }
 
     /// <summary>
     /// Reports whether the current command asked to omit this parameter value from the log.
@@ -44,17 +25,12 @@ internal static class SqlLog
     }
 
     /// <summary>
-    /// Sets the description, call site, and omitted parameter names until the returned scope is disposed.
+    /// Sets the description and omitted parameter names until the returned scope is disposed.
     /// </summary>
-    public static IDisposable Describe(
-        string? message,
-        IEnumerable<string>? redact = null,
-        [CallerMemberName] string? method = null,
-        [CallerFilePath] string? file = null,
-        [CallerLineNumber] int line = 0)
+    public static IDisposable Describe(string? message, IEnumerable<string>? redact = null)
     {
         State? previous = current.Value;
-        current.Value = new State(message, method ?? string.Empty, file ?? string.Empty, line, RedactedNames(redact));
+        current.Value = new State(message, RedactedNames(redact));
         return new Scope(previous);
     }
 

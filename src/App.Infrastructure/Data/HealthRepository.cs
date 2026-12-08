@@ -54,17 +54,18 @@ public sealed class HealthRepository : IHealthRepository
             string probeSql = this.sqlScriptReader.Read(factory.StoreName, SqlScripts.HealthProbe);
             await using DbConnection connection = await factory.OpenConnectionAsync(cancellationToken);
 
-            int result;
+            await using DbCommand command = connection.CreateCommand();
+            command.CommandText = probeSql;
+            command.AddParameter("probe", 1, DbType.Int32);
+
+            object? value;
 
             using (SqlLog.Describe("Health probe", redact: ["probe"]))
             {
-                await using DbCommand command = connection.CreateCommand();
-                command.CommandText = probeSql;
-                command.AddParameter("probe", 1, DbType.Int32);
-
-                object? value = await command.ExecuteScalarAsync(cancellationToken);
-                result = Convert.ToInt32(value, CultureInfo.InvariantCulture);
+                value = await command.ExecuteScalarAsync(cancellationToken);
             }
+
+            int result = Convert.ToInt32(value, CultureInfo.InvariantCulture);
 
             bool reachable = result == 1;
 

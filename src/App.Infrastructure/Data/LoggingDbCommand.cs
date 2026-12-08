@@ -17,6 +17,8 @@ namespace App.Infrastructure.Data;
 /// </summary>
 internal sealed class LoggingDbCommand : DbCommand
 {
+    // Match async state-machine method names: start at "<", capture the method name,
+    // then require ">d__"; for example, "<ExecuteAsync>d__5" captures "ExecuteAsync".
     private static readonly Regex asyncStateMachineMethod =
         new(@"^<(.+)>d__", RegexOptions.Compiled);
 
@@ -173,7 +175,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
         // Capture before the call so the timer starts after we have the frame,
         // and so async continuations cannot change what we attribute the SQL to.
-        CallerInfo caller = CurrentCaller();
+        CallerInfo caller = CaptureCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -200,7 +202,7 @@ internal sealed class LoggingDbCommand : DbCommand
             return await execute();
         }
 
-        CallerInfo caller = CurrentCaller();
+        CallerInfo caller = CaptureCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -243,19 +245,9 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Uses the call recorded by <see cref="SqlLog.Describe"/> when the command was named there.
-    /// Otherwise walks past the logging wrappers to the repository method.
+    /// Walks past the logging wrappers to the repository execute call.
+    /// <see cref="SqlLog.Describe"/> supplies the message and does not supply this line.
     /// </summary>
-    private static CallerInfo CurrentCaller()
-    {
-        if (SqlLog.Site is { } caller)
-        {
-            return new CallerInfo(caller.Method, CallerFile.Relativize(caller.File), caller.Line);
-        }
-
-        return CaptureCaller();
-    }
-
     private static CallerInfo CaptureCaller()
     {
         StackTrace stack = new(fNeedFileInfo: true);

@@ -48,14 +48,19 @@ public sealed class RateRepository : IRateRepository
         string sql = Script(SqlScripts.RateList);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbCommand command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.AddParameter("nameFilter", nameFilter, DbType.String);
+
+        DbDataReader reader;
 
         using (SqlLog.Describe("Query to get a list of Rates"))
         {
-            await using DbCommand command = connection.CreateCommand();
-            command.CommandText = sql;
-            command.AddParameter("nameFilter", nameFilter, DbType.String);
+            reader = await command.ExecuteReaderAsync(cancellationToken);
+        }
 
-            await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+        await using (reader)
+        {
             SqlRow row = new(reader);
             List<RateRow> rows = [];
 
@@ -78,14 +83,19 @@ public sealed class RateRepository : IRateRepository
         string sql = Script(SqlScripts.RateFind);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbCommand command = connection.CreateCommand();
+        command.CommandText = sql;
+        AddKeyParameters(command, key);
+
+        DbDataReader reader;
 
         using (SqlLog.Describe("Querying Rates"))
         {
-            await using DbCommand command = connection.CreateCommand();
-            command.CommandText = sql;
-            AddKeyParameters(command, key);
+            reader = await command.ExecuteReaderAsync(cancellationToken);
+        }
 
-            await using DbDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
+        await using (reader)
+        {
             SqlRow row = new(reader);
 
             if (!await reader.ReadAsync(cancellationToken))
@@ -105,16 +115,18 @@ public sealed class RateRepository : IRateRepository
         string sql = Script(SqlScripts.RateCount);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbCommand command = connection.CreateCommand();
+        command.CommandText = sql;
+        AddKeyParameters(command, key);
+
+        object? value;
 
         using (SqlLog.Describe("Executing query to get Rate Count"))
         {
-            await using DbCommand command = connection.CreateCommand();
-            command.CommandText = sql;
-            AddKeyParameters(command, key);
-
-            object? value = await command.ExecuteScalarAsync(cancellationToken);
-            return Convert.ToInt32(value, CultureInfo.InvariantCulture);
+            value = await command.ExecuteScalarAsync(cancellationToken);
         }
+
+        return Convert.ToInt32(value, CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -131,13 +143,13 @@ public sealed class RateRepository : IRateRepository
 
         try
         {
+            await using DbCommand command = connection.CreateCommand();
+            command.CommandText = sql;
+            AddRateParameters(command, rate);
+            command.AddParameter("updatedAt", version.ToTimestamp(), DbType.DateTime);
+
             using (SqlLog.Describe("Execute SQL to Insert a Rate"))
             {
-                await using DbCommand command = connection.CreateCommand();
-                command.CommandText = sql;
-                AddRateParameters(command, rate);
-                command.AddParameter("updatedAt", version.ToTimestamp(), DbType.DateTime);
-
                 return await command.ExecuteNonQueryAsync(cancellationToken);
             }
         }
@@ -165,16 +177,16 @@ public sealed class RateRepository : IRateRepository
 
         try
         {
+            await using DbCommand command = connection.CreateCommand();
+            command.CommandText = sql;
+            AddRateParameters(command, rate);
+            command.AddParameter("updatedAt", next.ToTimestamp(), DbType.DateTime);
+            command.AddParameter("originalName", originalKey.Name, DbType.String);
+            command.AddParameter("originalEffectiveDate", ToDateTime(originalKey.EffectiveDate), DbType.Date);
+            command.AddParameter("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
+
             using (SqlLog.Describe("Execute SQL to Update a Rate"))
             {
-                await using DbCommand command = connection.CreateCommand();
-                command.CommandText = sql;
-                AddRateParameters(command, rate);
-                command.AddParameter("updatedAt", next.ToTimestamp(), DbType.DateTime);
-                command.AddParameter("originalName", originalKey.Name, DbType.String);
-                command.AddParameter("originalEffectiveDate", ToDateTime(originalKey.EffectiveDate), DbType.Date);
-                command.AddParameter("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
-
                 return await command.ExecuteNonQueryAsync(cancellationToken);
             }
         }
@@ -197,14 +209,13 @@ public sealed class RateRepository : IRateRepository
         string sql = Script(SqlScripts.RateDelete);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbCommand command = connection.CreateCommand();
+        command.CommandText = sql;
+        AddKeyParameters(command, key);
+        command.AddParameter("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
 
         using (SqlLog.Describe("Execute SQL to Delete a Rate"))
         {
-            await using DbCommand command = connection.CreateCommand();
-            command.CommandText = sql;
-            AddKeyParameters(command, key);
-            command.AddParameter("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
-
             return await command.ExecuteNonQueryAsync(cancellationToken);
         }
     }
