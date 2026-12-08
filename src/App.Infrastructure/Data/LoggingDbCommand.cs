@@ -17,11 +17,6 @@ namespace App.Infrastructure.Data;
 /// </summary>
 internal sealed class LoggingDbCommand : DbCommand
 {
-    private static readonly string[] sensitiveNameParts =
-    [
-        "password", "pwd", "secret", "token", "apikey"
-    ];
-
     private static readonly Regex asyncStateMachineMethod =
         new(@"^<(.+)>d__", RegexOptions.Compiled);
 
@@ -248,12 +243,8 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Walks past this wrapper, Dapper, the driver, and the BCL until it finds
-    /// a frame in an assembly marked with <see cref="SqlCallerAttribute"/>.
-    /// </summary>
-    /// <summary>
-    /// Uses the call recorded by <see cref="SqlCommands"/> when the command was named there.
-    /// Otherwise walks the stack to the repository method.
+    /// Uses the call recorded by <see cref="SqlLog.Describe"/> when the command was named there.
+    /// Otherwise walks past the logging wrappers to the repository method.
     /// </summary>
     private static CallerInfo CurrentCaller()
     {
@@ -328,7 +319,6 @@ internal sealed class LoggingDbCommand : DbCommand
         {
             if (current == typeof(LoggingDbCommand)
                 || current == typeof(LoggingDbConnection)
-                || current == typeof(SqlCommands)
                 || current == typeof(SqlLog))
             {
                 return true;
@@ -416,9 +406,7 @@ internal sealed class LoggingDbCommand : DbCommand
             return null;
         }
 
-        string name = parameter.ParameterName ?? string.Empty;
-
-        if (SqlLog.IsRedacted(name) || sensitiveNameParts.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)))
+        if (SqlLog.IsRedacted(parameter.ParameterName))
         {
             return "******";
         }
@@ -438,13 +426,5 @@ internal sealed class LoggingDbCommand : DbCommand
             string text => text,
             _ => Convert.ToString(parameter.Value, CultureInfo.InvariantCulture)
         };
-    }
-
-    private readonly record struct CallerInfo(string Method, string File, int Line)
-    {
-        /// <summary>
-        /// Gets the unknown used by this component.
-        /// </summary>
-        public static CallerInfo Unknown { get; } = new("Unknown", "Unknown", 0);
     }
 }

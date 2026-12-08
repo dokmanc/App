@@ -1,8 +1,10 @@
+using System.Runtime.CompilerServices;
+
 namespace App.Infrastructure.Data;
 
 /// <summary>
 /// Holds the description and call site for the SQL command executing on this async flow.
-/// <see cref="SqlCommands"/> and <see cref="AdoCommands"/> set them for one call. <see cref="LoggingDbCommand"/> reads them.
+/// The repository sets them for one call. <see cref="LoggingDbCommand"/> reads them.
 /// </summary>
 internal static class SqlLog
 {
@@ -46,19 +48,20 @@ internal static class SqlLog
     /// </summary>
     public static IDisposable Describe(
         string? message,
-        string method,
-        string file,
-        int line,
-        IEnumerable<string>? redact = null)
+        IEnumerable<string>? redact = null,
+        [CallerMemberName] string? method = null,
+        [CallerFilePath] string? file = null,
+        [CallerLineNumber] int line = 0)
     {
         State? previous = current.Value;
-        current.Value = new State(message, method, file, line, RedactedNames(redact));
+        current.Value = new State(message, method ?? string.Empty, file ?? string.Empty, line, RedactedNames(redact));
         return new Scope(previous);
     }
 
     private static HashSet<string> RedactedNames(IEnumerable<string>? redact)
     {
         HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+
         if (redact is null)
         {
             return names;
@@ -87,12 +90,8 @@ internal static class SqlLog
             : parameterName;
     }
 
-    internal readonly record struct CallSite(string Method, string File, int Line);
-
-    private sealed record State(string? Message, string Method, string File, int Line, HashSet<string> Redacted);
-
-    private sealed class Scope(State? previous) : IDisposable
-    {
-        public void Dispose() => current.Value = previous;
-    }
+    /// <summary>
+    /// Restores the description captured before the current scope.
+    /// </summary>
+    internal static void Restore(State? previous) => current.Value = previous;
 }

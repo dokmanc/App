@@ -62,7 +62,7 @@
 @if (Model.ActiveFilters.Count > 0)
 {
     <div class="d-flex flex-wrap gap-2 mb-3">
-        @foreach (LogsModel.ActiveLogFilter filter in Model.ActiveFilters)
+        @foreach (ActiveLogFilter filter in Model.ActiveFilters)
         {
             <span class="log-filter-pill">
                 <span class="logElement">@filter.Label:</span>
@@ -164,7 +164,7 @@ else
                                 {
                                     <details class="log-id-group">
                                         <summary>Request Scope</summary>
-                                        @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Scope)
+                                        @foreach (Definition field in LogPropertyFilters.Scope)
                                         {
                                             if (LogPropertyFilters.Value(entry, field) is string scopeValue && !string.IsNullOrWhiteSpace(scopeValue))
                                             {
@@ -181,7 +181,7 @@ else
                                 {
                                     <details class="log-id-group">
                                         <summary>Request Route</summary>
-                                        @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Route)
+                                        @foreach (Definition field in LogPropertyFilters.Route)
                                         {
                                             if (LogPropertyFilters.Value(entry, field) is string routeValue && !string.IsNullOrWhiteSpace(routeValue))
                                             {

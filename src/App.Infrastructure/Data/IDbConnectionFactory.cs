@@ -1,4 +1,4 @@
-using System.Data;
+using System.Data.Common;
 
 namespace App.Infrastructure.Data;
 
@@ -8,5 +8,5 @@ public interface IDbConnectionFactory
 
     string Provider { get; }
 
-    Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default);
+    Task<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default);
 }

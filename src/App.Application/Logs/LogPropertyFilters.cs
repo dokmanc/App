@@ -16,8 +16,6 @@ public static class LogPropertyFilters
     private static readonly Definition actionName = new("actionName", "ActionName");
     private static readonly Definition requestPath = new("requestPath", "RequestPath");
 
-    public sealed record Definition(string QueryName, string Label);
-
     /// <summary>The browser session, then one connection, then the request, its trace, and its span.</summary>
     public static IReadOnlyList<Definition> Scope { get; } = [sessionId, connectionId, requestId, traceId, spanId];
 

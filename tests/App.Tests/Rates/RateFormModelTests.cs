@@ -113,17 +113,15 @@ public class RateFormModelTests
     [Fact]
     public void RateListResult_FactoryMethods_ExposeStatusAndFailureValues()
     {
-        RatePage page = new([new Rate("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10))], 1);
+        IReadOnlyList<Rate> rates = [new Rate("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10))];
 
-        RateListResult fromPage = RateListResult.From(page);
+        RateListResult fromRates = RateListResult.From(rates);
         RateListResult failed = RateListResult.Failed("Broken");
 
-        Assert.Equal(page.Rates, fromPage.Rates);
-        Assert.Equal(page.UnkeyedRows, fromPage.UnkeyedRows);
-        Assert.Null(fromPage.Error);
+        Assert.Equal(rates, fromRates.Rates);
+        Assert.Null(fromRates.Error);
         Assert.Equal("Broken", failed.Error);
         Assert.Empty(failed.Rates);
-        Assert.Equal(0, failed.UnkeyedRows);
     }
 
     [Fact]

@@ -68,12 +68,4 @@ public class LogViewerServiceTests
             new RequestScope(SessionId: null, ConnectionId: null, requestId, traceId, SpanId: null),
             new RequestRoute(actionId, ActionName: null, RequestPath: null),
             Extras: new Dictionary<string, string>());
-
-    private sealed class StubReader(IReadOnlyList<LogEntryDto> entries) : ILogReader
-    {
-        public IReadOnlyList<LogFileDto> ListFiles() => [];
-
-        public Task<IReadOnlyList<LogEntryDto>> ReadAsync(string fileName, CancellationToken cancellationToken = default) =>
-            Task.FromResult(entries);
-    }
 }

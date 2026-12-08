@@ -1,11 +1,10 @@
-using App.Application.Rates;
 using App.Domain;
 
 namespace App.Application.Abstractions;
 
 public interface IRateRepository
 {
-    Task<RatePage> ListAsync(string? nameFilter, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Rate>> ListAsync(string? nameFilter, CancellationToken cancellationToken = default);
 
     /// <summary>The row and the version it was read at, or null when it is gone.</summary>
     Task<RateSnapshot?> FindAsync(RateKey key, CancellationToken cancellationToken = default);

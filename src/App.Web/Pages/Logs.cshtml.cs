@@ -151,20 +151,18 @@ public class LogsModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? RequestPath { get; set; }
 
-    public sealed record ActiveLogFilter(string Label, string Value, string QueryName);
-
     public IReadOnlyList<ActiveLogFilter> ActiveFilters
     {
         get
         {
             List<ActiveLogFilter> filters = [];
 
-            foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.Scope)
+            foreach (Definition definition in LogPropertyFilters.Scope)
             {
                 AddActiveFilter(filters, definition.Label, PageValue(definition.QueryName), definition.QueryName);
             }
 
-            foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.Route)
+            foreach (Definition definition in LogPropertyFilters.Route)
             {
                 AddActiveFilter(filters, definition.Label, PageValue(definition.QueryName), definition.QueryName);
             }
@@ -257,7 +255,7 @@ public class LogsModel : PageModel
     {
         Dictionary<string, string> filters = new(StringComparer.Ordinal);
 
-        foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
+        foreach (Definition definition in LogPropertyFilters.All)
         {
             string? value = FilterValue(definition.QueryName);
 

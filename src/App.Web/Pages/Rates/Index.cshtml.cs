@@ -56,11 +56,6 @@ public class IndexModel : PageModel
     public IReadOnlyList<Rate> Rates { get; private set; } = [];
 
     /// <summary>
-    /// Gets or sets the unkeyed rows used for page input and rendering state.
-    /// </summary>
-    public int UnkeyedRows { get; private set; }
-
-    /// <summary>
     /// Gets or sets the load error used for page input and rendering state.
     /// </summary>
     public string? LoadError { get; private set; }
@@ -312,7 +307,6 @@ public class IndexModel : PageModel
         RateListResult result = await this.rateService.GetRatesAsync(Search, cancellationToken);
 
         Rates = result.Rates;
-        UnkeyedRows = result.UnkeyedRows;
         LoadError = result.Error;
     }
 }

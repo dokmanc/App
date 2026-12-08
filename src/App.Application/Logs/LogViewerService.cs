@@ -68,7 +68,7 @@ public sealed class LogViewerService : ILogViewerService
                 .ToList();
         }
 
-        foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
+        foreach (Definition definition in LogPropertyFilters.All)
         {
             if (extraFilters is null ||
                 !extraFilters.TryGetValue(definition.QueryName, out string? expected) ||

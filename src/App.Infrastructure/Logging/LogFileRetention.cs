@@ -126,11 +126,4 @@ public static class LogFileRetention
 
         return string.Compare(left.FileName, right.FileName, StringComparison.OrdinalIgnoreCase);
     }
-
-    private sealed record LogFileSize(
-        string Path,
-        string FileName,
-        long Length,
-        DateTime CreatedLocal,
-        int Sequence);
 }

@@ -1,4 +1,4 @@
-using System.Data;
+using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 
@@ -39,7 +39,7 @@ public sealed class SqlServerConnectionFactory : IDbConnectionFactory
     /// <summary>
     /// Opens a database connection for the configured store.
     /// </summary>
-    public async Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
+    public async Task<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(this.connectionString))
         {

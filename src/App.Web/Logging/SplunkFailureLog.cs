@@ -91,7 +91,7 @@ internal static class SplunkFailureLog
     /// </summary>
     /// <param name="detail">The detail parameter.</param>
     /// <param name="exception">Exception associated with the operation, when available.</param>
-    private static void Write(string detail, Exception? exception)
+    internal static void Write(string detail, Exception? exception)
     {
         if (Interlocked.CompareExchange(ref writing, 1, 0) != 0)
         {
@@ -133,30 +133,6 @@ internal static class SplunkFailureLog
         finally
         {
             Interlocked.Exchange(ref writing, 0);
-        }
-    }
-
-    /// <summary>
-    /// Bridges Serilog sink failures into the application failure logger.
-    /// </summary>
-    private sealed class Listener : ILoggingFailureListener
-    {
-        /// <summary>
-        /// Handles sink failure callbacks and forwards details to fallback logging.
-        /// </summary>
-        /// <param name="sender">The sender parameter.</param>
-        /// <param name="kind">The kind parameter.</param>
-        /// <param name="message">The message parameter.</param>
-        /// <param name="events">The events parameter.</param>
-        /// <param name="exception">Exception associated with the operation, when available.</param>
-        public void OnLoggingFailed(
-            object sender,
-            LoggingFailureKind kind,
-            string message,
-            IReadOnlyCollection<LogEvent>? events,
-            Exception? exception)
-        {
-            Write(exception?.Message ?? message, exception);
         }
     }
 }

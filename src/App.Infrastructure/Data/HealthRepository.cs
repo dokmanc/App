@@ -1,7 +1,11 @@
+using System.Data;
 using System.Data.Common;
+using System.Globalization;
 using App.Application.Abstractions;
+using App.Application.Logging;
 using App.Domain;
-using Dapper;                               //comment in and out depending on whether we are toggling Dapper or ADO for the health probe.  Dapper is the default, but ADO is kept so it can be restored if needed.
+using Microsoft.Extensions.Logging;
+
 namespace App.Infrastructure.Data;
 
 /// <summary>
@@ -10,17 +14,18 @@ namespace App.Infrastructure.Data;
 public sealed class HealthRepository : IHealthRepository
 {
     private readonly IReadOnlyList<IDbConnectionFactory> factories;
-    private readonly ISqlScriptReader sql;
+    private readonly ISqlScriptReader sqlScriptReader;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HealthRepository"/> class.
     /// </summary>
     public HealthRepository(
         IReadOnlyList<IDbConnectionFactory> factories,
-        ISqlScriptReader sql)
+        ISqlScriptReader sqlScriptReader,
+        ILogger<HealthRepository> logger)
     {
         this.factories = factories;
-        this.sql = sql;
+        this.sqlScriptReader = sqlScriptReader;
     }
 
     /// <summary>
@@ -46,26 +51,20 @@ public sealed class HealthRepository : IHealthRepository
 
         try
         {
-            string probeSql = this.sql.Read(factory.StoreName, SqlScripts.HealthProbe);
-            using System.Data.IDbConnection connection = await factory.OpenConnectionAsync(cancellationToken);
+            string probeSql = this.sqlScriptReader.Read(factory.StoreName, SqlScripts.HealthProbe);
+            await using DbConnection connection = await factory.OpenConnectionAsync(cancellationToken);
 
-            // Dapper version, kept so it can be restored:
-            int result = await connection.ExecuteScalarAsync<int>(
-                new CommandDefinition(probeSql, new { probe = 1 }, cancellationToken: cancellationToken),
-                "Health probe");
+            int result;
 
-            //int result = await connection.ExecuteScalarAsync<int>(
-            //    probeSql,
-            //    "Health probe",
-            //    cancellationToken,
-            //    command =>
-            //    {
-            //        DbParameter parameter = command.CreateParameter();
-            //        parameter.ParameterName = "probe";
-            //        parameter.Value = 1;
-            //        command.Parameters.Add(parameter);
-            //    },
-            //    redact: ["probe"]);
+            using (SqlLog.Describe("Health probe", redact: ["probe"]))
+            {
+                await using DbCommand command = connection.CreateCommand();
+                command.CommandText = probeSql;
+                command.AddParameter("probe", 1, DbType.Int32);
+
+                object? value = await command.ExecuteScalarAsync(cancellationToken);
+                result = Convert.ToInt32(value, CultureInfo.InvariantCulture);
+            }
 
             bool reachable = result == 1;
 
@@ -81,3 +80,4 @@ public sealed class HealthRepository : IHealthRepository
         }
     }
 }
+

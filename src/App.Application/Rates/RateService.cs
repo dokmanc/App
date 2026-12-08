@@ -54,8 +54,8 @@ public sealed class RateService : IRateService
     {
         try
         {
-            RatePage page = await this.repository.ListAsync(Normalize(nameFilter), cancellationToken);
-            return RateListResult.From(page);
+            IReadOnlyList<Rate> rates = await this.repository.ListAsync(Normalize(nameFilter), cancellationToken);
+            return RateListResult.From(rates);
         }
         catch (Exception ex)
         {

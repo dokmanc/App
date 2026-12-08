@@ -123,13 +123,6 @@ else
     </div>
 }
 
-@if (Model.UnkeyedRows > 0)
-{
-    <p class="small text-muted mt-2">
-        @Model.UnkeyedRows row(s) are missing a rate name or effective date and cannot be shown or edited.
-    </p>
-}
-
 <div class="modal fade"
      id="rate-modal"
      tabindex="-1"
