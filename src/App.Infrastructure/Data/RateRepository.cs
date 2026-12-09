@@ -51,17 +51,16 @@ public sealed class RateRepository : IRateRepository
         await using DbCommand command = connection.CreateCommand();
         command.CommandText = sql;
         command.AddParameter("nameFilter", nameFilter, DbType.String);
-
+     
         await using DbDataReader reader = await command.ExecuteReaderAsync(
             "Query to get a list of Rates",
             cancellationToken);
 
-        SqlRow row = new(reader);
         List<RateRow> rows = [];
 
         while (await reader.ReadAsync(cancellationToken))
         {
-            rows.Add(ReadRateRow(row));
+            rows.Add(ReadRateRow(reader));
         }
 
         return rows.ConvertAll(rateRow => rateRow.ToRate());
@@ -85,14 +84,12 @@ public sealed class RateRepository : IRateRepository
             "Querying Rates",
             cancellationToken);
 
-        SqlRow row = new(reader);
-
         if (!await reader.ReadAsync(cancellationToken))
         {
             return null;
         }
 
-        return ReadRateRow(row).ToSnapshot();
+        return ReadRateRow(reader).ToSnapshot();
     }
 
     /// <summary>
@@ -228,14 +225,14 @@ public sealed class RateRepository : IRateRepository
     /// <summary>
     /// Maps one result row onto the rate query shape.
     /// </summary>
-    private static RateRow ReadRateRow(SqlRow row) =>
+    private static RateRow ReadRateRow(DbDataReader reader) =>
         new()
         {
-            Name = row.GetString("Name"),
-            Amount = row.Get<decimal>("Amount"),
-            EffectiveDate = row.Get<DateTime>("EffectiveDate"),
-            CancelDate = row.Get<DateTime>("CancelDate"),
-            UpdatedAt = row.Get<DateTime>("UpdatedAt")
+            Name = reader.GetString("Name"),
+            Amount = reader.Get<decimal>("Amount"),
+            EffectiveDate = reader.Get<DateTime>("EffectiveDate"),
+            CancelDate = reader.Get<DateTime>("CancelDate"),
+            UpdatedAt = reader.Get<DateTime>("UpdatedAt")
         };
 
     /// <summary>
