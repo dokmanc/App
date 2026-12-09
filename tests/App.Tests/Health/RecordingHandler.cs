@@ -15,6 +15,6 @@ internal sealed class RecordingHandler(Func<HttpRequestMessage, HttpResponseMess
     {
         this.Calls++;
         this.LastRequest = request;
-        return Task.FromResult(this.    (request));
+        return Task.FromResult(this.respond(request));
     }
 }

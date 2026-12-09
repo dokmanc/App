@@ -15,7 +15,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Serilog.AspNetCore" Version="11.0.0" />
+    <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageReference Include="Serilog.Sinks.Map" Version="2.0.0" />
     <PackageReference Include="Serilog.Sinks.Splunk" Version="5.2.0" />
   </ItemGroup>
@@ -23,6 +23,10 @@
   <ItemGroup>
     <UpToDateCheckInput Include="$(SolutionBuildStampFile)" />
     <UpToDateCheckInput Include="..\App.Infrastructure\sql\**\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\lib\" />
   </ItemGroup>
 
   <PropertyGroup>
