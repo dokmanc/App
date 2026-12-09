@@ -12,11 +12,11 @@ namespace App.Web.Logging;
 /// </summary>
 internal static class SplunkFailureLog
 {
-    private static readonly TimeSpan RepeatWindow = TimeSpan.FromMinutes(1);
-    private static readonly object Gate = new();
-    private static readonly ITextFormatter Formatter = new ExcludingLogPropertiesJsonFormatter([]);
-    private static readonly MessageTemplate Template = new MessageTemplateParser().Parse("Splunk event collector failed: {FailureDetail}");
-    private static readonly Listener FailureListener = new();
+    private static readonly TimeSpan repeatWindow = TimeSpan.FromMinutes(1);
+    private static readonly Lock gate = new();
+    private static readonly ITextFormatter formatter = new ExcludingLogPropertiesJsonFormatter([]);
+    private static readonly MessageTemplate template = new MessageTemplateParser().Parse("Splunk event collector failed: {FailureDetail}");
+    private static readonly Listener failureListener = new();
 
     private static LogFileRoller? roller;
     private static string? directory;
@@ -27,7 +27,7 @@ internal static class SplunkFailureLog
     /// <summary>
     /// Gets the sink listener used by this component.
     /// </summary>
-    public static ILoggingFailureListener SinkListener => FailureListener;
+    public static ILoggingFailureListener SinkListener => failureListener;
 
     /// <summary>
     /// Attaches log-file diagnostics to Splunk sink failure callbacks.
@@ -38,7 +38,7 @@ internal static class SplunkFailureLog
     {
         ArgumentNullException.ThrowIfNull(logFileRoller);
 
-        lock (Gate)
+        lock (gate)
         {
             roller = logFileRoller;
             directory = logDirectory;
@@ -51,7 +51,7 @@ internal static class SplunkFailureLog
     /// </summary>
     public static void Close()
     {
-        lock (Gate)
+        lock (gate)
         {
             SelfLog.Disable();
             roller = null;
@@ -103,10 +103,10 @@ internal static class SplunkFailureLog
             LogFileRoller? currentRoller;
             string? currentDirectory;
 
-            lock (Gate)
+            lock (gate)
             {
                 if (roller is null || directory is null ||
-                    (detail == lastDetail && DateTime.UtcNow - lastWrittenUtc < RepeatWindow))
+                    (detail == lastDetail && DateTime.UtcNow - lastWrittenUtc < repeatWindow))
                 {
                     return;
                 }
@@ -118,12 +118,12 @@ internal static class SplunkFailureLog
             }
 
             LogEventProperty detailProperty = new("FailureDetail", new ScalarValue(detail));
-            LogEvent logEvent = new(DateTimeOffset.Now, LogEventLevel.Error, exception, Template, [detailProperty]);
+            LogEvent logEvent = new(DateTimeOffset.Now, LogEventLevel.Error, exception, template, [detailProperty]);
             string path = Path.Combine(currentDirectory, currentRoller.ResolveKey(DateTime.Now));
 
             using FileStream stream = new(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
             using StreamWriter writer = new(stream);
-            Formatter.Format(logEvent, writer);
+            formatter.Format(logEvent, writer);
             writer.Flush();
         }
         catch (Exception)

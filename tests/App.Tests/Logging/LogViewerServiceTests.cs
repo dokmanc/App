@@ -1,4 +1,3 @@
-using App.Application.Abstractions;
 using App.Application.Logging;
 using App.Application.Logs;
 

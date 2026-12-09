@@ -13,8 +13,8 @@ public class RateServiceTests
     {
         IReadOnlyList<Rate> rates =
         [
-            new Rate("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 20)),
-            new Rate("Beta", 12m, new DateOnly(2026, 2, 1), new DateOnly(2026, 2, 15))
+            new ("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 20)),
+            new ("Beta", 12m, new DateOnly(2026, 2, 1), new DateOnly(2026, 2, 15))
         ];
         StubRateRepository repository = new() { Rates = rates };
         RateService service = CreateService(repository);

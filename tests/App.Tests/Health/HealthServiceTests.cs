@@ -1,4 +1,3 @@
-using App.Application.Abstractions;
 using App.Application.Health;
 using App.Domain;
 using Microsoft.Extensions.Logging.Abstractions;

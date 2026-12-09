@@ -1,5 +1,4 @@
 @page
-@using System.Collections.Generic
 @using App.Application.Logging
 @using App.Application.Logs
 @model LogsModel
@@ -24,7 +23,7 @@
         <select asp-for="LogFile" asp-items="Model.FileOptions" class="form-select"></select>
     </div>
     <div class="col-auto">
-        <label for="Level" class="form-label">Level or Higher</label>
+        <label asp-for="Level" class="form-label"></label>
         <log-level-picker asp-for="Level"/>
     </div>
     <div class="col-auto">
@@ -108,7 +107,7 @@ else
             @foreach (LogEntryDto entry in Model.Entries)
             {                        
                 <tr>
-                    <td class="table-col-fit">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12h)</td>
+                    <td class="table-col-fit">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12H)</td>
                     <td class="table-col-fit">
                         <log-level-pill level="@entry.Level" />
                     </td>
@@ -166,7 +165,7 @@ else
                                         <summary>Request Scope</summary>
                                         @foreach (Definition field in LogPropertyFilters.Scope)
                                         {
-                                            if (LogPropertyFilters.Value(entry, field) is string scopeValue && !string.IsNullOrWhiteSpace(scopeValue))
+                                            if (LogPropertyFilters.Value(entry, field) is { } scopeValue && !string.IsNullOrWhiteSpace(scopeValue))
                                             {
                                                 <div>
                                                     <span class="logElement">@field.Label:</span>
@@ -183,7 +182,7 @@ else
                                         <summary>Request Route</summary>
                                         @foreach (Definition field in LogPropertyFilters.Route)
                                         {
-                                            if (LogPropertyFilters.Value(entry, field) is string routeValue && !string.IsNullOrWhiteSpace(routeValue))
+                                            if (LogPropertyFilters.Value(entry, field) is { } routeValue && !string.IsNullOrWhiteSpace(routeValue))
                                             {
                                                 <div>
                                                     <span class="logElement">@field.Label:</span>
@@ -211,7 +210,7 @@ else
                                                 <span class="logElement">Location:</span>
                                                 @(HasCallerText(caller!.Method) ? caller.Method : "unknown")
                                                 at
-                                                @if (CallerFileName(caller.File) is string fileName)
+                                                @if (CallerFileName(caller.File) is { } fileName)
                                                 {
                                                     string linkText = caller.Line is > 0 ? $"{fileName}:{caller.Line}" : fileName;
                                                     if (Model.SourceUrl(entry) is { } sourceUrl)

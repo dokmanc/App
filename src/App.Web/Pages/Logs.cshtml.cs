@@ -101,6 +101,7 @@ public class LogsModel : PageModel
     /// Gets or sets the selected log severity level filter used for page input and rendering state.
     /// </summary>
     [BindProperty(SupportsGet = true)]
+    [Display(Name = "Level or Higher")]
     public string? Level { get; set; } = nameof(LogSeverity.Verbose);
 
     /// <summary>
@@ -179,7 +180,7 @@ public class LogsModel : PageModel
     public string? Q { get; set; }
 
     /// <summary>
-    /// Gets or sets the logfiles used by this logs page model used for page input and rendering state.
+    /// Gets or sets the <see cref="LogFiles"/> used by this logs page model used for page input and rendering state.
     /// </summary>
     public IReadOnlyList<LogFileDto> LogFiles { get; private set; } = [];
 
@@ -339,8 +340,8 @@ public class LogsModel : PageModel
 
         foreach (KeyValuePair<string, string?> pair in values)
         {
-            if (pair.Value is string value && !string.IsNullOrWhiteSpace(value))
-            {
+            if (pair.Value is { } value && !string.IsNullOrWhiteSpace(value))
+            {   
                 route[pair.Key] = value;
             }
         }
@@ -422,7 +423,7 @@ public class LogsModel : PageModel
         string? revision = CommitSha.IsSha(entry.Commit) ? entry.Commit : "master";
         string url = this.repositoryRoot.TrimEnd('/') + "/blob/" + revision + "/" + path;
 
-        if (entry.Caller?.Line is { } line && line > 0)
+        if (entry.Caller?.Line is { } line and > 0)
         {
             url += "#L" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }

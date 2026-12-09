@@ -9,7 +9,7 @@ namespace App.Web.Validation;
 /// Applies the cancel-date rules from <see cref="RateRules"/> on the server and
 /// emits the boundaries the browser needs so the client check stays generic.
 /// </summary>
-[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Property)]
 public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelValidator
 {
     private const string Rule = "data-val-ratecancel";

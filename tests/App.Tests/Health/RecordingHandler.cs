@@ -2,14 +2,10 @@ using System.Net;
 
 namespace App.Tests.Health;
 
-internal sealed class RecordingHandler : HttpMessageHandler
+internal sealed class RecordingHandler(Func<HttpRequestMessage, HttpResponseMessage>? respond = null)
+    : HttpMessageHandler
 {
-    private readonly Func<HttpRequestMessage, HttpResponseMessage> respond;
-
-    public RecordingHandler(Func<HttpRequestMessage, HttpResponseMessage>? respond = null)
-    {
-        this.respond = respond ?? (_ => new HttpResponseMessage(HttpStatusCode.OK));
-    }
+    private readonly Func<HttpRequestMessage, HttpResponseMessage> respond = respond ?? (_ => new HttpResponseMessage(HttpStatusCode.OK));
 
     public int Calls { get; private set; }
 
@@ -19,6 +15,6 @@ internal sealed class RecordingHandler : HttpMessageHandler
     {
         this.Calls++;
         this.LastRequest = request;
-        return Task.FromResult(this.respond(request));
+        return Task.FromResult(this.    (request));
     }
 }

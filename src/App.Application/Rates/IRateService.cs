@@ -14,14 +14,19 @@ public interface IRateService
 
     Task<RateSaveResult> CreateAsync(Rate rate, CancellationToken cancellationToken = default);
 
-    /// <param name="expected">The expected parameter.</param>
+    /// <param name="originalKey">The key of the row being updated.</param>
+    /// <param name="rate">The values to write.</param>
+    /// <param name="expected">The version the row must still have.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
     Task<RateSaveResult> UpdateAsync(
         RateKey originalKey,
         Rate rate,
         RateVersion expected,
         CancellationToken cancellationToken = default);
 
-    /// <param name="expected">The expected parameter.</param>
+    /// <param name="key">The key of the row to delete.</param>
+    /// <param name="expected">The version the row must still have.</param>
+    /// <param name="cancellationToken">A token that cancels the operation.</param>
     Task<RateSaveResult> DeleteAsync(
         RateKey key,
         RateVersion expected,

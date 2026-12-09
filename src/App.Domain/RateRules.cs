@@ -87,7 +87,7 @@ public static class RateRules
         DateOnly cancelDate,
         DateOnly today)
     {
-        List<RateRuleViolation> violations = new List<RateRuleViolation>();
+        List<RateRuleViolation> violations = [];
 
         if (!IsEffectiveDateAllowed(effectiveDate))
         {

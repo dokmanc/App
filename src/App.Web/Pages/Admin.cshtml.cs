@@ -19,7 +19,6 @@ public class AdminModel : PageModel
 {
     private readonly LoggingLevelSwitch levelSwitch;
     private readonly BuildInfo buildInfo;
-    private readonly string? repositoryRoot;
     private readonly IHealthService healthService;
     private readonly ISplunkHealthCheck splunkHealthCheck;
 
@@ -35,7 +34,7 @@ public class AdminModel : PageModel
     {
         this.levelSwitch = levelSwitch;
         this.buildInfo = buildInfo;
-        this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
+        this.CommitUrl = logFileOptions.Value.RepositoryRoot;
         this.healthService = healthService;
         this.splunkHealthCheck = splunkHealthCheck;
     }
@@ -68,12 +67,12 @@ public class AdminModel : PageModel
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(this.repositoryRoot) || !CommitSha.IsSha(Commit))
+            if (string.IsNullOrWhiteSpace(field) || !CommitSha.IsSha(Commit))
             {
                 return null;
             }
 
-            return this.repositoryRoot.TrimEnd('/') + "/tree/" + Commit;
+            return field.TrimEnd('/') + "/tree/" + Commit;
         }
     }
 

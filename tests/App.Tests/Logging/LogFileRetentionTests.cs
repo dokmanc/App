@@ -14,7 +14,7 @@ public class LogFileRetentionTests
 
         try
         {
-            string oldest = Path.Combine(directory, LogFileNames.Create(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Local), 0));
+            string oldest = Path.Combine(directory, LogFileNames.Create(new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Local)));
             string middle = Path.Combine(directory, LogFileNames.Create(new DateTime(2026, 1, 1, 12, 5, 0, DateTimeKind.Local), 1));
             string newest = Path.Combine(directory, LogFileNames.Create(new DateTime(2026, 1, 1, 12, 10, 0, DateTimeKind.Local), 2));
 

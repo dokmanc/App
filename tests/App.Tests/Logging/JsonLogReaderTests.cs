@@ -1,5 +1,4 @@
 using System.Text;
-using Microsoft.Extensions.Options;
 using Serilog.Events;
 using Serilog.Formatting.Json;
 using Serilog.Parsing;
@@ -18,10 +17,11 @@ public class JsonLogReaderTests
 
         try
         {
-            DateTimeOffset timestamp = new DateTimeOffset(2026, 10, 17, 11, 13, 0, TimeSpan.FromHours(-4));
+            DateTimeOffset timestamp = new (2026, 10, 17, 11, 13, 0, TimeSpan.FromHours(-4));
             const string sql = "select \"id\"\r\nfrom t";
-            InvalidOperationException exception = new InvalidOperationException("bad \"thing\"");
-            LogEvent logEvent = new LogEvent(
+            InvalidOperationException exception = new("bad \"thing\"");
+
+            LogEvent logEvent = new (
                 timestamp,
                 LogEventLevel.Error,
                 exception,
@@ -49,11 +49,12 @@ public class JsonLogReaderTests
                     new LogEventProperty("State", new ScalarValue("Executed {Sql}"))
                 ]);
 
-            StringWriter buffer = new StringWriter();
+            StringWriter buffer = new ();
             new JsonFormatter(renderMessage: true).Format(logEvent, buffer);
             string formatted = buffer.ToString();
 
             string fileName = LogFileNames.Create(new DateTime(2026, 10, 17, 11, 13, 45, DateTimeKind.Local));
+
             await File.WriteAllTextAsync(
                 Path.Combine(directory, fileName),
                 formatted + "not-json" + Environment.NewLine + Environment.NewLine,
@@ -61,7 +62,7 @@ public class JsonLogReaderTests
 
             Assert.Contains("\"Extra\":\"kept-in-file\"", formatted, StringComparison.Ordinal);
 
-            JsonLogReader reader = new JsonLogReader(new LogFileOptionsStub(new LogFileOptions { Directory = directory }));
+            JsonLogReader reader = new (new LogFileOptionsStub(new LogFileOptions { Directory = directory }));
             IReadOnlyList<LogEntryDto> entries = await reader.ReadAsync(fileName);
 
             LogEntryDto entry = Assert.Single(entries);
@@ -119,7 +120,7 @@ public class JsonLogReaderTests
             string fileName = LogFileNames.Create(new DateTime(2026, 10, 17, 20, 28, 58, DateTimeKind.Local));
             await File.WriteAllTextAsync(Path.Combine(directory, fileName), line + Environment.NewLine, Encoding.UTF8);
 
-            JsonLogReader reader = new JsonLogReader(new LogFileOptionsStub(new LogFileOptions { Directory = directory }));
+            JsonLogReader reader = new(new LogFileOptionsStub(new LogFileOptions { Directory = directory }));
             LogEntryDto entry = Assert.Single(await reader.ReadAsync(fileName));
 
             Assert.Equal("trace-root", entry.Scope.TraceId);

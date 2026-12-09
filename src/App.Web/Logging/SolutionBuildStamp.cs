@@ -56,6 +56,7 @@ internal static class SolutionBuildStamp
             return false;
         }
 
+        // The byte-order mark is not whitespace, so Trim() leaves it in place.
         string text = File.ReadAllText(path).Trim().Trim('\uFEFF');
 
         if (DateTimeOffset.TryParse(

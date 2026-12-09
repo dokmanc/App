@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Logging;
-
 namespace App.Tests.Logging;
 
 internal sealed class NullScope : IDisposable

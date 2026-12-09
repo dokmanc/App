@@ -1,4 +1,5 @@
 @page
+@using System.Globalization
 @using App.Domain
 @model AdminModel
 @{
@@ -50,7 +51,7 @@
     <dd class="col-sm-9">
         @if (Model.LastBuildUtc is { } lastBuild && Model.LastBuildDisplay is { } lastBuildDisplay)
         {
-            <time datetime="@lastBuild.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ")">@lastBuildDisplay</time>
+            <time datetime="@lastBuild.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)">@lastBuildDisplay</time>
         }
         else
         {

@@ -14,7 +14,7 @@ public class RateFormModelTests
         DateOnly effectDate = new(2026, 1, 10);
         DateOnly cancelDate = new(2026, 2, 10);
         Rate rate = new("Alpha", 12.50m, effectDate, cancelDate);
-        RateSnapshot snapshot = new RateSnapshot(rate, RateVersion.Stamp(new DateTimeOffset(2026, 1, 15, 8, 0, 0, TimeSpan.Zero)));
+        RateSnapshot snapshot = new (rate, RateVersion.Stamp(new DateTimeOffset(2026, 1, 15, 8, 0, 0, TimeSpan.Zero)));
 
         RateFormModel model = RateFormModel.FromSnapshot(snapshot);
 
@@ -87,7 +87,7 @@ public class RateFormModelTests
         });
 
         Assert.NotNull(result);
-        Assert.Equal(RateRules.CancelAfterEffectiveMessage, result!.ErrorMessage);
+        Assert.Equal(RateRules.CancelAfterEffectiveMessage, result.ErrorMessage);
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class RateFormModelTests
     [Fact]
     public void RateListResult_FactoryMethods_ExposeStatusAndFailureValues()
     {
-        IReadOnlyList<Rate> rates = [new Rate("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10))];
+        IReadOnlyList<Rate> rates = [new ("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10))];
 
         RateListResult fromRates = RateListResult.From(rates);
         RateListResult failed = RateListResult.Failed("Broken");
@@ -135,7 +135,7 @@ public class RateFormModelTests
 
         Assert.Equal(RateSaveStatus.Invalid, invalid.Status);
         Assert.Equal([violation], invalid.Violations);
-        Assert.True(invalid.IsStale is false);
+        Assert.False(invalid.IsStale);
         Assert.Equal(RateSaveStatus.Conflict, conflict.Status);
         Assert.True(conflict.IsStale);
         Assert.Equal(RateSaveStatus.Missing, missing.Status);

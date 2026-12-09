@@ -18,7 +18,7 @@ public class FileSqlScriptReaderTests
             const string original = "select * from rate;";
             File.WriteAllText(path, original);
 
-            SqlFileOptions sqlFileOptions = new SqlFileOptions { Directory = root };
+            SqlFileOptions sqlFileOptions = new() { Directory = root };
             FileSqlScriptReader reader = new(Options.Create(sqlFileOptions));
 
             string first = reader.Read("sales", "GetRate");
@@ -69,9 +69,9 @@ public class FileSqlScriptReaderTests
             const string original = "select * from rate;";
             File.WriteAllText(Path.Combine(folder, "GetRate.sql"), original);
 
-            SqlFileOptions sqlFileOptions = new SqlFileOptions { Directory = root };
+            SqlFileOptions sqlFileOptions = new() { Directory = root };
             IOptions<SqlFileOptions> iOptions = Options.Create(sqlFileOptions);
-            FileSqlScriptReader reader = new FileSqlScriptReader(iOptions);
+            FileSqlScriptReader reader = new(iOptions);
 
             string forwardSlash = reader.Read("sales", "Rates/GetRate");
             string backslash = reader.Read("sales", "Rates\\GetRate");

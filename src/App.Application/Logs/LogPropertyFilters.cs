@@ -82,11 +82,8 @@ public static class LogPropertyFilters
     {
         const string prefix = "Properties.";
 
-        if (extraKey.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            return extraKey[prefix.Length..];
-        }
-
-        return extraKey;
+        return extraKey.StartsWith(prefix, StringComparison.Ordinal)
+            ? extraKey[prefix.Length..]
+            : extraKey;
     }
 }

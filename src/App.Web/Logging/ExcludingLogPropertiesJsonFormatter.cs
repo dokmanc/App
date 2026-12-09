@@ -62,16 +62,6 @@ internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
     /// </summary>
     /// <param name="logEvent">The log event parameter.</param>
     /// <returns>The value produced by the operation.</returns>
-    private bool HasExcludedProperty(LogEvent logEvent)
-    {
-        foreach (string propertyName in logEvent.Properties.Keys)
-        {
-            if (this.excludedPropertyNames.Contains(propertyName))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    private bool HasExcludedProperty(LogEvent logEvent) =>
+        logEvent.Properties.Keys.Any(name => this.excludedPropertyNames.Contains(name));
 }
