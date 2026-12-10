@@ -96,10 +96,10 @@ else
                         }
                     </td>
                     <td class="table-col-fit">
-                        <div class="btn-group btn-group-sm" role="group">
+                        <div class="d-flex gap-1">
                             @* Only the key travels: the dialog reads current values itself. *@
                             <button type="button"
-                                    class="btn btn-outline-secondary"
+                                    class="btn btn-sm btn-outline-secondary"
                                     data-bs-toggle="modal"
                                     data-bs-target="#rate-modal"
                                     data-rate-name="@rate.Name"
@@ -107,7 +107,7 @@ else
                                 Edit
                             </button>
                             <button type="button"
-                                    class="btn btn-outline-danger"
+                                    class="btn btn-sm btn-outline-danger"
                                     data-bs-toggle="modal"
                                     data-bs-target="#rate-delete-modal"
                                     data-rate-name="@rate.Name"

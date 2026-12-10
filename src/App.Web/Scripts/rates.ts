@@ -246,7 +246,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const fnFocusFirstField = (): void => {
             const name = fnField("name");
-            (name && !name.readOnly ? name : fnField("amount"))?.focus();
+
+            // A new rate starts in the name. An existing rate cannot rename, so the amount is selected.
+            if (name && !name.readOnly) {
+                name.focus();
+                return;
+            }
+
+            const amount = fnField("amount");
+
+            if (!amount) {
+                return;
+            }
+
+            amount.focus();
+            // A number input drops a selection made in the same turn as focus.
+            requestAnimationFrame(() => amount.select());
+        };
+
+        // The modal focus trap runs when the dialog finishes opening and would
+        // otherwise leave focus on the dialog itself.
+        const fnFocusWhenShown = (): void => {
+            if (!editModal.classList.contains("show")) {
+                return;
+            }
+
+            requestAnimationFrame(fnFocusFirstField);
         };
 
         // Point the escape hatch at the same rate and back to this list view,
@@ -294,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (focusAfterLoad) {
                     focusAfterLoad = false;
-                    fnFocusFirstField();
+                    fnFocusWhenShown();
                 }
             }
         });
@@ -325,8 +350,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         editModal.addEventListener("shown.bs.modal", () => {
             // Fields already present means the server reopened the dialog.
+            // A load that finished during the open animation is focused again
+            // here, after the focus trap, so a new rate still starts in the name.
             if (!focusAfterLoad) {
-                fnFocusFirstField();
+                fnFocusWhenShown();
             }
         });
 
@@ -361,9 +388,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 source.dataset.rateEffective ?? "");
         });
 
+        deleteModal.addEventListener("shown.bs.modal", () => {
+            const keepRate = deleteModal.querySelector<HTMLButtonElement>(
+                ".modal-footer button[data-bs-dismiss='modal']");
+
+            // The focus trap leaves focus on the dialog. Keep rate is the safe choice.
+            requestAnimationFrame(() => keepRate?.focus());
+        });
+
         if (deleteModal.dataset.rateOpen === "true") {
             const modal = (window as unknown as { bootstrap?: any }).bootstrap?.Modal;
             modal?.getOrCreateInstance(deleteModal).show();
         }
+    }
+
+    // The full-page New rate form has no dialog to place the cursor.
+    const standaloneName = document.querySelector<HTMLInputElement>("[data-rate-field='name']");
+
+    if (standaloneName && !standaloneName.readOnly && standaloneName.closest("#rate-modal") === null) {
+        standaloneName.focus();
     }
 });
