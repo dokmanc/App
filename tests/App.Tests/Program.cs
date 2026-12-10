@@ -8,7 +8,7 @@ public static class Program
     {
         string assemblyPath = typeof(Program).Assembly.Location;
         using AssemblyRunner runner = AssemblyRunner.WithoutAppDomain(assemblyPath);
-        using ManualResetEventSlim finished = new(false);
+        TaskCompletionSource completion = new();
         List<string> passed = [];
         List<string> failed = [];
         object gate = new();
@@ -37,7 +37,7 @@ public static class Program
             }
         };
 
-        runner.OnExecutionComplete = _ => finished.Set();
+        runner.OnExecutionComplete = _ => completion.TrySetResult();
 
         AssemblyRunnerStartOptions options = new()
         {
@@ -46,7 +46,7 @@ public static class Program
         };
 
         runner.Start(options);
-        finished.Wait();
+        completion.Task.Wait();
 
         List<string> passedNames;
         List<string> failedNames;

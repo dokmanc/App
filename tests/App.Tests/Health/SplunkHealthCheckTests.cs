@@ -75,7 +75,7 @@ public class SplunkHealthCheckTests
     [Fact]
     public async Task CheckAsync_WhenTheHostIsUnreachable_ReturnsError()
     {
-        RecordingHandler handler = new(_ => throw new HttpRequestException("No connection could be made."));
+        RecordingHandler handler = new(new HttpRequestException("No connection could be made."));
         SplunkHealthCheck check = Create(Configured(), handler);
 
         SplunkHealth result = await check.CheckAsync();
