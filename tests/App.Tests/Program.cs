@@ -8,9 +8,9 @@ public static class Program
     {
         string assemblyPath = typeof(Program).Assembly.Location;
         using AssemblyRunner runner = AssemblyRunner.WithoutAppDomain(assemblyPath);
-        using ManualResetEventSlim finished = new ManualResetEventSlim(false);
-        List<string> passed = new();
-        List<string> failed = new();
+        using ManualResetEventSlim finished = new(false);
+        List<string> passed = [];
+        List<string> failed = [];
         object gate = new();
 
         runner.OnTestPassed = result =>
@@ -39,7 +39,7 @@ public static class Program
 
         runner.OnExecutionComplete = _ => finished.Set();
 
-        AssemblyRunnerStartOptions options = new AssemblyRunnerStartOptions
+        AssemblyRunnerStartOptions options = new()
         {
             Parallel = false,
             TypesToRun = args,

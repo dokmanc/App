@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Html;
 
-namespace App.Web;
+namespace App.Web.Logging;
 
 /// <summary>
 /// Cheap SQL coloring for the Logs page. Keywords, strings, comments,

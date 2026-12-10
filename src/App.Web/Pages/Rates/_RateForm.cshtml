@@ -13,7 +13,7 @@
     <input asp-for="Name" class="form-control" autocomplete="off" maxlength="100"
            data-rate-field="name" aria-describedby="rate-name-help" readonly="@Model.IsEdit" />
     <div id="rate-name-help" class="form-text" data-rate-field="name-note" hidden="@(!Model.IsEdit)">
-        @App.Domain.RateRules.NameImmutableMessage
+        @Domain.RateRules.NameImmutableMessage
     </div>
     <span asp-validation-for="Name" class="text-danger"></span>
 </div>

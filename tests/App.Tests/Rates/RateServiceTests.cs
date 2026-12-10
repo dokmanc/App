@@ -72,7 +72,7 @@ public class RateServiceTests
     {
         StubRateRepository repository = new() { CountResult = 1 };
         RateService service = CreateService(repository);
-        Rate rate = CreateValidRate();
+        Rate rate = CreateValidRate("Alpha");
 
         RateSaveResult result = await service.CreateAsync(rate);
 
@@ -88,7 +88,7 @@ public class RateServiceTests
     {
         StubRateRepository repository = new() { CountResult = 0 };
         RateService service = CreateService(repository);
-        Rate rate = CreateValidRate();
+        Rate rate = CreateValidRate("Alpha");
 
         RateSaveResult result = await service.CreateAsync(rate);
 
@@ -179,6 +179,6 @@ public class RateServiceTests
     private static RateService CreateService(IRateRepository repository)
         => new(repository, new FixedTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero)), NullLogger<RateService>.Instance);
 
-    private static Rate CreateValidRate(string name = "Alpha") =>
+    private static Rate CreateValidRate(string name) =>
         new(name, 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10));
 }

@@ -1,25 +1,22 @@
 {
   "version": "0.2",
   "words": [
-    "appsettings",
-    "noopener",
-    "noreferrer",
-    "resharper",
-    "IValidatableObject",
-    "tabindex",
-    "labelledby",
-    "IgnoreAntiforgeryToken",
-    "UseHsts"
   ],
   "patterns": [
     {
       "name": "csharp-unicode-escape",
       "description": "C# \\uXXXX escapes, such as the U+FEFF byte-order mark.",
       "pattern": "\\\\u[0-9A-Fa-f]{4}"
+    },
+    {
+      "name": "note-marker",
+      "description": "Note comments whose markdown file name changes.",
+      "pattern": "\\{NOTE\\} unfiled/[A-Za-z0-9]+\\.md \\{EDIT\\} \\{DELETE\\}"
     }
   ],
   "ignoreRegExpList": [
-    "csharp-unicode-escape"
+    "csharp-unicode-escape",
+    "note-marker"
   ],
   "ignorePaths": [
     "**/*.cd"

@@ -2,7 +2,6 @@ using System.Data;
 using System.Data.Common;
 using System.Globalization;
 using App.Application.Abstractions;
-using App.Application.Logging;
 using App.Domain;
 using Microsoft.Extensions.Logging;
 

@@ -140,7 +140,7 @@ public sealed class SplunkHealthCheck : ISplunkHealthCheck
 
             if (root.TryGetProperty("text", out JsonElement textElement)
                 && textElement.ValueKind == JsonValueKind.String
-                && textElement.GetString() is string value
+                && textElement.GetString() is { } value
                 && !string.IsNullOrWhiteSpace(value))
             {
                 text = value.Trim();

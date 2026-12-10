@@ -43,7 +43,7 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
 
         string[]? members = validationContext.MemberName is null
             ? null
-            : new[] { validationContext.MemberName };
+            : [validationContext.MemberName];
 
         DateOnly? effectiveDate = ReadEffectiveDate(validationContext);
 
