@@ -1,6 +1,7 @@
 aftermessage
 appsettings
 ASPNETCORE
+autofocus
 describedby
 focusable
 IgnoreAntiforgeryToken

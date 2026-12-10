@@ -1,3 +1,27 @@
+const fnIsAmount = (target: EventTarget | null): target is HTMLInputElement =>
+    target instanceof HTMLInputElement && target.dataset.rateField === "amount";                                        // {NOTE} unfiled/bBTM9RxscQSn35fB1gizSk.md {EDIT} {DELETE}
+
+document.addEventListener("keydown", (event) => {
+    if (!fnIsAmount(event.target)) {
+        return;
+    }
+
+    if (event.key === "e" || event.key === "E") {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener("beforeinput", (event) => {
+    if (!fnIsAmount(event.target)) {
+        return;
+    }
+
+    // A paste can still carry an exponent. type=number would turn 1e2 into 100.
+    if (event.data && /e/i.test(event.data)) {                                                                          // {NOTE} unfiled/bHf7HgMCaCJFCqhTbRcogp.md {EDIT} {DELETE}
+        event.preventDefault();
+    }
+});
+
 document.addEventListener("DOMContentLoaded", () => {
 
     const editModal = document.getElementById("rate-modal");
@@ -343,6 +367,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             focusAfterLoad = true;
+            
             dialog.load(
                 editing ? source.dataset.rateName ?? "" : "",
                 editing ? source.dataset.rateEffective ?? "" : "");
@@ -389,6 +414,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         deleteModal.addEventListener("shown.bs.modal", () => {
+
             const keepRate = deleteModal.querySelector<HTMLButtonElement>(
                 ".modal-footer button[data-bs-dismiss='modal']");
 
