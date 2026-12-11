@@ -19,7 +19,59 @@ document.addEventListener("beforeinput", (event) => {
     // A paste can still carry an exponent. type=number would turn 1e2 into 100.
     if (event.data && /e/i.test(event.data)) {                                                                          // {NOTE} unfiled/bHf7HgMCaCJFCqhTbRcogp.md {EDIT} {DELETE}
         event.preventDefault();
+        return;
     }
+
+    // Once the amount is shown as text, the number box is no longer rejecting letters.
+    if (!event.data || event.target.type === "number") {
+        return;
+    }
+
+    const start = event.target.selectionStart ?? event.target.value.length;
+    const end = event.target.selectionEnd ?? event.target.value.length;
+    const next = event.target.value.slice(0, start) + event.data + event.target.value.slice(end);
+
+    if (!/^-?\d*(?:\.\d*)?$/.test(next)) {
+        event.preventDefault();
+    }
+});
+
+// A number input drops trailing zeros, so 12.5 cannot stay on screen as 12.50.
+// The padded text is shown after the field is left, and the number box returns on entry.
+const fnTwoDecimalAmount = (text: string): string | null => {
+    const match = /^(-?)(\d+)(?:\.(\d{0,2}))?$/.exec(text.trim());
+
+    if (!match) {
+        return null;
+    }
+
+    const digits = match[3] ?? "";
+    const fraction = digits + (digits.length === 1 ? "0" : digits.length === 0 ? "00" : "");
+
+    return `${match[1]}${match[2]}.${fraction}`;
+};
+
+const fnApplyAmountFormat = (amount: HTMLInputElement): void => {
+    const formatted = fnTwoDecimalAmount(amount.value);
+
+    if (formatted === null) {
+        return;
+    }
+
+    amount.type = "text";
+    amount.value = formatted;
+};
+
+const fnFormatAmounts = (root: ParentNode): void => {
+    root.querySelectorAll<HTMLInputElement>("[data-rate-field='amount']").forEach(fnApplyAmountFormat);
+};
+
+document.addEventListener("focusout", (event) => {
+    if (!fnIsAmount(event.target)) {
+        return;
+    }
+
+    fnApplyAmountFormat(event.target);
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -283,8 +335,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            fnApplyAmountFormat(amount);
             amount.focus();
-            // A number input drops a selection made in the same turn as focus.
+            // Selecting after the focus turn keeps the two decimal places highlighted.
             requestAnimationFrame(() => amount.select());
         };
 
@@ -340,6 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 fnUpdateFullPageLink();
+                fnFormatAmounts(editModal);
 
                 if (focusAfterLoad) {
                     focusAfterLoad = false;
@@ -428,10 +482,33 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // The full-page New rate form has no dialog to place the cursor.
-    const standaloneName = document.querySelector<HTMLInputElement>("[data-rate-field='name']");
+    fnFormatAmounts(document);
 
-    if (standaloneName && !standaloneName.readOnly && standaloneName.closest("#rate-modal") === null) {
+    // The full-page form has no dialog. A new rate starts in the name.
+    // An existing rate cannot rename, so the amount is selected, as in the modal.
+    const fnStandaloneField = (fieldName: string): HTMLInputElement | null => {
+        const fields = document.querySelectorAll<HTMLInputElement>(`[data-rate-field="${fieldName}"]`);
+
+        for (const field of fields) {
+            if (field.closest("#rate-modal") === null) {
+                return field;
+            }
+        }
+
+        return null;
+    };
+
+    const standaloneName = fnStandaloneField("name");
+
+    if (standaloneName && !standaloneName.readOnly) {
         standaloneName.focus();
+    } else if (standaloneName) {
+        const standaloneAmount = fnStandaloneField("amount");
+
+        if (standaloneAmount) {
+            fnApplyAmountFormat(standaloneAmount);
+            standaloneAmount.focus();
+            requestAnimationFrame(() => standaloneAmount.select());
+        }
     }
 });

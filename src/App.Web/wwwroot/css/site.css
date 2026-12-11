@@ -360,3 +360,7 @@ footer {
   font-size: 1em;
 }
 
+.form-control[type="date"].is-empty:not(:focus)::-webkit-datetime-edit {
+  color: var(--bs-gray-400);
+}
+

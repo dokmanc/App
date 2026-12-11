@@ -33,6 +33,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <TypeScriptTarget>ES2025</TypeScriptTarget>
     <UserSecretsId>razorapp-web-local</UserSecretsId>
 	<enableTypeScriptNuget>true</enableTypeScriptNuget>
   </PropertyGroup>

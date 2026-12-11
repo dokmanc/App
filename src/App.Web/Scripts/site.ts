@@ -135,3 +135,11 @@ function bindScrollToTop(): void {                                              
         });
     });
 }
+
+document.addEventListener("change", (event) => {
+    const target = event.target;
+
+    if (target instanceof HTMLInputElement && target.type === "date") {
+        target.classList.toggle("is-empty", target.value === "");
+    }
+});
