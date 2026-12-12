@@ -100,8 +100,8 @@ internal static class CommandExtensions
         string? callerFile,
         int callerLine)
     {
-        LoggingDbCommand? logging = command as LoggingDbCommand;
-        logging?.SetLog(message, redact, callerMethod, callerFile, callerLine);
+        LoggingDbCommand? loggingDbCommand = command as LoggingDbCommand;
+        loggingDbCommand?.SetLog(message, redact, callerMethod, callerFile, callerLine);         // {NOTE} unfiled/936UECJz1PGDfDkS9kLyLi.md {EDIT} {DELETE}
 
         try
         {
@@ -109,7 +109,7 @@ internal static class CommandExtensions
         }
         finally
         {
-            logging?.ClearLog();
+            loggingDbCommand?.ClearLog();
         }
     }
 }

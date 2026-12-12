@@ -42,8 +42,8 @@ internal sealed class LoggingDbCommand : DbCommand
     [AllowNull]
     public override string CommandText
     {
-        get => this.dbCommand.CommandText ?? string.Empty;
-        set => this.dbCommand.CommandText = value ?? string.Empty;
+        get => this.dbCommand.CommandText;
+        set => this.dbCommand.CommandText = value;
     }
 
     public override int CommandTimeout
@@ -207,7 +207,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
         // Capture before the call so the timer starts after we have the frame,
         // and so async continuations cannot change what we attribute the SQL to.
-        CallerInfo caller = this.caller ?? CaptureCaller();
+        CallerInfo traceCallerInfo = this.caller ?? CaptureCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -217,7 +217,7 @@ internal sealed class LoggingDbCommand : DbCommand
         finally
         {
             stopwatch.Stop();
-            WriteTraceLog(stopwatch.ElapsedMilliseconds, caller);
+            WriteTraceLog(stopwatch.ElapsedMilliseconds, traceCallerInfo);
         }
     }
 
@@ -234,7 +234,7 @@ internal sealed class LoggingDbCommand : DbCommand
             return await execute();
         }
 
-        CallerInfo caller = this.caller ?? CaptureCaller();
+        CallerInfo traceCallerInfo = this.caller ?? CaptureCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -244,7 +244,7 @@ internal sealed class LoggingDbCommand : DbCommand
         finally
         {
             stopwatch.Stop();
-            WriteTraceLog(stopwatch.ElapsedMilliseconds, caller);
+            WriteTraceLog(stopwatch.ElapsedMilliseconds, traceCallerInfo);
         }
     }
 
@@ -252,8 +252,8 @@ internal sealed class LoggingDbCommand : DbCommand
     /// Writes structured SQL trace data including elapsed time and caller context.
     /// </summary>
     /// <param name="elapsedMs">The elapsed ms parameter.</param>
-    /// <param name="caller">The caller parameter.</param>
-    private void WriteTraceLog(long elapsedMs, CallerInfo caller)
+    /// <param name="traceCallerInfo">The caller recorded with this trace entry.</param>
+    private void WriteTraceLog(long elapsedMs, CallerInfo traceCallerInfo)
     {
         double elapsedSeconds = elapsedMs / 1000.00;
 
@@ -261,16 +261,16 @@ internal sealed class LoggingDbCommand : DbCommand
         using (LogContext.PushProperty("Sql", CommandText))
         using (LogContext.PushProperty("Parameters", FormatParameters()))
         using (LogContext.PushProperty("ElapsedSeconds", elapsedSeconds))
-        using (LogContext.PushProperty("CallerMethod", caller.Method))
-        using (LogContext.PushProperty("CallerFile", caller.File))
-        using (LogContext.PushProperty("CallerLine", caller.Line))
+        using (LogContext.PushProperty("CallerMethod", traceCallerInfo.Method))
+        using (LogContext.PushProperty("CallerFile", traceCallerInfo.File))
+        using (LogContext.PushProperty("CallerLine", traceCallerInfo.Line))
         {
-            string description = this.description ?? "Executed SQL";
+            string effectiveDescription = this.description ?? "Executed SQL";
             
             this.logger.Log(
                 LogLevel.Trace,
                 default,
-                description,
+                effectiveDescription,
                 null,
                 static (state, _) => state);
         }

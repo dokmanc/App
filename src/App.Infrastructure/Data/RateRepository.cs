@@ -32,11 +32,11 @@ public sealed class RateRepository : IRateRepository
     }
 
     /// <summary>
-    /// Resolves SQL script text for the current store.
+    /// Resolves SQL script text for the current store. Assumes the current store is FDS.
     /// </summary>
     /// <param name="name">The name parameter.</param>
     /// <returns>The value produced by this evaluation.</returns>
-    private string Script(string name) => this.sqlScriptReader.Read(DatabaseStores.Fds, name);
+    private string GetFdsScript(string name) => this.sqlScriptReader.Read(DatabaseStores.Fds, name);
 
     /// <summary>
     /// Lists rate snapshots for the configured store and optional filter.
@@ -45,7 +45,7 @@ public sealed class RateRepository : IRateRepository
         string? nameFilter,
         CancellationToken cancellationToken = default)
     {
-        string sql = Script(SqlScripts.RateList);
+        string sql = GetFdsScript(SqlScripts.RateList);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
@@ -56,24 +56,27 @@ public sealed class RateRepository : IRateRepository
             "Query to get a list of Rates",
             cancellationToken);
 
-        List<RateRow> rows = [];
+        List<RateRow> rateRows = [];
 
         while (await reader.ReadAsync(cancellationToken))
         {
-            rows.Add(ReadRateRow(reader));
+            rateRows.Add(ReadRateRow(reader));
         }
 
-        return rows.ConvertAll(rateRow => rateRow.ToRate());
+        return [.. rateRows.Select(rateRow => rateRow.ToRate())];
     }
 
     /// <summary>
-    /// Finds a rate snapshot by key.
+    /// Finds a <see cref="RateSnapshot"/> by <see cref="RateKey"/>.
     /// </summary>
+    /// <param name="key">The key to find.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The rate snapshot if found, otherwise null.</returns>
     public async Task<RateSnapshot?> FindAsync(
         RateKey key,
         CancellationToken cancellationToken = default)
     {
-        string sql = Script(SqlScripts.RateFind);
+        string sql = GetFdsScript(SqlScripts.RateFind);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
@@ -81,7 +84,7 @@ public sealed class RateRepository : IRateRepository
         AddKeyParameters(command, key);
 
         await using DbDataReader reader = await command.ExecuteReaderAsync(
-            "Querying Rates",
+            "Querying Rates by Key",
             cancellationToken);
 
         if (!await reader.ReadAsync(cancellationToken))
@@ -97,7 +100,7 @@ public sealed class RateRepository : IRateRepository
     /// </summary>
     public async Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default)
     {
-        string sql = Script(SqlScripts.RateCount);
+        string sql = GetFdsScript(SqlScripts.RateCount);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
@@ -119,7 +122,7 @@ public sealed class RateRepository : IRateRepository
         RateVersion version,
         CancellationToken cancellationToken = default)
     {
-        string sql = Script(SqlScripts.RateInsert);
+        string sql = GetFdsScript(SqlScripts.RateInsert);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
@@ -152,7 +155,7 @@ public sealed class RateRepository : IRateRepository
     {
         // UPD_TS in the predicate is the concurrency check: the row is written
         // only while it still holds the version the form was loaded with.
-        string sql = Script(SqlScripts.RateUpdate);
+        string sql = GetFdsScript(SqlScripts.RateUpdate);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
 
@@ -186,7 +189,7 @@ public sealed class RateRepository : IRateRepository
     {
         // Same concurrency check as the update: the row goes only while it
         // still holds the version the confirmation was built from.
-        string sql = Script(SqlScripts.RateDelete);
+        string sql = GetFdsScript(SqlScripts.RateDelete);
 
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
@@ -223,7 +226,7 @@ public sealed class RateRepository : IRateRepository
     }
 
     /// <summary>
-    /// Maps one result row onto the rate query shape.
+    /// Maps one result row onto the RateRow query shape.
     /// </summary>
     private static RateRow ReadRateRow(DbDataReader reader) =>
         new()

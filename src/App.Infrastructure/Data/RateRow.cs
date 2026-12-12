@@ -33,7 +33,7 @@ internal sealed class RateRow
     public DateTime? UpdatedAt { get; init; }
 
     /// <summary>
-    /// Maps the stored row onto a rate. Name and effective date are required by the application.
+    /// Maps the stored <see cref="RateRow"/> record onto a <see cref="Rate"/>. Name and effective date are required by the application.
     /// </summary>
     public Rate ToRate() =>
         new(
