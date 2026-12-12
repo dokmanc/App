@@ -107,7 +107,9 @@ else
             @foreach (LogEntryDto entry in Model.Entries)
             {                        
                 <tr>
-                    <td class="table-col-fit">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12H)</td>
+                    <td class="table-col-fit">
+                        <time class="local-time" datetime="@entry.Timestamp.ToString("o")">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12H)</time> @* {NOTE} unfiled/gTCdM3gRWhAqKYSALEcjWw.md {EDIT} {DELETE} *@
+                    </td>
                     <td class="table-col-fit">
                         <log-level-pill level="@entry.Level" />
                     </td>

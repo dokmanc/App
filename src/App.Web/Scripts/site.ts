@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     bindLogLevelPickers();
     bindPageScroll();
     bindScrollToTop();
+    bindLocalTimes();
 });
 
 function bindAutoSubmit(): void {                                                                                           // {NOTE} unfiled/mJ5jXhWgHpsFQ8szdfHkpD.md {EDIT} {DELETE}
@@ -134,6 +135,36 @@ function bindScrollToTop(): void {                                              
             behavior: prefersReducedMotion ? "auto" : "smooth",
         });
     });
+}
+
+function bindLocalTimes(): void {
+    document.querySelectorAll<HTMLTimeElement>("time.local-time").forEach((stamp) => {
+        const instant = new Date(stamp.dateTime);
+
+        if (Number.isNaN(instant.getTime())) {
+            return;
+        }
+
+        stamp.textContent = stamp.dataset.timeFormat === "seconds"
+            ? formatLocalSeconds(instant)
+            : formatLocalMilliseconds(instant);
+    });
+}
+
+function formatLocalMilliseconds(instant: Date): string {
+    const hours24 = instant.getHours();
+    const hours12 = hours24 % 12 || 12;
+    const meridiem = hours24 < 12 ? "AM" : "PM";
+
+    return `${instant.getFullYear()}-${padTime(instant.getMonth() + 1)}-${padTime(instant.getDate())} ${padTime(hours12)}:${padTime(instant.getMinutes())}:${padTime(instant.getSeconds())}.${padTime(instant.getMilliseconds(), 3)} ${meridiem}`;
+}
+
+function formatLocalSeconds(instant: Date): string {
+    return `${instant.getFullYear()}-${padTime(instant.getMonth() + 1)}-${padTime(instant.getDate())} ${padTime(instant.getHours())}:${padTime(instant.getMinutes())}:${padTime(instant.getSeconds())}`;
+}
+
+function padTime(value: number, width: number = 2): string {
+    return String(value).padStart(width, "0");
 }
 
 document.addEventListener("change", (event) => {

@@ -61,7 +61,7 @@ public class RateFormModelTests
             CancelDate = new DateOnly(2026, 1, 9)
         };
 
-        List<ValidationResult> results = model.Validate(new ValidationContext(model)).ToList();
+        List<ValidationResult> results = [.. model.Validate(new ValidationContext(model))];
 
         Assert.Contains(results, result =>
             result.MemberNames.Contains(nameof(RateFormModel.Name)) &&

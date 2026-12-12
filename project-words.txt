@@ -22,4 +22,5 @@ stylesheet
 tabindex
 toggleable
 UseHsts
+valmsg
 Xunit

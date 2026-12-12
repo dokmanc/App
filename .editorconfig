@@ -1,6 +1,6 @@
 root = true
 
-[*.cs]
+[*.{cs,cshtml}]
 # See https://www.jetbrains.com/help/resharper/EditorConfig_Index.html
 # Private static fields use camelCase, with no underscore prefix.
 resharper_csharp_naming_rule.private_static_fields = aaBb

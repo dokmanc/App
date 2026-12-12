@@ -53,8 +53,8 @@ public static class Program
 
         lock (gate)
         {
-            passedNames = passed.ToList();
-            failedNames = failed.ToList();
+            passedNames = [.. passed];
+            failedNames = [.. failed];
         }
 
         WriteResults("Passed", passedNames);

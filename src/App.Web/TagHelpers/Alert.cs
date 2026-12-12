@@ -5,15 +5,15 @@ namespace App.Web.TagHelpers
     [HtmlTargetElement("alert")]
     public class AlertTagHelper : TagHelper
     {
-        public string? Message { get; set; }
+        //public string? Message { get; set; }
 
         public AlertType Type { get; set; }
 
         public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
         {
 
-            TagHelperContent childContent = await output.GetChildContentAsync();
-            string message = childContent.GetContent();   // "Message"
+            //TagHelperContent childContent = await output.GetChildContentAsync();
+            //string message = childContent.GetContent();   // "Message"
 
             output.TagName = "div";
             output.TagMode = TagMode.StartTagAndEndTag;

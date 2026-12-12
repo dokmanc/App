@@ -1,3 +1,4 @@
+using System.Globalization;
 using App.Application.Logging;
 using App.Application.Logs;
 
@@ -8,9 +9,9 @@ public class LogViewerServiceTests
     [Fact]
     public async Task GetLogsAsyncKeepsRequestAndExtraFiltersTogether()
     {
-        LogEntryDto match = Entry("req-1", "trace-1", "action-1", DateTimeOffset.Parse("2026-10-17T12:00:00Z"));
-        LogEntryDto otherTrace = Entry("req-1", "trace-2", "action-1", DateTimeOffset.Parse("2026-10-17T12:01:00Z"));
-        LogEntryDto otherRequest = Entry("req-2", "trace-1", "action-1", DateTimeOffset.Parse("2026-10-17T12:02:00Z"));
+        LogEntryDto match = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:00:00Z"));
+        LogEntryDto otherTrace = Entry("req-1", "trace-2", "action-1", Timestamp("2026-10-17T12:01:00Z"));
+        LogEntryDto otherRequest = Entry("req-2", "trace-1", "action-1", Timestamp("2026-10-17T12:02:00Z"));
         LogViewerService service = new(new StubReader([match, otherTrace, otherRequest]));
         Dictionary<string, string> extraFilters = new()
         {
@@ -39,7 +40,7 @@ public class LogViewerServiceTests
             ["actionId", "actionName", "requestPath"],
             LogPropertyFilters.Route.Select(field => field.QueryName));
 
-        LogEntryDto entry = Entry("req-1", "trace-1", "action-1", DateTimeOffset.Parse("2026-10-17T12:00:00Z"));
+        LogEntryDto entry = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:00:00Z"));
         Assert.Equal("req-1", LogPropertyFilters.Value(entry, LogPropertyFilters.Scope[2]));
         Assert.Equal("trace-1", LogPropertyFilters.Value(entry, LogPropertyFilters.Scope[3]));
     }
@@ -53,6 +54,9 @@ public class LogViewerServiceTests
         Assert.Equal("EventId.Id", LogPropertyFilters.DisplayName("EventId.Id"));
         Assert.Equal("Renderings.Elapsed.0.Format", LogPropertyFilters.DisplayName("Renderings.Elapsed.0.Format"));
     }
+
+    private static DateTimeOffset Timestamp(string value) =>
+        DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
 
     private static LogEntryDto Entry(string requestId, string traceId, string actionId, DateTimeOffset timestamp) =>
         new(
