@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     bindPageScroll();
     bindScrollToTop();
     bindLocalTimes();
+    bindNavigationSpinner();
 });
 
 function bindAutoSubmit(): void {                                                                                           // {NOTE} unfiled/mJ5jXhWgHpsFQ8szdfHkpD.md {EDIT} {DELETE}
@@ -41,6 +42,7 @@ function bindAutoSubmit(): void {                                               
                     input.value = control.id;
                 }
 
+                scheduleNavigationSpinner();
                 form.submit();
             });
         });
@@ -135,6 +137,104 @@ function bindScrollToTop(): void {                                              
             behavior: prefersReducedMotion ? "auto" : "smooth",
         });
     });
+}
+
+function bindNavigationSpinner(): void {
+    document.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        const target = event.target;
+
+        if (!(target instanceof Element)) {
+            return;
+        }
+
+        const link = target.closest("a");
+
+        if (!(link instanceof HTMLAnchorElement) || !navigatesCurrentPage(link)) {
+            return;
+        }
+
+        scheduleNavigationSpinner();
+    });
+
+    document.addEventListener("submit", (event) => {
+        const form = event.target;
+
+        if (!(form instanceof HTMLFormElement) || event.defaultPrevented || (form.target !== "" && form.target !== "_self")) {
+            return;
+        }
+
+        scheduleNavigationSpinner();
+    });
+
+    window.addEventListener("pagehide", () => {
+        window.clearTimeout(navigationSpinnerTimer);
+    });
+
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            hideNavigationSpinner();
+        }
+    });
+}
+
+function navigatesCurrentPage(link: HTMLAnchorElement): boolean {
+    if (link.hasAttribute("download") || (link.target !== "" && link.target !== "_self")) {
+        return false;
+    }
+
+    let url: URL;
+
+    try {
+        url = new URL(link.href);
+    } catch {
+        return false;
+    }
+
+    if (url.origin !== window.location.origin) {
+        return false;
+    }
+
+    const sameDocument = url.pathname === window.location.pathname && url.search === window.location.search;
+    const handler = url.searchParams.get("handler");
+
+    if (sameDocument && url.hash !== window.location.hash) {
+        return false;
+    }
+
+    if (handler !== null && handler.toLowerCase().startsWith("download")) {
+        return false;
+    }
+
+    return true;
+}
+
+const navigationSpinnerDelayMs = 300;
+let navigationSpinnerTimer = 0;
+
+function scheduleNavigationSpinner(): void {
+    window.clearTimeout(navigationSpinnerTimer);
+    navigationSpinnerTimer = window.setTimeout(showNavigationSpinner, navigationSpinnerDelayMs);
+}
+
+function showNavigationSpinner(): void {
+    const spinner = document.getElementById("nav-spinner");
+
+    if (spinner instanceof HTMLElement) {
+        spinner.hidden = false;
+    }
+}
+
+function hideNavigationSpinner(): void {
+    window.clearTimeout(navigationSpinnerTimer);
+    const spinner = document.getElementById("nav-spinner");
+
+    if (spinner instanceof HTMLElement) {
+        spinner.hidden = true;
+    }
 }
 
 function bindLocalTimes(): void {

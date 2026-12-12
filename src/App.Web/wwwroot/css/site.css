@@ -1,9 +1,3 @@
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
 html {
   font-size: 14px;
 }
@@ -95,6 +89,32 @@ footer {
   line-height: 60px;
   border-top: 1px solid #e5e5e5;
   view-transition-name: site-footer;
+}
+
+.nav-spinner {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.45);
+}
+
+.nav-spinner[hidden] {
+  display: none;
+}
+
+.nav-spinner .spinner-border {
+  width: 3rem;
+  height: 3rem;
+  border-width: 0.3rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-spinner .spinner-border {
+    animation: none;
+  }
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
