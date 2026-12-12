@@ -10,7 +10,7 @@
 
 <div class="mb-3">
     <label asp-for="Name" class="form-label"></label>
-    <input asp-for="Name" class="form-control" autocomplete="off" maxlength="100"
+    <input asp-for="Name" class="form-control textbox" autocomplete="off" maxlength="100"
            data-rate-field="name" aria-describedby="rate-name-help" readonly="@Model.IsEdit" />
     <div id="rate-name-help" class="form-text" data-rate-field="name-note" hidden="@(!Model.IsEdit)">
         @Domain.RateRules.NameImmutableMessage
