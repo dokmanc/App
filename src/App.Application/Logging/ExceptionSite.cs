@@ -11,7 +11,7 @@ namespace App.Application.Logging;
 public static class ExceptionSite
 {
     private static readonly Regex asyncStateMachineMethod =
-        new(@"^<(.+)>d__", RegexOptions.Compiled);
+        new("^<(.+)>d__", RegexOptions.Compiled);
 
     /// <summary>
     /// Attempts to capture and reports success without throwing for expected miss paths.

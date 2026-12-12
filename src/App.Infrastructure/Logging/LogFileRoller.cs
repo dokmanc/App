@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 using App.Application.Logging;
 
 namespace App.Infrastructure.Logging;
@@ -13,24 +12,24 @@ public sealed class LogFileRoller
     private readonly long maxFileBytes;
     private readonly long maxFolderBytes;
     private readonly ILogger logger;
-    private readonly object gate = new();
+    private readonly Lock gate = new();
     private string? currentFileName;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LogFileRoller"/> class.
     /// </summary>
     /// <param name="directory">Directory path used for file enumeration or writes.</param>
-    /// <param name="maxFileKB">The max file kb parameter.</param>
-    /// <param name="maxFolderKB">The max folder kb parameter.</param>
+    /// <param name="maxFileKb">The max file kb parameter.</param>
+    /// <param name="maxFolderKb">The max folder kb parameter.</param>
     /// <param name="logger">Logger used to emit diagnostic events.</param>
-    public LogFileRoller(string directory, long MaxFileKb, long MaxFolderKb, ILogger logger)
+    public LogFileRoller(string directory, long maxFileKb, long maxFolderKb, ILogger logger)
     {
         this.directory = directory;
-        long fileKB = MaxFileKb > 0 ? MaxFileKb : LogFileOptions.DefaultMaxFileKb;
-        this.maxFileBytes = fileKB * 1024;
-        long folderKB = MaxFolderKb > 0 ? MaxFolderKb : LogFileOptions.DefaultMaxFolderKb;
-        this.maxFolderBytes = folderKB * 1024;
-        this.logger = logger ?? NullLogger.Instance;
+        long fileBytes = maxFileKb > 0 ? maxFileKb : LogFileOptions.DefaultMaxFileKb;
+        this.maxFileBytes = fileBytes * 1024;
+        long folderBytes = maxFolderKb > 0 ? maxFolderKb : LogFileOptions.DefaultMaxFolderKb;
+        this.maxFolderBytes = folderBytes * 1024;
+        this.logger = logger;
         this.currentFileName = FindResumableFileName();
     }
 
@@ -77,7 +76,7 @@ public sealed class LogFileRoller
 
         foreach (string path in Directory.EnumerateFiles(this.directory, "*" + LogFileNames.LogFileSuffix))
         {
-            string? fileName = Path.GetFileName(path);
+            string fileName = Path.GetFileName(path);
 
             if (!LogFileNames.TryParse(fileName, out LogFileStamp stamp))
             {
@@ -108,7 +107,7 @@ public sealed class LogFileRoller
     /// <returns>The name of the new log file.</returns>
     private string CreateNewFileName(DateTime eventLocal)
     {
-        DateTime created = new DateTime(
+        DateTime created = new (
             eventLocal.Year,
             eventLocal.Month,
             eventLocal.Day,
@@ -138,7 +137,7 @@ public sealed class LogFileRoller
     /// <returns>The byte length of the file, or 0 if the file does not exist or cannot be accessed.</returns>
     private long GetFileByteLength(string fileName)
     {
-        string? path = Path.Combine(this.directory, fileName);
+        string path = Path.Combine(this.directory, fileName);
 
         try
         {

@@ -19,7 +19,7 @@ public static class LogFileNames
     /// format yyyyMMdd-HHmm. If the sequence is greater than zero, a dash is appended followed by the sequence number without padding.
     /// </remarks>
     /// <param name="createdLocal">
-    /// Local creation time; seconds and subseconds are truncated to the minute.
+    /// Local creation time; seconds and sub-seconds are truncated to the minute.
     /// </param>
     /// <param name="sequence">
     /// Optional sequence number; when greater than zero it is appended without leading zeros preceded by '-'.
@@ -35,7 +35,7 @@ public static class LogFileNames
             throw new ArgumentException("Parameter must be a local DateTime.", nameof(createdLocal));
         }
 
-        DateTime minute = new DateTime(
+        DateTime minute = new (
             createdLocal.Year,
             createdLocal.Month,
             createdLocal.Day,
@@ -67,7 +67,7 @@ public static class LogFileNames
     /// <returns>true if parsing succeeded; otherwise, false.</returns>
     public static bool TryParse(string? fileName, out LogFileStamp stamp)
     {
-        stamp = default!;
+        stamp = null!;
 
         if (string.IsNullOrWhiteSpace(fileName))
         {
