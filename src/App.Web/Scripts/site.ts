@@ -19,6 +19,11 @@ function bindAutoSubmit(): void {                                               
 
         if (focusedElement instanceof HTMLElement && focusedElement.closest("form[data-auto-submit]")) {
             focusedElement.focus();
+
+            if (focusedElement instanceof HTMLInputElement &&
+                (focusedElement.type === "search" || focusedElement.type === "text")) {
+                requestAnimationFrame(() => focusedElement.select());
+            }
         }
 
         urlSearchParams.delete(focusParam);
@@ -27,6 +32,24 @@ function bindAutoSubmit(): void {                                               
     }
 
     autoSubmitForms.forEach((form) => {
+        form.addEventListener("submit", (event: SubmitEvent) => {
+            const search = form.querySelector<HTMLInputElement>("input[type='search']");
+            const submitter = event.submitter;
+
+            if (search?.id && submitter instanceof HTMLButtonElement && submitter.type === "submit") {
+                let input :HTMLInputElement | null = form.querySelector<HTMLInputElement>(`input[name="${focusParam}"]`);
+
+                if (!input) {
+                    input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = focusParam;
+                    form.appendChild(input);
+                }
+
+                input.value = search.id;
+            }
+        });
+
         form.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select").forEach((control) => {
             control.addEventListener("change", () => {
                 if (control.id) {

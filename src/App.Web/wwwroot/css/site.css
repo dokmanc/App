@@ -253,6 +253,12 @@ footer {
   font-weight: 700;
 }
 
+mark.log-search-hit {
+  padding: 0;
+  color: inherit;
+  background-color: #ffe58a;
+}
+
 .log-sql,
 .log-sql code,
 .log-sql-parameters {
