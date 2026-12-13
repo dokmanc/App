@@ -143,10 +143,6 @@ public class IndexModel : PageModel
     /// </summary>
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken cancellationToken)
     {
-        string howIFeel = "very good";
-
-        logger.LogHere("I feel {howIFeel:l} at the moment", howIFeel);
-
         if (!ModelState.IsValid)
         {
             return await ReopenFormAsync(cancellationToken);

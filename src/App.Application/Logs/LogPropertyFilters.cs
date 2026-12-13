@@ -16,6 +16,11 @@ public static class LogPropertyFilters
     private static readonly Definition actionName = new("actionName", "ActionName");
     private static readonly Definition requestPath = new("requestPath", "RequestPath");
 
+    private static readonly HashSet<string> nonFilterableExtras = new(StringComparer.Ordinal)
+    {
+        "elapsedMs"
+    };
+
     /// <summary>The browser session, then one connection, then the request, its trace, and its span.</summary>
     public static IReadOnlyList<Definition> Scope { get; } = [sessionId, connectionId, requestId, traceId, spanId];
 
@@ -89,7 +94,7 @@ public static class LogPropertyFilters
 
     /// <summary>
     /// Reports whether <paramref name="key"/> names an identity that can be an exact filter.
-    /// Durations and counts stay as text.
+    /// Known measurements stay as text.
     /// </summary>
     /// <param name="key">
     /// The extra property key, with or without a <c>Properties.</c> prefix.
@@ -97,12 +102,6 @@ public static class LogPropertyFilters
     /// <returns>
     /// <see langword="true"/> when a click on the value should filter the log.
     /// </returns>
-    public static bool IsFilterableExtra(string key)
-    {
-        string name = DisplayName(key);
-
-        return !name.EndsWith("Ms", StringComparison.Ordinal)
-            && !name.EndsWith("Seconds", StringComparison.Ordinal)
-            && !name.EndsWith("Count", StringComparison.Ordinal);
-    }
+    public static bool IsFilterableExtra(string key) =>
+        !nonFilterableExtras.Contains(DisplayName(key));
 }

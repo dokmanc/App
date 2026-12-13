@@ -104,7 +104,9 @@ public class LogViewerServiceTests
     {
         Assert.True(LogPropertyFilters.IsFilterableExtra("message"));
         Assert.True(LogPropertyFilters.IsFilterableExtra("timerId"));
+        Assert.True(LogPropertyFilters.IsFilterableExtra("ItemCount"));
         Assert.False(LogPropertyFilters.IsFilterableExtra("elapsedMs"));
+        Assert.False(LogPropertyFilters.IsFilterableExtra("Properties.elapsedMs"));
     }
 
     [Fact]
