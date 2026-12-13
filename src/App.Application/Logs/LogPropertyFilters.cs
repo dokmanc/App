@@ -86,4 +86,23 @@ public static class LogPropertyFilters
             ? extraKey[prefix.Length..]
             : extraKey;
     }
+
+    /// <summary>
+    /// Reports whether <paramref name="key"/> names an identity that can be an exact filter.
+    /// Durations and counts stay as text.
+    /// </summary>
+    /// <param name="key">
+    /// The extra property key, with or without a <c>Properties.</c> prefix.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when a click on the value should filter the log.
+    /// </returns>
+    public static bool IsFilterableExtra(string key)
+    {
+        string name = DisplayName(key);
+
+        return !name.EndsWith("Ms", StringComparison.Ordinal)
+            && !name.EndsWith("Seconds", StringComparison.Ordinal)
+            && !name.EndsWith("Count", StringComparison.Ordinal);
+    }
 }

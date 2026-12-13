@@ -17,6 +17,17 @@ public sealed class OperationTimer : IDisposable
     private bool completed;
 
     /// <summary>
+    /// Gets the UTC <see cref="DateTimeOffset"/> when this timer started.
+    /// </summary>
+    public DateTimeOffset StartedAt { get; private set; }
+
+    /// <summary>
+    /// Gets the UTC <see cref="DateTimeOffset"/> when this timer stopped.
+    /// The value is <see langword="null"/> until <see cref="Stop"/> or <see cref="Dispose"/> runs.
+    /// </summary>
+    public DateTimeOffset? StoppedAt { get; private set; }
+
+    /// <summary>
     /// Starts timing <paramref name="message"/> and writes the start entry.
     /// </summary>
     /// <param name="logger">
@@ -31,6 +42,7 @@ public sealed class OperationTimer : IDisposable
         this.logger = logger;
         this.message = message;
         this.timerId = Guid.NewGuid().ToString("N")[..8];
+        this.StartedAt = DateTimeOffset.UtcNow;
         this.stopwatch = Stopwatch.StartNew();
 
         this.logger.LogHere(
@@ -77,6 +89,7 @@ public sealed class OperationTimer : IDisposable
 
         this.completed = true;
         this.stopwatch.Stop();
+        this.StoppedAt = DateTimeOffset.UtcNow;
 
         long elapsedMs = this.stopwatch.ElapsedMilliseconds;
 

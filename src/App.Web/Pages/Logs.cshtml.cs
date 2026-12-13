@@ -152,6 +152,18 @@ public class LogsModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? RequestPath { get; set; }
 
+    /// <summary>
+    /// Gets or sets the extra property name used for an exact filter.
+    /// </summary>
+    [BindProperty(SupportsGet = true)]
+    public string? Property { get; set; }
+
+    /// <summary>
+    /// Gets or sets the extra property value that <see cref="Property"/> must equal.
+    /// </summary>
+    [BindProperty(SupportsGet = true)]
+    public string? PropertyValue { get; set; }
+
     public IReadOnlyList<ActiveLogFilter> ActiveFilters
     {
         get
@@ -166,6 +178,14 @@ public class LogsModel : PageModel
             foreach (Definition definition in LogPropertyFilters.Route)
             {
                 AddActiveFilter(filters, definition.Label, PageValue(definition.QueryName), definition.QueryName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(this.Property) && !string.IsNullOrWhiteSpace(this.PropertyValue))
+            {
+                filters.Add(new ActiveLogFilter(
+                    LogPropertyFilters.DisplayName(this.Property),
+                    this.PropertyValue,
+                    "property"));
             }
 
             return filters;
@@ -250,6 +270,26 @@ public class LogsModel : PageModel
     }
 
     /// <summary>
+    /// Builds log-route values for an exact match on one extra property.
+    /// </summary>
+    /// <param name="name">
+    /// The extra property key. A blank name clears the filter.
+    /// </param>
+    /// <param name="value">
+    /// The value <paramref name="name"/> must equal.
+    /// </param>
+    /// <returns>
+    /// The route values for the log page, including the property filter when both arguments are present.
+    /// </returns>
+    public Dictionary<string, string> LogRouteWithProperty(string? name, string? value)
+    {
+        Dictionary<string, string?> values = CurrentRouteValues();
+        values["property"] = name;
+        values["propertyValue"] = value;
+        return WithoutBlanks(values);
+    }
+
+    /// <summary>
     /// Builds additional key/value filters from supported query parameters.
     /// </summary>
     private Dictionary<string, string> ExtraFilters()
@@ -264,6 +304,12 @@ public class LogsModel : PageModel
             {
                 filters[definition.QueryName] = value;
             }
+        }
+
+        if (!string.IsNullOrWhiteSpace(this.Property) && !string.IsNullOrWhiteSpace(this.PropertyValue))
+        {
+            filters["property"] = this.Property;
+            filters["propertyValue"] = this.PropertyValue;
         }
 
         return filters;
@@ -285,7 +331,9 @@ public class LogsModel : PageModel
         ["connectionId"] = ConnectionId,
         ["actionId"] = ActionId,
         ["actionName"] = ActionName,
-        ["requestPath"] = RequestPath
+        ["requestPath"] = RequestPath,
+        ["property"] = Property,
+        ["propertyValue"] = PropertyValue
     };
 
     /// <summary>

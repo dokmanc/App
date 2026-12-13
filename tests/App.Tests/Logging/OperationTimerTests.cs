@@ -78,6 +78,30 @@ public class OperationTimerTests
     }
 
     [Fact]
+    public void Stop_RecordsTheStartAndStopTimes()
+    {
+        CaptureLogger logger = new();
+        DateTimeOffset before = DateTimeOffset.UtcNow;
+
+        using OperationTimer timer = new(logger, "Saving rates");
+
+        Assert.Null(timer.StoppedAt);
+        Assert.InRange(timer.StartedAt, before, DateTimeOffset.UtcNow);
+
+        DateTimeOffset started = timer.StartedAt;
+        timer.Stop();
+        DateTimeOffset? stopped = timer.StoppedAt;
+
+        Assert.Equal(started, timer.StartedAt);
+        Assert.NotNull(stopped);
+        Assert.InRange(stopped.Value, started, DateTimeOffset.UtcNow);
+
+        timer.Stop();
+
+        Assert.Equal(stopped, timer.StoppedAt);
+    }
+
+    [Fact]
     public void Stop_SecondCallDoesNotLogAgain()
     {
         CaptureLogger logger = new();

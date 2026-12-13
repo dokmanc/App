@@ -31,6 +31,41 @@ public class LogViewerServiceTests
     }
 
     [Fact]
+    public async Task GetLogsAsync_KeepsEntriesWhoseExtraPropertyMatches()
+    {
+        LogEntryDto match = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:00:00Z")) with
+        {
+            Extras = new Dictionary<string, string> { ["message"] = "Updating the rate" }
+        };
+        LogEntryDto other = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:01:00Z")) with
+        {
+            Extras = new Dictionary<string, string> { ["message"] = "Redisplaying the rate screen" }
+        };
+        LogViewerService service = new(new StubReader([match, other]));
+        Dictionary<string, string> extraFilters = new()
+        {
+            ["property"] = "message",
+            ["propertyValue"] = "Updating the rate"
+        };
+
+        IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(
+            "log.json",
+            level: null,
+            extraFilters: extraFilters);
+
+        LogEntryDto entry = Assert.Single(entries);
+        Assert.Equal("Updating the rate", entry.Extras["message"]);
+    }
+
+    [Fact]
+    public void MessageAndTimerIdAreFilterableMeasurementsAreNot()
+    {
+        Assert.True(LogPropertyFilters.IsFilterableExtra("message"));
+        Assert.True(LogPropertyFilters.IsFilterableExtra("timerId"));
+        Assert.False(LogPropertyFilters.IsFilterableExtra("elapsedMs"));
+    }
+
+    [Fact]
     public void IdentifierGroupsRunBroadToNarrowThenRoute()
     {
         Assert.Equal(

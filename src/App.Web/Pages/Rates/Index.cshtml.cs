@@ -143,7 +143,7 @@ public class IndexModel : PageModel
     /// </summary>
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken cancellationToken)
     {
-        string howIFeel = "good";
+        string howIFeel = "very good";
 
         logger.LogHere("I feel {howIFeel:l} at the moment", howIFeel);
 

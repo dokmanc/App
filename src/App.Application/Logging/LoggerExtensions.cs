@@ -27,24 +27,6 @@ public static class LoggerExtensions
     }
 
     /// <summary>
-    /// Writes a debug log entry for an exception. <paramref name="message"/> is a template, and
-    /// <paramref name="args"/> fill its holes the same way <c>LogInformation</c> does.
-    /// </summary>
-    /// <param name="logger">Logger used to emit diagnostic events.</param>
-    /// <param name="exception">Exception associated with the operation, when available.</param>
-    /// <param name="message">Message template, for example <c>"Ready at {time}"</c>.</param>
-    /// <param name="args">Values for the holes in <paramref name="message"/>, in order.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public static void LogHere(
-        this ILogger logger,
-        Exception? exception,
-        string message,
-        params object?[] args)
-    {
-        Write(logger, exception, message, args, new StackFrame(1, true));
-    }
-
-    /// <summary>
     /// Writes a debug log entry for a caller frame captured earlier.
     /// <paramref name="message"/> is a template, and <paramref name="args"/> fill its holes.
     /// </summary>

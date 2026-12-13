@@ -42,6 +42,8 @@
     <input type="hidden" asp-for="ActionId" />
     <input type="hidden" asp-for="ActionName" />
     <input type="hidden" asp-for="RequestPath" />
+    <input type="hidden" asp-for="Property" />
+    <input type="hidden" asp-for="PropertyValue" />
 
     @if (!string.IsNullOrWhiteSpace(Model.LogFile))
     {
@@ -67,7 +69,9 @@
                 <span class="logElement">@filter.Label:</span>
                 <code class="log-parameters">@filter.Value</code>
                 <a asp-page="/Logs"
-                   asp-all-route-data="@(Model.LogRouteWith(filter.QueryName, null))"
+                   asp-all-route-data="@(filter.QueryName == "property"
+                       ? Model.LogRouteWithProperty(null, null)
+                       : Model.LogRouteWith(filter.QueryName, null))"
                    class="log-filter-pill-remove"
                    aria-label="Remove @filter.Label filter">&times;</a>
             </span>
@@ -265,7 +269,15 @@ else
                                 {
                                     <div>
                                         <span class="logElement">@LogPropertyFilters.DisplayName(extra.Key):</span>
-                                        <code class="log-parameters">@extra.Value</code>
+                                        @if (LogPropertyFilters.IsFilterableExtra(extra.Key))
+                                        {
+                                            <a asp-page="/Logs"
+                                               asp-all-route-data="@(Model.LogRouteWithProperty(extra.Key, extra.Value))">@extra.Value</a>
+                                        }
+                                        else
+                                        {
+                                            <code class="log-parameters">@extra.Value</code>
+                                        }
                                     </div>
                                 }
                             </details>

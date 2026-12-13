@@ -83,6 +83,21 @@ public sealed class LogViewerService : ILogViewerService
                 .ToList();
         }
 
+        if (extraFilters is not null &&
+            extraFilters.TryGetValue("property", out string? propertyName) &&
+            extraFilters.TryGetValue("propertyValue", out string? propertyValue) &&
+            !string.IsNullOrWhiteSpace(propertyName) &&
+            !string.IsNullOrWhiteSpace(propertyValue))
+        {
+            string name = propertyName;
+            string expected = propertyValue;
+            entries = entries
+                .Where(entry =>
+                    entry.Extras.TryGetValue(name, out string? actual) &&
+                    string.Equals(actual, expected, StringComparison.Ordinal))
+                .ToList();
+        }
+
         return entries
             .OrderByDescending(entry => entry.Timestamp)
             .ToList();
