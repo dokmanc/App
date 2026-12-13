@@ -3,6 +3,7 @@ appsettings
 ASPNETCORE
 autofocus
 describedby
+ELAPSEDMS
 focusable
 IgnoreAntiforgeryToken
 importmap

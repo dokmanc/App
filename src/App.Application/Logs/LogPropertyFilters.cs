@@ -16,7 +16,7 @@ public static class LogPropertyFilters
     private static readonly Definition actionName = new("actionName", "ActionName");
     private static readonly Definition requestPath = new("requestPath", "RequestPath");
 
-    private static readonly HashSet<string> nonFilterableExtras = new(StringComparer.Ordinal)
+    private static readonly HashSet<string> nonFilterableExtras = new(StringComparer.OrdinalIgnoreCase)
     {
         "elapsedMs"
     };
@@ -28,7 +28,7 @@ public static class LogPropertyFilters
     public static IReadOnlyList<Definition> Route { get; } = [actionId, actionName, requestPath];
 
     /// <summary>
-    /// Gets the a ll produced by this logpropertyfilters used by this component.
+    /// Named query dimensions the log viewer applies beyond session and request id.
     /// </summary>
     public static IReadOnlyList<Definition> All { get; } =
     [

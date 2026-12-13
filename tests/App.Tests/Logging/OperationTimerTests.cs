@@ -138,7 +138,7 @@ public class OperationTimerTests
 
     private static string TimerId(string message)
     {
-        Match match = Regex.Match(message, @"Timer with ID ([0-9a-f]{8})");
+        Match match = Regex.Match(message, "Timer with ID ([0-9a-f]{8})");
         return match.Groups[1].Value;
     }
 

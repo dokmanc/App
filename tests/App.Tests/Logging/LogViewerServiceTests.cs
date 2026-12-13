@@ -39,7 +39,7 @@ public class LogViewerServiceTests
         };
         LogEntryDto other = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:01:00Z")) with
         {
-            Extras = new Dictionary<string, string> { ["message"] = "Redisplaying the rate screen" }
+            Extras = new Dictionary<string, string> { ["message"] = "Re-displaying the rate screen" }
         };
         LogViewerService service = new(new StubReader([match, other]));
         Dictionary<string, string> extraFilters = new()
@@ -71,7 +71,7 @@ public class LogViewerServiceTests
         {
             Extras = new Dictionary<string, string>
             {
-                ["message"] = "Redisplaying the rate screen",
+                ["message"] = "Re-displaying the rate screen",
                 ["timerId"] = "abc12345"
             }
         };
@@ -106,7 +106,9 @@ public class LogViewerServiceTests
         Assert.True(LogPropertyFilters.IsFilterableExtra("timerId"));
         Assert.True(LogPropertyFilters.IsFilterableExtra("ItemCount"));
         Assert.False(LogPropertyFilters.IsFilterableExtra("elapsedMs"));
+        Assert.False(LogPropertyFilters.IsFilterableExtra("ElapsedMs"));
         Assert.False(LogPropertyFilters.IsFilterableExtra("Properties.elapsedMs"));
+        Assert.False(LogPropertyFilters.IsFilterableExtra("Properties.ELAPSEDMS"));
     }
 
     [Fact]
