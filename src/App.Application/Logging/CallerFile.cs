@@ -9,16 +9,16 @@ public static class CallerFile
     /// <summary>
     /// Converts an absolute source path to a repository-relative path when possible.
     /// </summary>
-    /// <param name="fullPath">The full path parameter.</param>
+    /// <param name="absoluteFullPath">The full absolute path parameter.</param>
     /// <returns>The value produced by the operation.</returns>
-    public static string Relativize(string? fullPath)
+    public static string Relativize(string? absoluteFullPath)
     {
-        if (string.IsNullOrWhiteSpace(fullPath))
+        if (string.IsNullOrWhiteSpace(absoluteFullPath))
         {
             return "Unknown";
         }
 
-        string normalized = fullPath.Replace('/', '\\');
+        string normalized = absoluteFullPath.Replace('/', '\\');
         string marker = "\\src\\";
         int index = normalized.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
 

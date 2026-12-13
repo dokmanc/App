@@ -64,6 +64,7 @@ public static class JsonFlattener
                         Join(prefix, index.ToString(CultureInfo.InvariantCulture), options.Separator),
                         options,
                         leaves);
+
                     index++;
                 }
 

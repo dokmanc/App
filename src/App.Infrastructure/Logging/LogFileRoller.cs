@@ -115,6 +115,7 @@ public sealed class LogFileRoller
             eventLocal.Minute,
             0,
             eventLocal.Kind);
+
         int sequence = 0;
 
         while (true)

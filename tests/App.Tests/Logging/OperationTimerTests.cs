@@ -55,9 +55,11 @@ public class OperationTimerTests
 
         Assert.Equal(2, logger.EntryCount);
         Assert.Matches(@"^Timer with ID [0-9a-f]{8} Started: Saving rates\.$", logger.Messages[0]);
+
         Assert.Matches(
             @"^Timer with ID [0-9a-f]{8} Stopped: Saving rates finished in \d+ ms\. The timer left scope without Stop\.$",
             logger.Messages[1]);
+
         Assert.Equal(TimerId(logger.Messages[0]), TimerId(logger.Messages[1]));
         Assert.NotEqual(ScopeValues(logger, "CallerLine")[0], ScopeValues(logger, "CallerLine")[1]);
         Assert.Equal(nameof(Dispose_NotesWhenStopWasNotCalled), ScopeValue(logger, "CallerMethod"));

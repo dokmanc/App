@@ -117,6 +117,7 @@ public class LogViewerServiceTests
         Assert.Equal(
             ["sessionId", "connectionId", "requestId", "traceId", "spanId"],
             LogPropertyFilters.Scope.Select(field => field.QueryName));
+
         Assert.Equal(
             ["actionId", "actionName", "requestPath"],
             LogPropertyFilters.Route.Select(field => field.QueryName));

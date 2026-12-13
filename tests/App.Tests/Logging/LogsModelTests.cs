@@ -15,9 +15,11 @@ public class LogsModelTests
     public async Task OnGetAsync_ReadsMultipleExtraPropertyFiltersFromTheQuery()
     {
         CapturingLogViewerService service = new();
+
         LogsModel model = CreateModel(
             service,
             "?logFile=test.log.json&level=Verbose&extra.message=Updating%20the%20rate&extra.timerId=abc12345");
+
         model.LogFile = "test.log.json";
         model.Level = "Verbose";
 
@@ -33,6 +35,7 @@ public class LogsModelTests
     public async Task OnGetAsync_LogRoutePreservesEveryExtraPropertyFilter()
     {
         CapturingLogViewerService service = new();
+
         LogsModel model = CreateModel(
             service,
             "?extra.message=Updating%20the%20rate&extra.timerId=abc12345");
@@ -55,12 +58,12 @@ public class LogsModelTests
     public async Task OnGetAsync_RemovingOneExtraPropertyLeavesTheOther()
     {
         CapturingLogViewerService service = new();
+
         LogsModel model = CreateModel(
             service,
             "?extra.message=Updating%20the%20rate&extra.timerId=abc12345");
 
         await model.OnGetAsync(CancellationToken.None);
-
         Dictionary<string, string> route = model.LogRouteWith(LogsModel.ExtraPropertyPrefix + "message", null);
 
         Assert.False(route.ContainsKey(LogsModel.ExtraPropertyPrefix + "message"));
