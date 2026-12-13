@@ -44,8 +44,7 @@ public class LogViewerServiceTests
         LogViewerService service = new(new StubReader([match, other]));
         Dictionary<string, string> extraFilters = new()
         {
-            ["property"] = "message",
-            ["propertyValue"] = "Updating the rate"
+            ["message"] = "Updating the rate"
         };
 
         IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(
@@ -55,6 +54,49 @@ public class LogViewerServiceTests
 
         LogEntryDto entry = Assert.Single(entries);
         Assert.Equal("Updating the rate", entry.Extras["message"]);
+    }
+
+    [Fact]
+    public async Task GetLogsAsync_RequiresEveryExtraProperty()
+    {
+        LogEntryDto match = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:00:00Z")) with
+        {
+            Extras = new Dictionary<string, string>
+            {
+                ["message"] = "Updating the rate",
+                ["timerId"] = "abc12345"
+            }
+        };
+        LogEntryDto otherMessage = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:01:00Z")) with
+        {
+            Extras = new Dictionary<string, string>
+            {
+                ["message"] = "Redisplaying the rate screen",
+                ["timerId"] = "abc12345"
+            }
+        };
+        LogEntryDto otherTimer = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:02:00Z")) with
+        {
+            Extras = new Dictionary<string, string>
+            {
+                ["message"] = "Updating the rate",
+                ["timerId"] = "ffffffff"
+            }
+        };
+        LogViewerService service = new(new StubReader([match, otherMessage, otherTimer]));
+        Dictionary<string, string> extraFilters = new()
+        {
+            ["message"] = "Updating the rate",
+            ["timerId"] = "abc12345"
+        };
+
+        IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(
+            "log.json",
+            level: null,
+            extraFilters: extraFilters);
+
+        LogEntryDto entry = Assert.Single(entries);
+        Assert.Equal("abc12345", entry.Extras["timerId"]);
     }
 
     [Fact]

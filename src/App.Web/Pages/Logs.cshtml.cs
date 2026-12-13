@@ -21,6 +21,12 @@ public class LogsModel : PageModel
     private readonly string logDirectory;
     private readonly long maxFolderKb;
     private readonly long maxFileKb;
+    private readonly List<KeyValuePair<string, string>> extraProperties = [];
+
+    /// <summary>
+    /// Query-string prefix for one Other Properties filter. The remainder of the key is the property name.
+    /// </summary>
+    public const string ExtraPropertyPrefix = "extra.";
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LogsModel"/> class.
@@ -153,16 +159,10 @@ public class LogsModel : PageModel
     public string? RequestPath { get; set; }
 
     /// <summary>
-    /// Gets or sets the extra property name used for an exact filter.
+    /// Gets the Other Properties filters from the query string.
+    /// Each entry is an exact match, and a later click adds another entry.
     /// </summary>
-    [BindProperty(SupportsGet = true)]
-    public string? Property { get; set; }
-
-    /// <summary>
-    /// Gets or sets the extra property value that <see cref="Property"/> must equal.
-    /// </summary>
-    [BindProperty(SupportsGet = true)]
-    public string? PropertyValue { get; set; }
+    public IReadOnlyList<KeyValuePair<string, string>> ExtraProperties => this.extraProperties;
 
     public IReadOnlyList<ActiveLogFilter> ActiveFilters
     {
@@ -180,12 +180,12 @@ public class LogsModel : PageModel
                 AddActiveFilter(filters, definition.Label, PageValue(definition.QueryName), definition.QueryName);
             }
 
-            if (!string.IsNullOrWhiteSpace(this.Property) && !string.IsNullOrWhiteSpace(this.PropertyValue))
+            foreach (KeyValuePair<string, string> extra in this.extraProperties)
             {
                 filters.Add(new ActiveLogFilter(
-                    LogPropertyFilters.DisplayName(this.Property),
-                    this.PropertyValue,
-                    "property"));
+                    LogPropertyFilters.DisplayName(extra.Key),
+                    extra.Value,
+                    ExtraPropertyPrefix + extra.Key));
             }
 
             return filters;
@@ -222,6 +222,7 @@ public class LogsModel : PageModel
     /// <returns>A task that completes when the operation finishes.</returns>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        this.ReadExtraProperties();
         LogFiles = this.logViewerService.ListLogFiles();
 
         if (!Enum.TryParse(Level, ignoreCase: true, out LogSeverity severity) || !Enum.IsDefined(severity))
@@ -270,22 +271,22 @@ public class LogsModel : PageModel
     }
 
     /// <summary>
-    /// Builds log-route values for an exact match on one extra property.
+    /// Builds log-route values that add an exact match for one extra property.
+    /// Filters already selected stay on the route.
     /// </summary>
     /// <param name="name">
-    /// The extra property key. A blank name clears the filter.
+    /// The extra property key, such as <c>message</c> or <c>timerId</c>.
     /// </param>
     /// <param name="value">
     /// The value <paramref name="name"/> must equal.
     /// </param>
     /// <returns>
-    /// The route values for the log page, including the property filter when both arguments are present.
+    /// The route values for the log page, including every extra property filter.
     /// </returns>
-    public Dictionary<string, string> LogRouteWithProperty(string? name, string? value)
+    public Dictionary<string, string> LogRouteWithProperty(string name, string value)
     {
         Dictionary<string, string?> values = CurrentRouteValues();
-        values["property"] = name;
-        values["propertyValue"] = value;
+        values[ExtraPropertyPrefix + name] = value;
         return WithoutBlanks(values);
     }
 
@@ -306,35 +307,68 @@ public class LogsModel : PageModel
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(this.Property) && !string.IsNullOrWhiteSpace(this.PropertyValue))
+        foreach (KeyValuePair<string, string> extra in this.extraProperties)
         {
-            filters["property"] = this.Property;
-            filters["propertyValue"] = this.PropertyValue;
+            filters[extra.Key] = extra.Value;
         }
 
         return filters;
     }
 
     /// <summary>
+    /// Reads Other Properties filters from query keys that start with <see cref="ExtraPropertyPrefix"/>.
+    /// </summary>
+    private void ReadExtraProperties()
+    {
+        this.extraProperties.Clear();
+
+        foreach (string key in this.Request.Query.Keys)
+        {
+            if (!key.StartsWith(ExtraPropertyPrefix, StringComparison.Ordinal) || key.Length == ExtraPropertyPrefix.Length)
+            {
+                continue;
+            }
+
+            string name = key[ExtraPropertyPrefix.Length..];
+            string value = this.Request.Query[key].ToString();
+
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(value))
+            {
+                continue;
+            }
+
+            this.extraProperties.Add(new(name, value));
+        }
+    }
+
+    /// <summary>
     /// Captures current route values so filters can be preserved across links.
     /// </summary>
     /// <returns>The value produced by this evaluation.</returns>
-    private Dictionary<string, string?> CurrentRouteValues() => new(StringComparer.Ordinal)
+    private Dictionary<string, string?> CurrentRouteValues()
     {
-        ["logFile"] = LogFile,
-        ["level"] = Level,
-        ["q"] = Q,
-        ["requestId"] = RequestId,
-        ["sessionId"] = SessionId,
-        ["traceId"] = TraceId,
-        ["spanId"] = SpanId,
-        ["connectionId"] = ConnectionId,
-        ["actionId"] = ActionId,
-        ["actionName"] = ActionName,
-        ["requestPath"] = RequestPath,
-        ["property"] = Property,
-        ["propertyValue"] = PropertyValue
-    };
+        Dictionary<string, string?> values = new(StringComparer.Ordinal)
+        {
+            ["logFile"] = LogFile,
+            ["level"] = Level,
+            ["q"] = Q,
+            ["requestId"] = RequestId,
+            ["sessionId"] = SessionId,
+            ["traceId"] = TraceId,
+            ["spanId"] = SpanId,
+            ["connectionId"] = ConnectionId,
+            ["actionId"] = ActionId,
+            ["actionName"] = ActionName,
+            ["requestPath"] = RequestPath
+        };
+
+        foreach (KeyValuePair<string, string> extra in this.extraProperties)
+        {
+            values[ExtraPropertyPrefix + extra.Key] = extra.Value;
+        }
+
+        return values;
+    }
 
     /// <summary>
     /// Returns the query value for page-level filters, including request/session aliases.
