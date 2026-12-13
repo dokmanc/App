@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using App.Application.Logging;
 using App.Application.Rates;
 using App.Domain;
 
@@ -13,13 +14,21 @@ namespace App.Web.Pages.Rates;
 public class EditModel : PageModel
 {
     private readonly IRateService rateService;
+    private readonly ILogger<EditModel> logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="EditModel"/> class.
     /// </summary>
-    public EditModel(IRateService rateService)
+    /// <param name="rateService">
+    /// The <see cref="IRateService"/> that loads and saves rates.
+    /// </param>
+    /// <param name="logger">
+    /// The <see cref="ILogger{EditModel}"/> that receives timing entries.
+    /// </param>
+    public EditModel(IRateService rateService, ILogger<EditModel> logger)
     {
         this.rateService = rateService;
+        this.logger = logger;
     }
 
     /// <summary>
@@ -82,13 +91,29 @@ public class EditModel : PageModel
     {
         if (!ModelState.IsValid)
         {
-            return Page();
+            return Redisplay();
         }
 
         Rate rate = Form.ToRate();
-        RateSaveResult result = Form.OriginalKey is { } originalKey
-            ? await this.rateService.UpdateAsync(originalKey, rate, Form.LoadedVersion, cancellationToken)
-            : await this.rateService.CreateAsync(rate, cancellationToken);
+
+        RateSaveResult result;
+
+        if (Form.OriginalKey is { } originalKey)
+        {
+            using OperationTimer timer = new(this.logger, "Updating the rate");
+
+            result = await this.rateService.UpdateAsync(
+                originalKey,
+                rate,
+                Form.LoadedVersion,
+                cancellationToken);
+
+            timer.Stop();
+        }
+        else
+        {
+            result = await this.rateService.CreateAsync(rate, cancellationToken);
+        }
 
         if (!result.Succeeded)
         {
@@ -110,7 +135,7 @@ public class EditModel : PageModel
                 ModelState.AddModelError(string.Empty, result.Error);
             }
 
-            return Page();
+            return Redisplay();
         }
 
         StatusMessage = Form.OriginalKey is null
@@ -118,6 +143,17 @@ public class EditModel : PageModel
             : $"Saved rate '{rate.Name}'.";
 
         return Redirect(SafeReturnUrl);
+    }
+
+    /// <summary>
+    /// Shows the rate form again with the posted values and any errors.
+    /// </summary>
+    private IActionResult Redisplay()
+    {
+        using OperationTimer timer = new(this.logger, "Re-displaying the rate screen");
+
+        timer.Stop();
+        return Page();
     }
 
     /// <summary>Form for a row that is no longer there: a message, and no fields.</summary>

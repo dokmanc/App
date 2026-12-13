@@ -6,6 +6,10 @@ internal sealed class CaptureLogger : ILogger
 {
     public string? Formatted { get; private set; }
 
+    public List<string> Messages { get; } = [];
+
+    public int EntryCount { get; private set; }
+
     public List<KeyValuePair<string, object>> Scope { get; } = [];
 
     public IDisposable BeginScope<TState>(TState state)
@@ -28,6 +32,9 @@ internal sealed class CaptureLogger : ILogger
         Exception? exception,
         Func<TState, Exception?, string> formatter)
     {
-        Formatted = formatter(state, exception);
+        EntryCount++;
+        string text = formatter(state, exception);
+        Formatted = text;
+        Messages.Add(text);
     }
 }

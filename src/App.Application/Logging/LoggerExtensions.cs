@@ -44,6 +44,25 @@ public static class LoggerExtensions
         Write(logger, exception, message, args, new StackFrame(1, true));
     }
 
+    /// <summary>
+    /// Writes a debug log entry for a caller frame captured earlier.
+    /// <paramref name="message"/> is a template, and <paramref name="args"/> fill its holes.
+    /// </summary>
+    /// <param name="logger">Logger used to emit diagnostic events.</param>
+    /// <param name="caller">
+    /// The <see cref="StackFrame"/> recorded when the timed operation started.
+    /// </param>
+    /// <param name="message">Message template, for example <c>"Ready at {time}"</c>.</param>
+    /// <param name="args">Values for the holes in <paramref name="message"/>, in order.</param>
+    internal static void LogHere(
+        this ILogger logger,
+        StackFrame caller,
+        string message,
+        params object?[] args)
+    {
+        Write(logger, exception: null, message, args, caller);
+    }
+
     private static void Write(
         ILogger logger,
         Exception? exception,
@@ -56,12 +75,12 @@ public static class LoggerExtensions
             return;
         }
 
-        List<KeyValuePair<string, object>> state = new()
-        {
+        List<KeyValuePair<string, object>> state =
+        [
             new("CallerMethod", CallerMethodName(caller.GetMethod())),
             new("CallerFile", CallerFile.Relativize(caller.GetFileName())),
             new("CallerLine", caller.GetFileLineNumber())
-        };
+        ];
 
         using (logger.BeginScope(state))
         {

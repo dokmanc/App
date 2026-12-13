@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using App.Application.Logging;
 using App.Application.Rates;
 using App.Domain;
 
@@ -12,13 +13,21 @@ namespace App.Web.Pages.Rates;
 public class IndexModel : PageModel
 {
     private readonly IRateService rateService;
+    private readonly ILogger<IndexModel> logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="IndexModel"/> class.
     /// </summary>
-    public IndexModel(IRateService rateService)
+    /// <param name="rateService">
+    /// The <see cref="IRateService"/> that loads and saves rates.
+    /// </param>
+    /// <param name="logger">
+    /// The <see cref="ILogger{IndexModel}"/> that receives timing entries.
+    /// </param>
+    public IndexModel(IRateService rateService, ILogger<IndexModel> logger)
     {
         this.rateService = rateService;
+        this.logger = logger;
     }
 
     /// <summary>
@@ -134,15 +143,35 @@ public class IndexModel : PageModel
     /// </summary>
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken cancellationToken)
     {
+        string howIFeel = "good";
+
+        logger.LogHere("I feel {howIFeel:l} at the moment", howIFeel);
+
         if (!ModelState.IsValid)
         {
             return await ReopenFormAsync(cancellationToken);
         }
 
         Rate rate = Form.ToRate();
-        RateSaveResult result = Form.OriginalKey is { } originalKey
-            ? await this.rateService.UpdateAsync(originalKey, rate, Form.LoadedVersion, cancellationToken)
-            : await this.rateService.CreateAsync(rate, cancellationToken);
+
+        RateSaveResult result;
+
+        if (Form.OriginalKey is { } originalKey)
+        {
+            using OperationTimer operationalTimer = new(this.logger, "Updating the rate");
+
+            result = await this.rateService.UpdateAsync(
+                originalKey,
+                rate,
+                Form.LoadedVersion,
+                cancellationToken);
+
+            operationalTimer.Stop();
+        }
+        else
+        {
+            result = await this.rateService.CreateAsync(rate, cancellationToken);
+        }
 
         if (!result.Succeeded)
         {
@@ -264,8 +293,12 @@ public class IndexModel : PageModel
     /// </summary>
     private async Task<IActionResult> ReopenFormAsync(CancellationToken cancellationToken)
     {
+        using OperationTimer timer = new(this.logger, "Re-displaying the rate screen");
+
         ShowForm = true;
         await LoadAsync(cancellationToken);
+        timer.Stop();
+
         return Page();
     }
 
