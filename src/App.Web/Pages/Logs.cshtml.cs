@@ -17,10 +17,15 @@ namespace App.Web.Pages;
 public class LogsModel : PageModel
 {
     private readonly ILogViewerService logViewerService;
+
     private readonly string? repositoryRoot;
+
     private readonly string logDirectory;
+
     private readonly long maxFolderKb;
+
     private readonly long maxFileKb;
+
     private readonly List<KeyValuePair<string, string>> extraProperties = [];
 
     /// <summary>
@@ -29,45 +34,9 @@ public class LogsModel : PageModel
     public const string ExtraPropertyPrefix = "extra.";
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="LogsModel"/> class.
-    /// </summary>
-    public LogsModel(
-        ILogViewerService logViewerService,
-        IOptions<LogFileOptions> logFileOptions,
-        IOptions<SplunkOptions> splunkOptions)
-    {
-        this.logViewerService = logViewerService;
-        this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
-        this.logDirectory = logFileOptions.Value.Directory;
-        this.maxFolderKb = logFileOptions.Value.MaxFolderKb;
-        this.maxFileKb = logFileOptions.Value.MaxFileKb;
-        this.SplunkWebUrl = NormalizeWebUrl(splunkOptions.Value.WebUrl);
-    }
-
-    /// <summary>
     /// Gets the splunk web url exposed to the Razor page.
     /// </summary>
     public string? SplunkWebUrl { get; }
-
-    /// <summary>
-    /// Returns the standardized absolute form of an http or https URL, or null when the value is blank or not an http(s) URL.
-    /// </summary>
-    /// <param name="value">The URL string to validate.</param>
-    /// <returns>The standardized absolute URI, or null.</returns>
-    private static string? NormalizeWebUrl(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value) || !Uri.TryCreate(value.Trim(), UriKind.Absolute, out Uri? uri))
-        {
-            return null;
-        }
-
-        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
-        {
-            return null;
-        }
-
-        return uri.AbsoluteUri;
-    }
 
     /// <summary>
     /// Gets the max file size label exposed to the Razor page.
@@ -78,23 +47,6 @@ public class LogsModel : PageModel
     /// Gets the max folder size label exposed to the Razor page.
     /// </summary>
     public string MaxFolderSizeLabel => FormatKilobytes(this.maxFolderKb);
-
-    /// <summary>
-    /// Formats kilobytes.
-    /// </summary>
-    /// <param name="kilobytes">The kilobytes parameter.</param>
-    /// <returns>The value produced by the operation.</returns>
-    private static string FormatKilobytes(long kilobytes)
-    {
-        const long kilobytesPerMegabyte = 1024;
-
-        if (kilobytes > 0 && kilobytes % kilobytesPerMegabyte == 0)
-        {
-            return $"{kilobytes / kilobytesPerMegabyte} MB";
-        }
-
-        return $"{kilobytes} KB";
-    }
 
     /// <summary>
     /// Gets or sets the selected log file name used for page input and rendering state.
@@ -216,6 +168,22 @@ public class LogsModel : PageModel
         LogFiles.Select(file => new SelectListItem(file.FileName, file.FileName));
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="LogsModel"/> class.
+    /// </summary>
+    public LogsModel(
+        ILogViewerService logViewerService,
+        IOptions<LogFileOptions> logFileOptions,
+        IOptions<SplunkOptions> splunkOptions)
+    {
+        this.logViewerService = logViewerService;
+        this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
+        this.logDirectory = logFileOptions.Value.Directory;
+        this.maxFolderKb = logFileOptions.Value.MaxFolderKb;
+        this.maxFileKb = logFileOptions.Value.MaxFileKb;
+        this.SplunkWebUrl = NormalizeWebUrl(splunkOptions.Value.WebUrl);
+    }
+
+    /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
@@ -288,6 +256,125 @@ public class LogsModel : PageModel
         Dictionary<string, string?> values = CurrentRouteValues();
         values[ExtraPropertyPrefix + name] = value;
         return WithoutBlanks(values);
+    }
+
+    /// <summary>
+    /// Handles HTTP GET requests for this page model.
+    /// </summary>
+    /// <param name="logFile">Selected log file name.</param>
+    /// <returns>The value produced by the operation.</returns>
+    public IActionResult OnGetDownload(string? logFile)
+    {
+        string? fileName = Path.GetFileName(logFile);
+
+        string path = Path.Combine(this.logDirectory, fileName!);
+
+        if (!System.IO.File.Exists(path))
+        {
+            return NotFound();
+        }
+
+        FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        return File(stream, "application/x-ndjson", fileName);
+    }
+
+    /// <summary>
+    /// Handles HTTP GET requests for this page model.
+    /// </summary>
+    public async Task<IActionResult> OnGetDownloadCsv(string? logFile, CancellationToken cancellationToken)
+    {
+        string? fileName = Path.GetFileName(logFile);
+
+        if (string.IsNullOrEmpty(fileName))
+        {
+            return NotFound();
+        }
+
+        string path = Path.Combine(this.logDirectory, fileName);
+
+        if (!System.IO.File.Exists(path))
+        {
+            return NotFound();
+        }
+
+        string downloadName = Path.ChangeExtension(fileName, ".csv");
+        Response.ContentType = "text/csv; charset=utf-8";
+        Response.Headers.ContentDisposition = $"attachment; filename=\"{downloadName}\"";
+
+        await using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        await NdjsonCsvExporter.ExportAsync(stream, Response.Body, SerilogLogColumns.Page, cancellationToken);
+        return new EmptyResult();
+    }
+
+    /// <summary>
+    /// Builds a source-link URL for the log entry caller location when possible.
+    /// </summary>
+    /// <param name="entry">The entry parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
+    public string? SourceUrl(LogEntryDto entry)
+    {
+        string? callerFile = entry.Caller?.File;
+
+        if (string.IsNullOrWhiteSpace(this.repositoryRoot) ||
+            string.IsNullOrWhiteSpace(callerFile) ||
+            callerFile.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        string path = callerFile.Replace('\\', '/').TrimStart('/');
+
+        if (!path.StartsWith("src/", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        string? revision = CommitSha.IsSha(entry.Commit) ? entry.Commit : "master";
+        string url = this.repositoryRoot.TrimEnd('/') + "/blob/" + revision + "/" + path;
+
+        if (entry.Caller?.Line is { } line and > 0)
+        {
+            url += "#L" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return url;
+    }
+
+    /// <summary>
+    /// Returns the standardized absolute form of an http or https URL, or null when the value is blank or not an http(s) URL.
+    /// </summary>
+    /// <param name="value">The URL string to validate.</param>
+    /// <returns>The standardized absolute URI, or null.</returns>
+    private static string? NormalizeWebUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || !Uri.TryCreate(value.Trim(), UriKind.Absolute, out Uri? uri))
+        {
+            return null;
+        }
+
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+        {
+            return null;
+        }
+
+        return uri.AbsoluteUri;
+    }
+
+    /// <summary>
+    /// Formats kilobytes.
+    /// </summary>
+    /// <param name="kilobytes">The kilobytes parameter.</param>
+    /// <returns>The value produced by the operation.</returns>
+    private static string FormatKilobytes(long kilobytes)
+    {
+        const long kilobytesPerMegabyte = 1024;
+
+        if (kilobytes > 0 && kilobytes % kilobytesPerMegabyte == 0)
+        {
+            return $"{kilobytes / kilobytesPerMegabyte} MB";
+        }
+
+        return $"{kilobytes} KB";
     }
 
     /// <summary>
@@ -429,87 +516,5 @@ public class LogsModel : PageModel
         }
 
         return route;
-    }
-
-    /// <summary>
-    /// Handles HTTP GET requests for this page model.
-    /// </summary>
-    /// <param name="logFile">Selected log file name.</param>
-    /// <returns>The value produced by the operation.</returns>
-    public IActionResult OnGetDownload(string? logFile)
-    {
-        string? fileName = Path.GetFileName(logFile);
-
-        string path = Path.Combine(this.logDirectory, fileName!);
-
-        if (!System.IO.File.Exists(path))
-        {
-            return NotFound();
-        }
-
-        FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        return File(stream, "application/x-ndjson", fileName);
-    }
-
-    /// <summary>
-    /// Handles HTTP GET requests for this page model.
-    /// </summary>
-    public async Task<IActionResult> OnGetDownloadCsv(string? logFile, CancellationToken cancellationToken)
-    {
-        string? fileName = Path.GetFileName(logFile);
-
-        if (string.IsNullOrEmpty(fileName))
-        {
-            return NotFound();
-        }
-
-        string path = Path.Combine(this.logDirectory, fileName);
-
-        if (!System.IO.File.Exists(path))
-        {
-            return NotFound();
-        }
-
-        string downloadName = Path.ChangeExtension(fileName, ".csv");
-        Response.ContentType = "text/csv; charset=utf-8";
-        Response.Headers.ContentDisposition = $"attachment; filename=\"{downloadName}\"";
-
-        await using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        await NdjsonCsvExporter.ExportAsync(stream, Response.Body, SerilogLogColumns.Page, cancellationToken);
-        return new EmptyResult();
-    }
-
-    /// <summary>
-    /// Builds a source-link URL for the log entry caller location when possible.
-    /// </summary>
-    /// <param name="entry">The entry parameter.</param>
-    /// <returns>The value produced by the operation.</returns>
-    public string? SourceUrl(LogEntryDto entry)
-    {
-        string? callerFile = entry.Caller?.File;
-
-        if (string.IsNullOrWhiteSpace(this.repositoryRoot) ||
-            string.IsNullOrWhiteSpace(callerFile) ||
-            callerFile.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
-
-        string path = callerFile.Replace('\\', '/').TrimStart('/');
-
-        if (!path.StartsWith("src/", StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
-
-        string? revision = CommitSha.IsSha(entry.Commit) ? entry.Commit : "master";
-        string url = this.repositoryRoot.TrimEnd('/') + "/blob/" + revision + "/" + path;
-
-        if (entry.Caller?.Line is { } line and > 0)
-        {
-            url += "#L" + line.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        }
-
-        return url;
     }
 }

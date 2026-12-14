@@ -13,15 +13,23 @@ namespace App.Web.Logging;
 internal static class SplunkFailureLog
 {
     private static readonly TimeSpan repeatWindow = TimeSpan.FromMinutes(1);
+
     private static readonly Lock gate = new();
+
     private static readonly ITextFormatter formatter = new ExcludingLogPropertiesJsonFormatter([]);
+
     private static readonly MessageTemplate template = new MessageTemplateParser().Parse("Splunk event collector failed: {FailureDetail}");
+
     private static readonly Listener failureListener = new();
 
     private static LogFileRoller? roller;
+
     private static string? directory;
+
     private static string? lastDetail;
+
     private static DateTime lastWrittenUtc;
+
     private static int writing;
 
     /// <summary>
@@ -67,23 +75,6 @@ internal static class SplunkFailureLog
     public static void Report(string detail, Exception? exception = null)
     {
         Write(detail, exception);
-    }
-
-    /// <summary>
-    /// Writes a diagnostic warning through Serilog self-log when fallback logging fails.
-    /// </summary>
-    /// <param name="message">The message parameter.</param>
-    private static void WriteDiagnostic(string message)
-    {
-        string detail = message;
-        int space = message.IndexOf(' ');
-
-        if (space > 0 && char.IsDigit(message[0]))
-        {
-            detail = message[(space + 1)..];
-        }
-
-        Write(detail, null);
     }
 
     /// <summary>
@@ -134,5 +125,22 @@ internal static class SplunkFailureLog
         {
             Interlocked.Exchange(ref writing, 0);
         }
+    }
+
+    /// <summary>
+    /// Writes a diagnostic warning through Serilog self-log when fallback logging fails.
+    /// </summary>
+    /// <param name="message">The message parameter.</param>
+    private static void WriteDiagnostic(string message)
+    {
+        string detail = message;
+        int space = message.IndexOf(' ');
+
+        if (space > 0 && char.IsDigit(message[0]))
+        {
+            detail = message[(space + 1)..];
+        }
+
+        Write(detail, null);
     }
 }

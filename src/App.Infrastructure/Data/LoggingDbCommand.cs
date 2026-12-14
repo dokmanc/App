@@ -23,21 +23,16 @@ internal sealed class LoggingDbCommand : DbCommand
         new(@"^<(.+)>d__", RegexOptions.Compiled);
 
     private readonly DbCommand dbCommand;
-    private readonly LoggingDbConnection owner;
-    private readonly ILogger logger;
-    private string? description;
-    private HashSet<string>? redacted;
-    private CallerInfo? caller;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
-    /// </summary>
-    public LoggingDbCommand(DbCommand dbCommand, LoggingDbConnection owner, ILogger logger)
-    {
-        this.dbCommand = dbCommand;
-        this.owner = owner;
-        this.logger = logger;        
-    }
+    private readonly LoggingDbConnection owner;
+
+    private readonly ILogger logger;
+
+    private string? description;
+
+    private HashSet<string>? redacted;
+
+    private CallerInfo? caller;
 
     [AllowNull]
     public override string CommandText
@@ -88,6 +83,56 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
+    /// </summary>
+    public LoggingDbCommand(DbCommand dbCommand, LoggingDbConnection owner, ILogger logger)
+    {
+        this.dbCommand = dbCommand;
+        this.owner = owner;
+        this.logger = logger;        
+    }
+
+    /// <summary>
+    /// Cancels the underlying database command.
+    /// </summary>
+    public override void Cancel() => this.dbCommand.Cancel();
+
+    /// <summary>
+    /// Prepares the underlying database command for execution.
+    /// </summary>
+    public override void Prepare() => this.dbCommand.Prepare();
+
+    /// <summary>
+    /// Executes a non-query command and records SQL timing metadata when trace logging is enabled.
+    /// </summary>
+    /// <returns>The affected-row count returned by the database provider.</returns>
+    public override int ExecuteNonQuery() =>
+        ExecuteLogged(() => this.dbCommand.ExecuteNonQuery());
+
+    /// <summary>
+    /// Executes a scalar command and records SQL timing metadata when trace logging is enabled.
+    /// </summary>
+    /// <returns>The scalar value returned by the database provider.</returns>
+    public override object? ExecuteScalar() =>
+        ExecuteLogged(() => this.dbCommand.ExecuteScalar());
+
+    /// <summary>
+    /// Executes a non-query command asynchronously and records SQL timing metadata when trace logging is enabled.
+    /// </summary>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <returns>A task that produces the affected-row count.</returns>
+    public override Task<int> ExecuteNonQueryAsync(CancellationToken cancellationToken) =>
+        ExecuteLoggedAsync(() => this.dbCommand.ExecuteNonQueryAsync(cancellationToken));
+
+    /// <summary>
+    /// Executes a scalar command asynchronously and records SQL timing metadata when trace logging is enabled.
+    /// </summary>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <returns>A task that produces the scalar value.</returns>
+    public override Task<object?> ExecuteScalarAsync(CancellationToken cancellationToken) =>
+        ExecuteLoggedAsync(() => this.dbCommand.ExecuteScalarAsync(cancellationToken));
+
+    /// <summary>
     /// Stores the log message, omitted parameter names, and repository execute line for the next execute on this command.
     /// </summary>
     internal void SetLog(
@@ -117,52 +162,12 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Cancels the underlying database command.
-    /// </summary>
-    public override void Cancel() => this.dbCommand.Cancel();
-
-    /// <summary>
-    /// Prepares the underlying database command for execution.
-    /// </summary>
-    public override void Prepare() => this.dbCommand.Prepare();
-
-    /// <summary>
-    /// Executes a non-query command and records SQL timing metadata when trace logging is enabled.
-    /// </summary>
-    /// <returns>The affected-row count returned by the database provider.</returns>
-    public override int ExecuteNonQuery() =>
-        ExecuteLogged(() => this.dbCommand.ExecuteNonQuery());
-
-    /// <summary>
-    /// Executes a scalar command and records SQL timing metadata when trace logging is enabled.
-    /// </summary>
-    /// <returns>The scalar value returned by the database provider.</returns>
-    public override object? ExecuteScalar() =>
-        ExecuteLogged(() => this.dbCommand.ExecuteScalar());
-
-    /// <summary>
     /// Executes a reader command and records SQL timing metadata when trace logging is enabled.
     /// </summary>
     /// <param name="behavior">Reader behavior flags that control buffering and result semantics.</param>
     /// <returns>An open data reader for consuming command results.</returns>
     protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior) =>
         ExecuteLogged(() => this.dbCommand.ExecuteReader(behavior));
-
-    /// <summary>
-    /// Executes a non-query command asynchronously and records SQL timing metadata when trace logging is enabled.
-    /// </summary>
-    /// <param name="cancellationToken">Token used to cancel the operation.</param>
-    /// <returns>A task that produces the affected-row count.</returns>
-    public override Task<int> ExecuteNonQueryAsync(CancellationToken cancellationToken) =>
-        ExecuteLoggedAsync(() => this.dbCommand.ExecuteNonQueryAsync(cancellationToken));
-
-    /// <summary>
-    /// Executes a scalar command asynchronously and records SQL timing metadata when trace logging is enabled.
-    /// </summary>
-    /// <param name="cancellationToken">Token used to cancel the operation.</param>
-    /// <returns>A task that produces the scalar value.</returns>
-    public override Task<object?> ExecuteScalarAsync(CancellationToken cancellationToken) =>
-        ExecuteLoggedAsync(() => this.dbCommand.ExecuteScalarAsync(cancellationToken));
 
     /// <summary>
     /// Executes a reader command asynchronously and captures SQL timing and caller metadata when enabled.

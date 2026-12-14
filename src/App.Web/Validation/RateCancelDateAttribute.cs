@@ -15,6 +15,11 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     private const string Rule = "data-val-ratecancel";
 
     /// <summary>
+    /// Gets the effective date property used by this component.
+    /// </summary>
+    public string EffectiveDateProperty { get; }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="RateCancelDateAttribute"/> class.
     /// </summary>
     public RateCancelDateAttribute(string effectiveDateProperty)
@@ -23,9 +28,23 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     }
 
     /// <summary>
-    /// Gets the effective date property used by this component.
+    /// Adds unobtrusive validation attributes needed for the client-side cancel-date rule.
     /// </summary>
-    public string EffectiveDateProperty { get; }
+    /// <param name="context">Client validation context for the current model property.</param>
+    public void AddValidation(ClientModelValidationContext context)
+    {
+        DateOnly today = Today(context.ActionContext.HttpContext.RequestServices.GetService(typeof(TimeProvider)));
+
+        // The cancel date has no other client validation, so this attribute has
+        // to opt the field into unobtrusive parsing itself.
+        Add(context, "data-val", "true");
+        Add(context, Rule, RateRules.CancelAfterEffectiveMessage);
+        Add(context, $"{Rule}-other", $"*.{EffectiveDateProperty}");
+        Add(context, $"{Rule}-max", RateRules.Format(RateRules.MaxCancelDate(today)));
+        Add(context, $"{Rule}-sentinel", RateRules.Format(RateRules.NeverCancels));
+        Add(context, $"{Rule}-aftermessage", RateRules.CancelAfterEffectiveMessage);
+        Add(context, $"{Rule}-maxmessage", RateRules.CancelHorizonMessage);
+    }
 
     /// <summary>
     /// Validates the cancel date against effective-date ordering and configured horizon rules.
@@ -59,25 +78,6 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
         }
 
         return ValidationResult.Success;
-    }
-
-    /// <summary>
-    /// Adds unobtrusive validation attributes needed for the client-side cancel-date rule.
-    /// </summary>
-    /// <param name="context">Client validation context for the current model property.</param>
-    public void AddValidation(ClientModelValidationContext context)
-    {
-        DateOnly today = Today(context.ActionContext.HttpContext.RequestServices.GetService(typeof(TimeProvider)));
-
-        // The cancel date has no other client validation, so this attribute has
-        // to opt the field into unobtrusive parsing itself.
-        Add(context, "data-val", "true");
-        Add(context, Rule, RateRules.CancelAfterEffectiveMessage);
-        Add(context, $"{Rule}-other", $"*.{EffectiveDateProperty}");
-        Add(context, $"{Rule}-max", RateRules.Format(RateRules.MaxCancelDate(today)));
-        Add(context, $"{Rule}-sentinel", RateRules.Format(RateRules.NeverCancels));
-        Add(context, $"{Rule}-aftermessage", RateRules.CancelAfterEffectiveMessage);
-        Add(context, $"{Rule}-maxmessage", RateRules.CancelHorizonMessage);
     }
 
     /// <summary>

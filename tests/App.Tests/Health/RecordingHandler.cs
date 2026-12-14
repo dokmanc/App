@@ -5,7 +5,12 @@ namespace App.Tests.Health;
 internal sealed class RecordingHandler : HttpMessageHandler
 {
     private readonly Func<HttpRequestMessage, HttpResponseMessage>? respond;
+
     private readonly Exception? failure;
+
+    public int Calls { get; private set; }
+
+    public HttpRequestMessage? LastRequest { get; private set; }
 
     public RecordingHandler(Func<HttpRequestMessage, HttpResponseMessage>? respond = null)
     {
@@ -16,10 +21,6 @@ internal sealed class RecordingHandler : HttpMessageHandler
     {
         this.failure = failure;
     }
-
-    public int Calls { get; private set; }
-
-    public HttpRequestMessage? LastRequest { get; private set; }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {

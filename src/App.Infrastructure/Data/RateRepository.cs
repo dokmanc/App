@@ -18,6 +18,7 @@ public sealed class RateRepository : IRateRepository
     private const int UniqueConstraintViolated = 1;
 
     private readonly IDbConnectionFactory connectionFactory;
+
     private readonly ISqlScriptReader sqlScriptReader;
 
     /// <summary>
@@ -30,13 +31,6 @@ public sealed class RateRepository : IRateRepository
         this.connectionFactory = connectionFactory;
         this.sqlScriptReader = sqlScriptReader;
     }
-
-    /// <summary>
-    /// Resolves SQL script text for the current store. Assumes the current store is FDS.
-    /// </summary>
-    /// <param name="name">The name parameter.</param>
-    /// <returns>The value produced by this evaluation.</returns>
-    private string GetFdsScript(string name) => this.sqlScriptReader.Read(DatabaseStores.Fds, name);
 
     /// <summary>
     /// Lists rate snapshots for the configured store and optional filter.
@@ -201,6 +195,13 @@ public sealed class RateRepository : IRateRepository
             "Execute SQL to Delete a Rate",
             cancellationToken);
     }
+
+    /// <summary>
+    /// Resolves SQL script text for the current store. Assumes the current store is FDS.
+    /// </summary>
+    /// <param name="name">The name parameter.</param>
+    /// <returns>The value produced by this evaluation.</returns>
+    private string GetFdsScript(string name) => this.sqlScriptReader.Read(DatabaseStores.Fds, name);
 
     // DbType.Date keeps the date columns bound as Oracle DATE. Left to infer,
     // a DateTime binds as TIMESTAMP, which makes Oracle convert the column and

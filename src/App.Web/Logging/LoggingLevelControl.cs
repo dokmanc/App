@@ -23,21 +23,6 @@ internal static class LoggingLevelControl
     {
         return new LoggingLevelSwitch(ReadConfiguredLevel(configuration));
     }
-
-    /// <summary>
-    /// Reads configured level from the configured source.
-    /// </summary>
-    /// <param name="configuration">The configuration parameter.</param>
-    /// <returns>The configured LogEventLevel or Information if the configuration is invalid.</returns>
-    private static LogEventLevel ReadConfiguredLevel(IConfiguration configuration)
-    {
-        if (TryParse(configuration["Serilog:MinimumLevel:Default"], out LogEventLevel level))
-        {
-            return level;
-        }
-
-        return LogEventLevel.Information;
-    }
     
     /// <summary>
     /// Tries to parse the given value to a LogEventLevel
@@ -55,5 +40,20 @@ internal static class LoggingLevelControl
         }
 
         return Enum.TryParse(value, ignoreCase: true, out level) && Enum.IsDefined(level);
+    }
+
+    /// <summary>
+    /// Reads configured level from the configured source.
+    /// </summary>
+    /// <param name="configuration">The configuration parameter.</param>
+    /// <returns>The configured LogEventLevel or Information if the configuration is invalid.</returns>
+    private static LogEventLevel ReadConfiguredLevel(IConfiguration configuration)
+    {
+        if (TryParse(configuration["Serilog:MinimumLevel:Default"], out LogEventLevel level))
+        {
+            return level;
+        }
+
+        return LogEventLevel.Information;
     }
 }

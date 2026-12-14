@@ -13,22 +13,8 @@ namespace App.Web.Pages.Rates;
 public class IndexModel : PageModel
 {
     private readonly IRateService rateService;
-    private readonly ILogger<IndexModel> logger;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="IndexModel"/> class.
-    /// </summary>
-    /// <param name="rateService">
-    /// The <see cref="IRateService"/> that loads and saves rates.
-    /// </param>
-    /// <param name="logger">
-    /// The <see cref="ILogger{IndexModel}"/> that receives timing entries.
-    /// </param>
-    public IndexModel(IRateService rateService, ILogger<IndexModel> logger)
-    {
-        this.rateService = rateService;
-        this.logger = logger;
-    }
+    private readonly ILogger<IndexModel> logger;
 
     /// <summary>
     /// Gets or sets the search used for page input and rendering state.
@@ -79,6 +65,21 @@ public class IndexModel : PageModel
 
     /// <summary>True when the delete dialog must reopen to report a stale row.</summary>
     public bool ShowDelete { get; private set; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="IndexModel"/> class.
+    /// </summary>
+    /// <param name="rateService">
+    /// The <see cref="IRateService"/> that loads and saves rates.
+    /// </param>
+    /// <param name="logger">
+    /// The <see cref="ILogger{IndexModel}"/> that receives timing entries.
+    /// </param>
+    public IndexModel(IRateService rateService, ILogger<IndexModel> logger)
+    {
+        this.rateService = rateService;
+        this.logger = logger;
+    }
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.

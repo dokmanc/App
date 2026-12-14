@@ -14,22 +14,8 @@ namespace App.Web.Pages.Rates;
 public class EditModel : PageModel
 {
     private readonly IRateService rateService;
-    private readonly ILogger<EditModel> logger;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="EditModel"/> class.
-    /// </summary>
-    /// <param name="rateService">
-    /// The <see cref="IRateService"/> that loads and saves rates.
-    /// </param>
-    /// <param name="logger">
-    /// The <see cref="ILogger{EditModel}"/> that receives timing entries.
-    /// </param>
-    public EditModel(IRateService rateService, ILogger<EditModel> logger)
-    {
-        this.rateService = rateService;
-        this.logger = logger;
-    }
+    private readonly ILogger<EditModel> logger;
 
     /// <summary>
     /// Gets or sets the form used for page input and rendering state.
@@ -56,6 +42,21 @@ public class EditModel : PageModel
         !string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)
             ? ReturnUrl
             : Url.Page("/Rates/Index") ?? "/Rates";
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EditModel"/> class.
+    /// </summary>
+    /// <param name="rateService">
+    /// The <see cref="IRateService"/> that loads and saves rates.
+    /// </param>
+    /// <param name="logger">
+    /// The <see cref="ILogger{EditModel}"/> that receives timing entries.
+    /// </param>
+    public EditModel(IRateService rateService, ILogger<EditModel> logger)
+    {
+        this.rateService = rateService;
+        this.logger = logger;
+    }
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.

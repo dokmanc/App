@@ -10,8 +10,20 @@ namespace App.Infrastructure.Data;
 public sealed class SqlServerConnectionFactory : IDbConnectionFactory
 {
     private readonly string storeName;
+
     private readonly string? connectionString;
+
     private readonly ILoggerFactory loggerFactory;
+
+    /// <summary>
+    /// Gets the store name used by this component.
+    /// </summary>
+    public string StoreName => this.storeName;
+
+    /// <summary>
+    /// Gets the provider used by this component.
+    /// </summary>
+    public string Provider => DatabaseProviders.SqlClient;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SqlServerConnectionFactory"/> class.
@@ -25,16 +37,6 @@ public sealed class SqlServerConnectionFactory : IDbConnectionFactory
         this.connectionString = connectionString;
         this.loggerFactory = loggerFactory;
     }
-
-    /// <summary>
-    /// Gets the store name used by this component.
-    /// </summary>
-    public string StoreName => this.storeName;
-
-    /// <summary>
-    /// Gets the provider used by this component.
-    /// </summary>
-    public string Provider => DatabaseProviders.SqlClient;
 
     /// <summary>
     /// Opens a database connection for the configured store.

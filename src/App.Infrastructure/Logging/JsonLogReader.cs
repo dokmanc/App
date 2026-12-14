@@ -14,6 +14,28 @@ public sealed class JsonLogReader : ILogReader
 {
     private readonly LogFileOptions options;
 
+    private static readonly HashSet<string> claimedProperties = new(StringComparer.Ordinal)
+    {
+        "SourceContext",
+        "Commit",
+        "Database",
+        "Sql",
+        "ElapsedSeconds",
+        "Parameters",
+        "CallerMethod",
+        "CallerFile",
+        "CallerLine",
+        "SessionId",
+        "ConnectionId",
+        "RequestId",
+        "TraceId",
+        "SpanId",
+        "ActionId",
+        "ActionName",
+        "RequestPath",
+        "State"
+    };
+
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonLogReader"/> class.
     /// </summary>
@@ -221,28 +243,6 @@ public sealed class JsonLogReader : ILogReader
         string name = dot < 0 ? key : key[..dot];
         return claimedProperties.Contains(name);
     }
-
-    private static readonly HashSet<string> claimedProperties = new(StringComparer.Ordinal)
-    {
-        "SourceContext",
-        "Commit",
-        "Database",
-        "Sql",
-        "ElapsedSeconds",
-        "Parameters",
-        "CallerMethod",
-        "CallerFile",
-        "CallerLine",
-        "SessionId",
-        "ConnectionId",
-        "RequestId",
-        "TraceId",
-        "SpanId",
-        "ActionId",
-        "ActionName",
-        "RequestPath",
-        "State"
-    };
 
     /// <summary>
     /// Attempts to read timestamp and reports success without throwing for expected miss paths.
