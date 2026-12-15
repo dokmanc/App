@@ -10,10 +10,10 @@
 
 <div class="mb-3">
     <label asp-for="Name" class="form-label"></label>
-    <input asp-for="Name" class="form-control" autocomplete="off" maxlength="100"
+    <input asp-for="Name" class="form-control textbox" autocomplete="off" maxlength="100"
            data-rate-field="name" aria-describedby="rate-name-help" readonly="@Model.IsEdit" />
     <div id="rate-name-help" class="form-text" data-rate-field="name-note" hidden="@(!Model.IsEdit)">
-        @App.Domain.RateRules.NameImmutableMessage
+        @Domain.RateRules.NameImmutableMessage
     </div>
     <span asp-validation-for="Name" class="text-danger"></span>
 </div>
@@ -26,13 +26,13 @@
 
 <div class="mb-3">
     <label asp-for="EffectiveDate" class="form-label"></label>
-    <input asp-for="EffectiveDate" class="form-control" data-rate-field="effective" />
+    <input asp-for="EffectiveDate" class="form-control@(Model.EffectiveDate is null ? " is-empty" : "")" data-rate-field="effective" />
     <span asp-validation-for="EffectiveDate" class="text-danger"></span>
 </div>
 
 <div class="mb-3">
     <label asp-for="CancelDate" class="form-label"></label>
-    <input asp-for="CancelDate" class="form-control" aria-describedby="cancel-date-help" data-rate-field="cancel" />
+    <input asp-for="CancelDate" class="form-control@(Model.CancelDate is null ? " is-empty" : "")" aria-describedby="cancel-date-help" data-rate-field="cancel" />
     <div id="cancel-date-help" class="form-text">Leave blank if the rate never cancels.</div>
     <span asp-validation-for="CancelDate" class="text-danger"></span>
 </div>

@@ -17,33 +17,28 @@ namespace App.Infrastructure.Data;
 /// </summary>
 internal sealed class LoggingDbCommand : DbCommand
 {
-    private static readonly string[] sensitiveNameParts =
-    [
-        "password", "pwd", "secret", "token", "apikey"
-    ];
-
+    // Match async state-machine method names: start at "<", capture the method name,
+    // then require ">d__"; for example, "<ExecuteAsync>d__5" captures "ExecuteAsync".
     private static readonly Regex asyncStateMachineMethod =
         new(@"^<(.+)>d__", RegexOptions.Compiled);
 
     private readonly DbCommand dbCommand;
+
     private readonly LoggingDbConnection owner;
+
     private readonly ILogger logger;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
-    /// </summary>
-    public LoggingDbCommand(DbCommand dbCommand, LoggingDbConnection owner, ILogger logger)
-    {
-        this.dbCommand = dbCommand;
-        this.owner = owner;
-        this.logger = logger;        
-    }
+    private string? description;
+
+    private HashSet<string>? redacted;
+
+    private CallerInfo? caller;
 
     [AllowNull]
     public override string CommandText
     {
-        get => this.dbCommand.CommandText ?? string.Empty;
-        set => this.dbCommand.CommandText = value ?? string.Empty;
+        get => this.dbCommand.CommandText;
+        set => this.dbCommand.CommandText = value;
     }
 
     public override int CommandTimeout
@@ -88,6 +83,16 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
+    /// </summary>
+    public LoggingDbCommand(DbCommand dbCommand, LoggingDbConnection owner, ILogger logger)
+    {
+        this.dbCommand = dbCommand;
+        this.owner = owner;
+        this.logger = logger;        
+    }
+
+    /// <summary>
     /// Cancels the underlying database command.
     /// </summary>
     public override void Cancel() => this.dbCommand.Cancel();
@@ -112,14 +117,6 @@ internal sealed class LoggingDbCommand : DbCommand
         ExecuteLogged(() => this.dbCommand.ExecuteScalar());
 
     /// <summary>
-    /// Executes a reader command and records SQL timing metadata when trace logging is enabled.
-    /// </summary>
-    /// <param name="behavior">Reader behavior flags that control buffering and result semantics.</param>
-    /// <returns>An open data reader for consuming command results.</returns>
-    protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior) =>
-        ExecuteLogged(() => this.dbCommand.ExecuteReader(behavior));
-
-    /// <summary>
     /// Executes a non-query command asynchronously and records SQL timing metadata when trace logging is enabled.
     /// </summary>
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
@@ -134,6 +131,43 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <returns>A task that produces the scalar value.</returns>
     public override Task<object?> ExecuteScalarAsync(CancellationToken cancellationToken) =>
         ExecuteLoggedAsync(() => this.dbCommand.ExecuteScalarAsync(cancellationToken));
+
+    /// <summary>
+    /// Stores the log message, omitted parameter names, and repository execute line for the next execute on this command.
+    /// </summary>
+    internal void SetLog(
+        string? message,
+        IEnumerable<string>? redact,
+        string? method,
+        string? file,
+        int line)
+    {
+        this.description = string.IsNullOrWhiteSpace(message) ? null : message;
+        this.redacted = RedactedNames(redact);
+
+        this.caller = new CallerInfo(
+            string.IsNullOrEmpty(method) ? "Unknown" : method,
+            CallerFile.Relativize(file),
+            line);
+    }
+
+    /// <summary>
+    /// Clears the log message, omitted parameter names, and execute line stored for this command.
+    /// </summary>
+    internal void ClearLog()
+    {
+        this.description = null;
+        this.redacted = null;
+        this.caller = null;
+    }
+
+    /// <summary>
+    /// Executes a reader command and records SQL timing metadata when trace logging is enabled.
+    /// </summary>
+    /// <param name="behavior">Reader behavior flags that control buffering and result semantics.</param>
+    /// <returns>An open data reader for consuming command results.</returns>
+    protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior) =>
+        ExecuteLogged(() => this.dbCommand.ExecuteReader(behavior));
 
     /// <summary>
     /// Executes a reader command asynchronously and captures SQL timing and caller metadata when enabled.
@@ -178,7 +212,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
         // Capture before the call so the timer starts after we have the frame,
         // and so async continuations cannot change what we attribute the SQL to.
-        CallerInfo caller = CurrentCaller();
+        CallerInfo traceCallerInfo = this.caller ?? CaptureCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -188,7 +222,7 @@ internal sealed class LoggingDbCommand : DbCommand
         finally
         {
             stopwatch.Stop();
-            WriteTraceLog(stopwatch.ElapsedMilliseconds, caller);
+            WriteTraceLog(stopwatch.ElapsedMilliseconds, traceCallerInfo);
         }
     }
 
@@ -205,7 +239,7 @@ internal sealed class LoggingDbCommand : DbCommand
             return await execute();
         }
 
-        CallerInfo caller = CurrentCaller();
+        CallerInfo traceCallerInfo = this.caller ?? CaptureCaller();
         Stopwatch stopwatch = Stopwatch.StartNew();
 
         try
@@ -215,7 +249,7 @@ internal sealed class LoggingDbCommand : DbCommand
         finally
         {
             stopwatch.Stop();
-            WriteTraceLog(stopwatch.ElapsedMilliseconds, caller);
+            WriteTraceLog(stopwatch.ElapsedMilliseconds, traceCallerInfo);
         }
     }
 
@@ -223,8 +257,8 @@ internal sealed class LoggingDbCommand : DbCommand
     /// Writes structured SQL trace data including elapsed time and caller context.
     /// </summary>
     /// <param name="elapsedMs">The elapsed ms parameter.</param>
-    /// <param name="caller">The caller parameter.</param>
-    private void WriteTraceLog(long elapsedMs, CallerInfo caller)
+    /// <param name="traceCallerInfo">The caller recorded with this trace entry.</param>
+    private void WriteTraceLog(long elapsedMs, CallerInfo traceCallerInfo)
     {
         double elapsedSeconds = elapsedMs / 1000.00;
 
@@ -232,39 +266,25 @@ internal sealed class LoggingDbCommand : DbCommand
         using (LogContext.PushProperty("Sql", CommandText))
         using (LogContext.PushProperty("Parameters", FormatParameters()))
         using (LogContext.PushProperty("ElapsedSeconds", elapsedSeconds))
-        using (LogContext.PushProperty("CallerMethod", caller.Method))
-        using (LogContext.PushProperty("CallerFile", caller.File))
-        using (LogContext.PushProperty("CallerLine", caller.Line))
+        using (LogContext.PushProperty("CallerMethod", traceCallerInfo.Method))
+        using (LogContext.PushProperty("CallerFile", traceCallerInfo.File))
+        using (LogContext.PushProperty("CallerLine", traceCallerInfo.Line))
         {
-            string description = SqlLog.Description ?? "Executed SQL";
+            string effectiveDescription = this.description ?? "Executed SQL";
             
             this.logger.Log(
                 LogLevel.Trace,
                 default,
-                description,
+                effectiveDescription,
                 null,
                 static (state, _) => state);
         }
     }
 
     /// <summary>
-    /// Walks past this wrapper, Dapper, the driver, and the BCL until it finds
-    /// a frame in an assembly marked with <see cref="SqlCallerAttribute"/>.
+    /// Walks past the logging wrappers to the repository execute call.
+    /// An execute extension records its own call site, so this walk is the fallback.
     /// </summary>
-    /// <summary>
-    /// Uses the call recorded by <see cref="SqlCommands"/> when the command was named there.
-    /// Otherwise walks the stack to the repository method.
-    /// </summary>
-    private static CallerInfo CurrentCaller()
-    {
-        if (SqlLog.Site is { } caller)
-        {
-            return new CallerInfo(caller.Method, CallerFile.Relativize(caller.File), caller.Line);
-        }
-
-        return CaptureCaller();
-    }
-
     private static CallerInfo CaptureCaller()
     {
         StackTrace stack = new(fNeedFileInfo: true);
@@ -328,8 +348,7 @@ internal sealed class LoggingDbCommand : DbCommand
         {
             if (current == typeof(LoggingDbCommand)
                 || current == typeof(LoggingDbConnection)
-                || current == typeof(SqlCommands)
-                || current == typeof(SqlLog))
+                || current == typeof(CommandExtensions))
             {
                 return true;
             }
@@ -409,16 +428,14 @@ internal sealed class LoggingDbCommand : DbCommand
     /// </summary>
     /// <param name="parameter">The parameter parameter.</param>
     /// <returns>The value produced by the operation.</returns>
-    private static object? JsonValue(IDataParameter parameter)
+    private object? JsonValue(IDataParameter parameter)
     {
         if (parameter.Value is null or DBNull)
         {
             return null;
         }
 
-        string name = parameter.ParameterName ?? string.Empty;
-
-        if (SqlLog.IsRedacted(name) || sensitiveNameParts.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)))
+        if (this.IsRedacted(parameter.ParameterName))
         {
             return "******";
         }
@@ -440,11 +457,40 @@ internal sealed class LoggingDbCommand : DbCommand
         };
     }
 
-    private readonly record struct CallerInfo(string Method, string File, int Line)
+    private bool IsRedacted(string? parameterName)
     {
-        /// <summary>
-        /// Gets the unknown used by this component.
-        /// </summary>
-        public static CallerInfo Unknown { get; } = new("Unknown", "Unknown", 0);
+        return this.redacted is not null && this.redacted.Contains(ParameterName(parameterName));
+    }
+
+    private static HashSet<string>? RedactedNames(IEnumerable<string>? redact)
+    {
+        if (redact is null)
+        {
+            return null;
+        }
+
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string name in redact)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                names.Add(ParameterName(name));
+            }
+        }
+
+        return names;
+    }
+
+    private static string ParameterName(string? parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(parameterName))
+        {
+            return string.Empty;
+        }
+
+        return parameterName[0] is ':' or '@'
+            ? parameterName[1..]
+            : parameterName;
     }
 }

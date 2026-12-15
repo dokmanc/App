@@ -14,13 +14,13 @@ public class LogFileRollerTests
         try
         {
             DateTime local = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Local);
-            string previous = App.Application.Logging.LogFileNames.Create(local.AddMinutes(-5));
-            string latest = App.Application.Logging.LogFileNames.Create(local.AddMinutes(-1));
+            string previous = Application.Logging.LogFileNames.Create(local.AddMinutes(-5));
+            string latest = Application.Logging.LogFileNames.Create(local.AddMinutes(-1));
 
             File.WriteAllText(Path.Combine(directory, previous), new string('a', 100));
             File.WriteAllText(Path.Combine(directory, latest), new string('b', 100));
 
-            LogFileRoller roller = new(directory, MaxFileKb: 1, MaxFolderKb: 20, NullLogger.Instance);
+            LogFileRoller roller = new(directory, maxFileKb: 1, maxFolderKb: 20, NullLogger.Instance);
 
             string resolved = roller.ResolveKey(local);
 
@@ -41,10 +41,10 @@ public class LogFileRollerTests
         try
         {
             DateTime local = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Local);
-            string current = App.Application.Logging.LogFileNames.Create(local);
+            string current = Application.Logging.LogFileNames.Create(local);
             File.WriteAllText(Path.Combine(directory, current), new string('x', 2048));
 
-            LogFileRoller roller = new(directory, MaxFileKb: 1, MaxFolderKb: 10, NullLogger.Instance);
+            LogFileRoller roller = new(directory, maxFileKb: 1, maxFolderKb: 10, NullLogger.Instance);
 
             string resolved = roller.ResolveKey(local);
 

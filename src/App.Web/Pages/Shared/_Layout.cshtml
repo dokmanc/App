@@ -1,5 +1,5 @@
 ﻿@{
-    string? containerClass = ViewData["FullWidth"] is true ? "container-fluid" : "container";
+    string containerClass = ViewData["FullWidth"] is true ? "container-fluid" : "container";
 }
 
 <!DOCTYPE html>
@@ -9,9 +9,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - App</title>
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/App.Web.styles.css" asp-append-version="true" />
+    <style>
+        @@media (prefers-reduced-motion: no-preference) {
+            @@view-transition {
+                navigation: auto;
+            }
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -85,7 +91,13 @@
         </div>
     </footer>
 
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <div id="nav-spinner" class="nav-spinner" hidden>
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading</span>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)

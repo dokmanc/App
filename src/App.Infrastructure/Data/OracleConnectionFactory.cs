@@ -1,4 +1,4 @@
-using System.Data;
+using System.Data.Common;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
 
@@ -10,8 +10,20 @@ namespace App.Infrastructure.Data;
 public sealed class OracleConnectionFactory : IDbConnectionFactory
 {
     private readonly string storeName;
+
     private readonly string? connectionString;
+
     private readonly ILoggerFactory loggerFactory;
+
+    /// <summary>
+    /// Gets the store name used by this component.
+    /// </summary>
+    public string StoreName => this.storeName;
+
+    /// <summary>
+    /// Gets the provider used by this component.
+    /// </summary>
+    public string Provider => DatabaseProviders.Oracle;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="OracleConnectionFactory"/> class.
@@ -27,19 +39,9 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
     }
 
     /// <summary>
-    /// Gets the store name used by this component.
-    /// </summary>
-    public string StoreName => this.storeName;
-
-    /// <summary>
-    /// Gets the provider used by this component.
-    /// </summary>
-    public string Provider => DatabaseProviders.Oracle;
-
-    /// <summary>
     /// Opens a database connection for the configured store.
     /// </summary>
-    public async Task<IDbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
+    public async Task<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(this.connectionString))
         {

@@ -3,6 +3,8 @@ document.addEventListener("DOMContentLoaded", () => {
     bindLogLevelPickers();
     bindPageScroll();
     bindScrollToTop();
+    bindLocalTimes();
+    bindNavigationSpinner();
 });
 
 function bindAutoSubmit(): void {                                                                                           // {NOTE} unfiled/mJ5jXhWgHpsFQ8szdfHkpD.md {EDIT} {DELETE}
@@ -17,6 +19,11 @@ function bindAutoSubmit(): void {                                               
 
         if (focusedElement instanceof HTMLElement && focusedElement.closest("form[data-auto-submit]")) {
             focusedElement.focus();
+
+            if (focusedElement instanceof HTMLInputElement &&
+                (focusedElement.type === "search" || focusedElement.type === "text")) {
+                requestAnimationFrame(() => focusedElement.select());
+            }
         }
 
         urlSearchParams.delete(focusParam);
@@ -25,6 +32,24 @@ function bindAutoSubmit(): void {                                               
     }
 
     autoSubmitForms.forEach((form) => {
+        form.addEventListener("submit", (event: SubmitEvent) => {
+            const search = form.querySelector<HTMLInputElement>("input[type='search']");
+            const submitter = event.submitter;
+
+            if (search?.id && submitter instanceof HTMLButtonElement && submitter.type === "submit") {
+                let input :HTMLInputElement | null = form.querySelector<HTMLInputElement>(`input[name="${focusParam}"]`);
+
+                if (!input) {
+                    input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = focusParam;
+                    form.appendChild(input);
+                }
+
+                input.value = search.id;
+            }
+        });
+
         form.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select").forEach((control) => {
             control.addEventListener("change", () => {
                 if (control.id) {
@@ -40,6 +65,7 @@ function bindAutoSubmit(): void {                                               
                     input.value = control.id;
                 }
 
+                scheduleNavigationSpinner();
                 form.submit();
             });
         });
@@ -135,3 +161,139 @@ function bindScrollToTop(): void {                                              
         });
     });
 }
+
+function bindNavigationSpinner(): void {
+    document.addEventListener("click", (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        const target = event.target;
+
+        if (!(target instanceof Element)) {
+            return;
+        }
+
+        const link = target.closest("a");
+
+        if (!(link instanceof HTMLAnchorElement) || !navigatesCurrentPage(link)) {
+            return;
+        }
+
+        scheduleNavigationSpinner();
+    });
+
+    document.addEventListener("submit", (event) => {
+        const form = event.target;
+
+        if (!(form instanceof HTMLFormElement) || event.defaultPrevented || (form.target !== "" && form.target !== "_self")) {
+            return;
+        }
+
+        scheduleNavigationSpinner();
+    });
+
+    window.addEventListener("pagehide", () => {
+        window.clearTimeout(navigationSpinnerTimer);
+    });
+
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            hideNavigationSpinner();
+        }
+    });
+}
+
+function navigatesCurrentPage(link: HTMLAnchorElement): boolean {
+    if (link.hasAttribute("download") || (link.target !== "" && link.target !== "_self")) {
+        return false;
+    }
+
+    let url: URL;
+
+    try {
+        url = new URL(link.href);
+    } catch {
+        return false;
+    }
+
+    if (url.origin !== window.location.origin) {
+        return false;
+    }
+
+    const sameDocument = url.pathname === window.location.pathname && url.search === window.location.search;
+    const handler = url.searchParams.get("handler");
+
+    if (sameDocument && url.hash !== window.location.hash) {
+        return false;
+    }
+
+    if (handler !== null && handler.toLowerCase().startsWith("download")) {
+        return false;
+    }
+
+    return true;
+}
+
+const navigationSpinnerDelayMs = 300;
+let navigationSpinnerTimer = 0;
+
+function scheduleNavigationSpinner(): void {
+    window.clearTimeout(navigationSpinnerTimer);
+    navigationSpinnerTimer = window.setTimeout(showNavigationSpinner, navigationSpinnerDelayMs);
+}
+
+function showNavigationSpinner(): void {
+    const spinner = document.getElementById("nav-spinner");
+
+    if (spinner instanceof HTMLElement) {
+        spinner.hidden = false;
+    }
+}
+
+function hideNavigationSpinner(): void {
+    window.clearTimeout(navigationSpinnerTimer);
+    const spinner = document.getElementById("nav-spinner");
+
+    if (spinner instanceof HTMLElement) {
+        spinner.hidden = true;
+    }
+}
+
+function bindLocalTimes(): void {
+    document.querySelectorAll<HTMLTimeElement>("time.local-time").forEach((stamp) => {
+        const instant = new Date(stamp.dateTime);
+
+        if (Number.isNaN(instant.getTime())) {
+            return;
+        }
+
+        stamp.textContent = stamp.dataset.timeFormat === "seconds"
+            ? formatLocalSeconds(instant)
+            : formatLocalMilliseconds(instant);
+    });
+}
+
+function formatLocalMilliseconds(instant: Date): string {
+    const hours24 = instant.getHours();
+    const hours12 = hours24 % 12 || 12;
+    const meridiem = hours24 < 12 ? "AM" : "PM";
+
+    return `${instant.getFullYear()}-${padTime(instant.getMonth() + 1)}-${padTime(instant.getDate())} ${padTime(hours12)}:${padTime(instant.getMinutes())}:${padTime(instant.getSeconds())}.${padTime(instant.getMilliseconds(), 3)} ${meridiem}`;
+}
+
+function formatLocalSeconds(instant: Date): string {
+    return `${instant.getFullYear()}-${padTime(instant.getMonth() + 1)}-${padTime(instant.getDate())} ${padTime(instant.getHours())}:${padTime(instant.getMinutes())}:${padTime(instant.getSeconds())}`;
+}
+
+function padTime(value: number, width: number = 2): string {
+    return String(value).padStart(width, "0");
+}
+
+document.addEventListener("change", (event) => {
+    const target = event.target;
+
+    if (target instanceof HTMLInputElement && target.type === "date") {
+        target.classList.toggle("is-empty", target.value === "");
+    }
+});

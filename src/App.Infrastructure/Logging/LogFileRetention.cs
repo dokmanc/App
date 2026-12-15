@@ -9,7 +9,7 @@ namespace App.Infrastructure.Logging;
 public static class LogFileRetention
 {
     /// <summary>
-    /// Deletes oldest parseable log files until the folder isator under
+    /// Deletes oldest parseable log files until the folder is at or under
     /// <paramref name="maxFolderBytes"/>. The newest file is never deleted.
     /// Call this once the host is built so the outcome can reach a log file,
     /// and again when a part rolls.
@@ -21,11 +21,11 @@ public static class LogFileRetention
             return;
         }
 
-        List<LogFileSize> files = new List<LogFileSize>(16);
+        List<LogFileSize> files = new (16);
 
         foreach (string path in Directory.EnumerateFiles(directory, "*" + LogFileNames.LogFileSuffix))
         {
-            string? name = Path.GetFileName(path);
+            string name = Path.GetFileName(path);
 
             if (!LogFileNames.TryParse(name, out LogFileStamp stamp))
             {
@@ -126,11 +126,4 @@ public static class LogFileRetention
 
         return string.Compare(left.FileName, right.FileName, StringComparison.OrdinalIgnoreCase);
     }
-
-    private sealed record LogFileSize(
-        string Path,
-        string FileName,
-        long Length,
-        DateTime CreatedLocal,
-        int Sequence);
 }

@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using Serilog.Events;
 using SerilogLog = Serilog.Log;
 
@@ -57,7 +56,7 @@ internal sealed class LiveSerilogLogger<T> : ILogger
     }
 
     /// <summary>
-    /// Maps a <see cref="log level"/> value to its equivalent <see cref="LogEventLevel"/>.
+    /// Maps a <see cref="LogLevel"/> value to its equivalent <see cref="LogEventLevel"/>.
     /// </summary>
     /// <param name="logLevel">The log level parameter.</param>
     /// <returns>The mapped Serilog level.</returns>

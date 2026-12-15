@@ -8,7 +8,7 @@ namespace App.Web.Logging;
 internal static class LocalTimestamp
 {
     public const string Seconds = "yyyy-MM-dd HH:mm:ss";
-    public const string Milliseconds12h = "yyyy-MM-dd hh:mm:ss.fff tt";
+    public const string Milliseconds12H = "yyyy-MM-dd hh:mm:ss.fff tt";
 
     /// <summary>
     /// Formats the input value for display output.

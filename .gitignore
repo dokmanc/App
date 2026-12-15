@@ -137,7 +137,6 @@ $tf/
 # ReSharper is a .NET coding add-in
 _ReSharper*/
 *.[Rr]e[Ss]harper
-*.DotSettings.user
 
 # TeamCity is a build add-in
 _TeamCity*
@@ -484,3 +483,4 @@ $RECYCLE.BIN/
 /src/App.Web/logs
 /src/App.Web/wwwroot/js/*
 #/src/App.Web/appsettings.Development.json
+/.cursor/rules

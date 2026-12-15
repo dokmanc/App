@@ -10,6 +10,11 @@ namespace App.Application.Rates;
 public sealed class DuplicateRateException : Exception
 {
     /// <summary>
+    /// Gets the key used by this component.
+    /// </summary>
+    public RateKey Key { get; }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="DuplicateRateException"/> class.
     /// </summary>
     public DuplicateRateException(RateKey key, Exception innerException)
@@ -19,9 +24,4 @@ public sealed class DuplicateRateException : Exception
     {
         Key = key;
     }
-
-    /// <summary>
-    /// Gets the key used by this component.
-    /// </summary>
-    public RateKey Key { get; }
 }

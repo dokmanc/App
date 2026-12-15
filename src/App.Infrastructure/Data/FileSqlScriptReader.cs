@@ -82,6 +82,4 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
 
         return segments.Length > 0;
     }
-
-    private sealed record CachedScript(DateTime LastWriteUtc, string Text);
 }

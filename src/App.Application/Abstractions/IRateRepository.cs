@@ -1,11 +1,10 @@
-using App.Application.Rates;
 using App.Domain;
 
 namespace App.Application.Abstractions;
 
 public interface IRateRepository
 {
-    Task<RatePage> ListAsync(string? nameFilter, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Rate>> ListAsync(string? nameFilter, CancellationToken cancellationToken = default);
 
     /// <summary>The row and the version it was read at, or null when it is gone.</summary>
     Task<RateSnapshot?> FindAsync(RateKey key, CancellationToken cancellationToken = default);
@@ -17,7 +16,7 @@ public interface IRateRepository
     /// </summary>
     Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default);
 
-    /// <exception cref="duplicate rate exception">The key already exists.</exception>
+    /// <exception cref="App.Application.Rates.DuplicateRateException">The key already exists.</exception>
     Task<int> InsertAsync(Rate rate, RateVersion version, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -25,7 +24,7 @@ public interface IRateRepository
     /// Zero rows affected means the row was deleted or saved by someone else,
     /// which the caller tells apart with a follow-up read.
     /// </summary>
-    /// <exception cref="duplicate rate exception">The new key already exists.</exception>
+    /// <exception cref="App.Application.Rates.DuplicateRateException">The new key already exists.</exception>
     Task<int> UpdateAsync(
         RateKey originalKey,
         Rate rate,

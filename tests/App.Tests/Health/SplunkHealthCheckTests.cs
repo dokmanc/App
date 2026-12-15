@@ -75,7 +75,7 @@ public class SplunkHealthCheckTests
     [Fact]
     public async Task CheckAsync_WhenTheHostIsUnreachable_ReturnsError()
     {
-        RecordingHandler handler = new(_ => throw new HttpRequestException("No connection could be made."));
+        RecordingHandler handler = new(new HttpRequestException("No connection could be made."));
         SplunkHealthCheck check = Create(Configured(), handler);
 
         SplunkHealth result = await check.CheckAsync();
@@ -102,25 +102,4 @@ public class SplunkHealthCheckTests
         {
             Content = new StringContent(body, Encoding.UTF8, "application/json")
         };
-
-    private sealed class RecordingHandler : HttpMessageHandler
-    {
-        private readonly Func<HttpRequestMessage, HttpResponseMessage> respond;
-
-        public RecordingHandler(Func<HttpRequestMessage, HttpResponseMessage>? respond = null)
-        {
-            this.respond = respond ?? (_ => new HttpResponseMessage(HttpStatusCode.OK));
-        }
-
-        public int Calls { get; private set; }
-
-        public HttpRequestMessage? LastRequest { get; private set; }
-
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            this.Calls++;
-            this.LastRequest = request;
-            return Task.FromResult(this.respond(request));
-        }
-    }
 }

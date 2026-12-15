@@ -54,8 +54,8 @@ public sealed class RateService : IRateService
     {
         try
         {
-            RatePage page = await this.repository.ListAsync(Normalize(nameFilter), cancellationToken);
-            return RateListResult.From(page);
+            IReadOnlyList<Rate> rates = await this.repository.ListAsync(Normalize(nameFilter), cancellationToken);
+            return RateListResult.From(rates);
         }
         catch (Exception ex)
         {
@@ -269,7 +269,7 @@ public sealed class RateService : IRateService
     /// </summary>
     /// <param name="rate">Rate entity being validated or persisted.</param>
     /// <returns>The value produced by this evaluation.</returns>
-    private static Rate Clean(Rate rate) => rate with { Name = rate.Name?.Trim() ?? string.Empty };
+    private static Rate Clean(Rate rate) => rate with { Name = rate.Name.Trim() };
 
     /// <summary>
     /// Normalizes optional text by trimming and collapsing empty values to null.

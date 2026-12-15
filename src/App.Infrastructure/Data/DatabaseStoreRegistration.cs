@@ -27,6 +27,13 @@ internal static class DatabaseStoreRegistration
         foreach (IConfigurationSection store in section.GetChildren())
         {
             string storeName = store.Key;
+            bool enabled = store.GetValue("Enabled", true);
+
+            if (!enabled)
+            {
+                continue;
+            }
+
             string provider = store["Provider"] ?? string.Empty;
             string? connectionString = store["ConnectionString"];
 

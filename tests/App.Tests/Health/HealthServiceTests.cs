@@ -1,4 +1,3 @@
-using App.Application.Abstractions;
 using App.Application.Health;
 using App.Domain;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -31,17 +30,5 @@ public class HealthServiceTests
         Assert.Equal(string.Empty, single.Provider);
         Assert.False(single.IsReachable);
         Assert.Contains("db fail", single.Message, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private sealed class StubHealthRepository(IReadOnlyList<DatabaseHealth> health) : IHealthRepository
-    {
-        public Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(health);
-    }
-
-    private sealed class ThrowingHealthRepository : IHealthRepository
-    {
-        public Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default) =>
-            throw new InvalidOperationException("db fail");
     }
 }

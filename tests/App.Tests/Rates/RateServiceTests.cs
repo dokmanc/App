@@ -11,20 +11,18 @@ public class RateServiceTests
     [Fact]
     public async Task GetRatesAsync_ReturnsRepositoryPageAndTrimsFilter()
     {
-        RatePage page = new(
+        IReadOnlyList<Rate> rates =
         [
-            new Rate("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 20)),
-            new Rate("Beta", 12m, new DateOnly(2026, 2, 1), new DateOnly(2026, 2, 15))
-        ],
-        2);
-        StubRateRepository repository = new() { Page = page };
+            new ("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 1, 20)),
+            new ("Beta", 12m, new DateOnly(2026, 2, 1), new DateOnly(2026, 2, 15))
+        ];
+        StubRateRepository repository = new() { Rates = rates };
         RateService service = CreateService(repository);
 
         RateListResult result = await service.GetRatesAsync("  alpha  ");
 
         Assert.Equal("alpha", repository.LastNameFilter);
-        Assert.Equal(page.Rates, result.Rates);
-        Assert.Equal(page.UnkeyedRows, result.UnkeyedRows);
+        Assert.Equal(rates, result.Rates);
         Assert.Null(result.Error);
     }
 
@@ -74,7 +72,7 @@ public class RateServiceTests
     {
         StubRateRepository repository = new() { CountResult = 1 };
         RateService service = CreateService(repository);
-        Rate rate = CreateValidRate();
+        Rate rate = CreateValidRate("Alpha");
 
         RateSaveResult result = await service.CreateAsync(rate);
 
@@ -90,7 +88,7 @@ public class RateServiceTests
     {
         StubRateRepository repository = new() { CountResult = 0 };
         RateService service = CreateService(repository);
-        Rate rate = CreateValidRate();
+        Rate rate = CreateValidRate("Alpha");
 
         RateSaveResult result = await service.CreateAsync(rate);
 
@@ -181,79 +179,6 @@ public class RateServiceTests
     private static RateService CreateService(IRateRepository repository)
         => new(repository, new FixedTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero)), NullLogger<RateService>.Instance);
 
-    private static Rate CreateValidRate(string name = "Alpha") =>
+    private static Rate CreateValidRate(string name) =>
         new(name, 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10));
-
-    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
-    }
-
-    private sealed class StubRateRepository : IRateRepository
-    {
-        public RatePage? Page { get; set; }
-        public RateSnapshot? Snapshot { get; set; }
-        public RateSnapshot? FindResult { get; set; }
-        public int CountResult { get; set; }
-        public int InsertResult { get; set; } = 1;
-        public int UpdateResult { get; set; } = 1;
-        public int DeleteResult { get; set; } = 1;
-        public bool ThrowOnFind { get; set; }
-        public bool ThrowOnDelete { get; set; }
-        public int InsertCalls { get; private set; }
-        public int UpdateCalls { get; private set; }
-        public string? LastNameFilter { get; private set; }
-        public Rate? InsertedRate { get; private set; }
-        public RateVersion? InsertedVersion { get; private set; }
-
-        public Task<RatePage> ListAsync(string? nameFilter, CancellationToken cancellationToken = default)
-        {
-            LastNameFilter = nameFilter;
-            return Task.FromResult(Page ?? RatePage.Empty);
-        }
-
-        public Task<RateSnapshot?> FindAsync(RateKey key, CancellationToken cancellationToken = default)
-        {
-            if (ThrowOnFind)
-            {
-                throw new InvalidOperationException("find failed");
-            }
-
-            return Task.FromResult(FindResult ?? Snapshot);
-        }
-
-        public Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(CountResult);
-        }
-
-        public Task<int> InsertAsync(Rate rate, RateVersion version, CancellationToken cancellationToken = default)
-        {
-            InsertCalls++;
-            InsertedRate = rate;
-            InsertedVersion = version;
-            return Task.FromResult(InsertResult);
-        }
-
-        public Task<int> UpdateAsync(
-            RateKey originalKey,
-            Rate rate,
-            RateVersion expected,
-            RateVersion next,
-            CancellationToken cancellationToken = default)
-        {
-            UpdateCalls++;
-            return Task.FromResult(UpdateResult);
-        }
-
-        public Task<int> DeleteAsync(RateKey key, RateVersion expected, CancellationToken cancellationToken = default)
-        {
-            if (ThrowOnDelete)
-            {
-                throw new InvalidOperationException("delete failed");
-            }
-
-            return Task.FromResult(DeleteResult);
-        }
-    }
 }

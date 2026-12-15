@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using App.Application.Logging;
 using App.Application.Rates;
 using App.Domain;
 
@@ -13,13 +14,7 @@ public class IndexModel : PageModel
 {
     private readonly IRateService rateService;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="IndexModel"/> class.
-    /// </summary>
-    public IndexModel(IRateService rateService)
-    {
-        this.rateService = rateService;
-    }
+    private readonly ILogger<IndexModel> logger;
 
     /// <summary>
     /// Gets or sets the search used for page input and rendering state.
@@ -56,11 +51,6 @@ public class IndexModel : PageModel
     public IReadOnlyList<Rate> Rates { get; private set; } = [];
 
     /// <summary>
-    /// Gets or sets the unkeyed rows used for page input and rendering state.
-    /// </summary>
-    public int UnkeyedRows { get; private set; }
-
-    /// <summary>
     /// Gets or sets the load error used for page input and rendering state.
     /// </summary>
     public string? LoadError { get; private set; }
@@ -75,6 +65,21 @@ public class IndexModel : PageModel
 
     /// <summary>True when the delete dialog must reopen to report a stale row.</summary>
     public bool ShowDelete { get; private set; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="IndexModel"/> class.
+    /// </summary>
+    /// <param name="rateService">
+    /// The <see cref="IRateService"/> that loads and saves rates.
+    /// </param>
+    /// <param name="logger">
+    /// The <see cref="ILogger{IndexModel}"/> that receives timing entries.
+    /// </param>
+    public IndexModel(IRateService rateService, ILogger<IndexModel> logger)
+    {
+        this.rateService = rateService;
+        this.logger = logger;
+    }
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.
@@ -145,9 +150,25 @@ public class IndexModel : PageModel
         }
 
         Rate rate = Form.ToRate();
-        RateSaveResult result = Form.OriginalKey is { } originalKey
-            ? await this.rateService.UpdateAsync(originalKey, rate, Form.LoadedVersion, cancellationToken)
-            : await this.rateService.CreateAsync(rate, cancellationToken);
+
+        RateSaveResult result;
+
+        if (Form.OriginalKey is { } originalKey)
+        {
+            using OperationTimer operationalTimer = new(this.logger, "Updating the rate");
+
+            result = await this.rateService.UpdateAsync(
+                originalKey,
+                rate,
+                Form.LoadedVersion,
+                cancellationToken);
+
+            operationalTimer.Stop();
+        }
+        else
+        {
+            result = await this.rateService.CreateAsync(rate, cancellationToken);
+        }
 
         if (!result.Succeeded)
         {
@@ -269,8 +290,12 @@ public class IndexModel : PageModel
     /// </summary>
     private async Task<IActionResult> ReopenFormAsync(CancellationToken cancellationToken)
     {
+        using OperationTimer timer = new(this.logger, "Re-displaying the rate screen");
+
         ShowForm = true;
         await LoadAsync(cancellationToken);
+        timer.Stop();
+
         return Page();
     }
 
@@ -312,7 +337,6 @@ public class IndexModel : PageModel
         RateListResult result = await this.rateService.GetRatesAsync(Search, cancellationToken);
 
         Rates = result.Rates;
-        UnkeyedRows = result.UnkeyedRows;
         LoadError = result.Error;
     }
 }

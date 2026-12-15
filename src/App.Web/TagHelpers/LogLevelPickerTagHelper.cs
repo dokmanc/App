@@ -12,17 +12,11 @@ namespace App.Web.TagHelpers;
 /// The posted value is the Serilog level name. The closed control shows that level's pill.
 /// </summary>
 [HtmlTargetElement("log-level-picker", Attributes = "asp-for")]
-public sealed class LogLevelPickerTagHelper : TagHelper
+public sealed class LogLevelPickerTagHelper(
+    IFileVersionProvider fileVersionProvider,
+    IUrlHelperFactory urlHelperFactory)
+    : TagHelper
 {
-    private readonly IFileVersionProvider fileVersionProvider;
-    private readonly IUrlHelperFactory urlHelperFactory;
-
-    public LogLevelPickerTagHelper(IFileVersionProvider fileVersionProvider, IUrlHelperFactory urlHelperFactory)
-    {
-        this.fileVersionProvider = fileVersionProvider;
-        this.urlHelperFactory = urlHelperFactory;
-    }
-
     /// <summary>Model property that receives the chosen level name.</summary>
     [HtmlAttributeName("asp-for")]
     public ModelExpression For { get; set; } = null!;
@@ -46,9 +40,14 @@ public sealed class LogLevelPickerTagHelper : TagHelper
             ? parsed
             : LogSeverity.Verbose;
 
-        TagBuilder button = new("button");
-        button.Attributes["type"] = "button";
-        button.Attributes["id"] = id;
+        TagBuilder button = new("button")
+        {
+            Attributes =
+            {
+                ["type"] = "button",
+                ["id"] = id
+            }
+        };
         button.AddCssClass("form-select log-level-picker text-start");
         button.Attributes["data-bs-toggle"] = "dropdown";
         button.Attributes["aria-expanded"] = "false";
@@ -71,11 +70,16 @@ public sealed class LogLevelPickerTagHelper : TagHelper
         {
             bool isSelected = level == selected;
 
-            TagBuilder input = new("input");
-            input.TagRenderMode = TagRenderMode.SelfClosing;
-            input.Attributes["type"] = "radio";
-            input.Attributes["name"] = name;
-            input.Attributes["value"] = level;
+            TagBuilder input = new("input")
+            {
+                TagRenderMode = TagRenderMode.SelfClosing,
+                Attributes =
+                {
+                    ["type"] = "radio",
+                    ["name"] = name,
+                    ["value"] = level
+                }
+            };
 
             if (isSelected)
             {
@@ -89,8 +93,8 @@ public sealed class LogLevelPickerTagHelper : TagHelper
             label.InnerHtml.AppendHtml(LogLevelBadge.Create(
                 Enum.Parse<LogSeverity>(level),
                 ViewContext,
-                this.urlHelperFactory,
-                this.fileVersionProvider));
+                urlHelperFactory,
+                fileVersionProvider));
 
             TagBuilder item = new("li");
             item.InnerHtml.AppendHtml(label);

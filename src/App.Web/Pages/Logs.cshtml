@@ -1,5 +1,4 @@
 @page
-@using System.Collections.Generic
 @using App.Application.Logging
 @using App.Application.Logs
 @model LogsModel
@@ -24,7 +23,7 @@
         <select asp-for="LogFile" asp-items="Model.FileOptions" class="form-select"></select>
     </div>
     <div class="col-auto">
-        <label for="Level" class="form-label">Level or Higher</label>
+        <label asp-for="Level" class="form-label"></label>
         <log-level-picker asp-for="Level"/>
     </div>
     <div class="col-auto">
@@ -43,6 +42,10 @@
     <input type="hidden" asp-for="ActionId" />
     <input type="hidden" asp-for="ActionName" />
     <input type="hidden" asp-for="RequestPath" />
+    @foreach (KeyValuePair<string, string> extra in Model.ExtraProperties)
+    {
+        <input type="hidden" name="@(LogsModel.ExtraPropertyPrefix + extra.Key)" value="@extra.Value" />
+    }
 
     @if (!string.IsNullOrWhiteSpace(Model.LogFile))
     {
@@ -62,7 +65,7 @@
 @if (Model.ActiveFilters.Count > 0)
 {
     <div class="d-flex flex-wrap gap-2 mb-3">
-        @foreach (LogsModel.ActiveLogFilter filter in Model.ActiveFilters)
+        @foreach (ActiveLogFilter filter in Model.ActiveFilters)
         {
             <span class="log-filter-pill">
                 <span class="logElement">@filter.Label:</span>
@@ -108,12 +111,14 @@ else
             @foreach (LogEntryDto entry in Model.Entries)
             {                        
                 <tr>
-                    <td class="table-col-fit">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12h)</td>
+                    <td class="table-col-fit">
+                        <time class="local-time" datetime="@entry.Timestamp.ToString("o")">@LocalTimestamp.Format(entry.Timestamp, LocalTimestamp.Milliseconds12H)</time> @* {NOTE} unfiled/gTCdM3gRWhAqKYSALEcjWw.md {EDIT} {DELETE} *@
+                    </td>
                     <td class="table-col-fit">
                         <log-level-pill level="@entry.Level" />
                     </td>
                     <td class="text-break">
-                        <div class="log-message">@entry.Message</div>
+                        <div class="log-message">@SearchHighlight.Format(entry.Message, Model.Q)</div>
 
                         @if (entry.Sql is { } sql && (!string.IsNullOrWhiteSpace(sql.Database) || !string.IsNullOrWhiteSpace(sql.Text) || !string.IsNullOrWhiteSpace(sql.Parameters) || sql.ElapsedSeconds.HasValue))
                         {
@@ -123,21 +128,21 @@ else
                                 {
                                     <div>
                                         <span class="logElement">Database:</span>
-                                        @sql.Database
+                                        @SearchHighlight.Format(sql.Database, Model.Q)
                                     </div>
                                 }
                                 @if (!string.IsNullOrWhiteSpace(sql.Text))
                                 {
                                     <div>
                                         <span class="logElement">SqlCommandText:</span>
-                                        <pre class="log-sql"><code>@SqlHighlight.Format(sql.Text)</code></pre>
+                                        <pre class="log-sql"><code>@SqlHighlight.Format(sql.Text, Model.Q)</code></pre>
                                     </div>
                                 }
                                 @if (!string.IsNullOrWhiteSpace(sql.Parameters))
                                 {
                                     <div>
                                         <span class="logElement">Parameters:</span>
-                                        <span class="log-sql-parameters">@sql.Parameters</span>
+                                        <span class="log-sql-parameters">@SearchHighlight.Format(sql.Parameters, Model.Q)</span>
                                     </div>
                                 }
                                 @if (sql.ElapsedSeconds.HasValue)
@@ -164,13 +169,13 @@ else
                                 {
                                     <details class="log-id-group">
                                         <summary>Request Scope</summary>
-                                        @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Scope)
+                                        @foreach (Definition field in LogPropertyFilters.Scope)
                                         {
-                                            if (LogPropertyFilters.Value(entry, field) is string scopeValue && !string.IsNullOrWhiteSpace(scopeValue))
+                                            if (LogPropertyFilters.Value(entry, field) is { } scopeValue && !string.IsNullOrWhiteSpace(scopeValue))
                                             {
                                                 <div>
                                                     <span class="logElement">@field.Label:</span>
-                                                    <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(field.QueryName, scopeValue))">@scopeValue</a>
+                                                    <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(field.QueryName, scopeValue))">@SearchHighlight.Format(scopeValue, Model.Q)</a>
                                                 </div>
                                             }
                                         }
@@ -181,13 +186,13 @@ else
                                 {
                                     <details class="log-id-group">
                                         <summary>Request Route</summary>
-                                        @foreach (LogPropertyFilters.Definition field in LogPropertyFilters.Route)
+                                        @foreach (Definition field in LogPropertyFilters.Route)
                                         {
-                                            if (LogPropertyFilters.Value(entry, field) is string routeValue && !string.IsNullOrWhiteSpace(routeValue))
+                                            if (LogPropertyFilters.Value(entry, field) is { } routeValue && !string.IsNullOrWhiteSpace(routeValue))
                                             {
                                                 <div>
                                                     <span class="logElement">@field.Label:</span>
-                                                    <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(field.QueryName, routeValue))">@routeValue</a>
+                                                    <a asp-page="/Logs" asp-all-route-data="@(Model.LogRouteWith(field.QueryName, routeValue))">@SearchHighlight.Format(routeValue, Model.Q)</a>
                                                 </div>
                                             }
                                         }
@@ -202,25 +207,32 @@ else
                                         {
                                             <div>
                                                 <span class="logElement">Source Context:</span>
-                                                @entry.SourceContext
+                                                @SearchHighlight.Format(entry.SourceContext, Model.Q)
                                             </div>
                                         }
                                         @if (showCaller)
                                         {
                                             <div>
                                                 <span class="logElement">Location:</span>
-                                                @(HasCallerText(caller!.Method) ? caller.Method : "unknown")
+                                                @if (HasCallerText(caller!.Method))
+                                                {
+                                                    @SearchHighlight.Format(caller.Method, Model.Q)
+                                                }
+                                                else
+                                                {
+                                                    @:unknown
+                                                }
                                                 at
-                                                @if (CallerFileName(caller.File) is string fileName)
+                                                @if (CallerFileName(caller.File) is { } fileName)
                                                 {
                                                     string linkText = caller.Line is > 0 ? $"{fileName}:{caller.Line}" : fileName;
                                                     if (Model.SourceUrl(entry) is { } sourceUrl)
                                                     {
-                                                        <a href="@sourceUrl" title="@caller.File" target="_blank" rel="noopener noreferrer">@linkText</a>
+                                                        <a href="@sourceUrl" title="@caller.File" target="_blank" rel="noopener noreferrer">@SearchHighlight.Format(linkText, Model.Q)</a>
                                                     }
                                                     else
                                                     {
-                                                        <span title="@caller.File">@linkText</span>
+                                                        <span title="@caller.File">@SearchHighlight.Format(linkText, Model.Q)</span>
                                                     }
                                                 }
                                                 else
@@ -247,9 +259,9 @@ else
                             <details class="log-panel">
                                 <summary>
                                     Exception
-                                    <code class="log-parameters">@ExceptionSummary(entry.Exception)</code>
+                                    <code class="log-parameters">@SearchHighlight.Format(ExceptionSummary(entry.Exception), Model.Q)</code>
                                 </summary>
-                                <pre>@entry.Exception</pre>
+                                <pre>@SearchHighlight.Format(entry.Exception, Model.Q)</pre>
                             </details>
                         }
 
@@ -263,8 +275,16 @@ else
                                 @foreach (KeyValuePair<string, string> extra in entry.Extras)
                                 {
                                     <div>
-                                        <span class="logElement">@LogPropertyFilters.DisplayName(extra.Key):</span>
-                                        <code class="log-parameters">@extra.Value</code>
+                                        <span class="logElement">@SearchHighlight.Format(LogPropertyFilters.DisplayName(extra.Key), Model.Q):</span>
+                                        @if (LogPropertyFilters.IsFilterableExtra(extra.Key))
+                                        {
+                                            <a asp-page="/Logs"
+                                               asp-all-route-data="@(Model.LogRouteWithProperty(extra.Key, extra.Value))">@SearchHighlight.Format(extra.Value, Model.Q)</a>
+                                        }
+                                        else
+                                        {
+                                            <code class="log-parameters">@SearchHighlight.Format(extra.Value, Model.Q)</code>
+                                        }
                                     </div>
                                 }
                             </details>

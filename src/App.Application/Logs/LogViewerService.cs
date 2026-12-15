@@ -68,7 +68,7 @@ public sealed class LogViewerService : ILogViewerService
                 .ToList();
         }
 
-        foreach (LogPropertyFilters.Definition definition in LogPropertyFilters.All)
+        foreach (Definition definition in LogPropertyFilters.All)
         {
             if (extraFilters is null ||
                 !extraFilters.TryGetValue(definition.QueryName, out string? expected) ||
@@ -81,6 +81,26 @@ public sealed class LogViewerService : ILogViewerService
             entries = entries
                 .Where(entry => string.Equals(LogPropertyFilters.Value(entry, definition), match, StringComparison.Ordinal))
                 .ToList();
+        }
+
+        if (extraFilters is not null)
+        {
+            foreach (KeyValuePair<string, string> filter in extraFilters)
+            {
+                if (IsNamedFilter(filter.Key) || string.IsNullOrWhiteSpace(filter.Value))
+                {
+                    continue;
+                }
+
+                string name = filter.Key;
+                string expected = filter.Value;
+
+                entries = entries
+                    .Where(entry =>
+                        entry.Extras.TryGetValue(name, out string? actual) &&
+                        string.Equals(actual, expected, StringComparison.Ordinal))
+                    .ToList();
+            }
         }
 
         return entries
@@ -123,6 +143,29 @@ public sealed class LogViewerService : ILogViewerService
     private static bool Contains(string? value, string q) =>
         !string.IsNullOrEmpty(value)
         && value.Contains(q, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Reports whether <paramref name="key"/> is a request-scope or request-route filter.
+    /// Those keys are applied on their own and are not Other Properties.
+    /// </summary>
+    /// <param name="key">
+    /// A key from the extra filter dictionary.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when <paramref name="key"/> belongs to <see cref="LogPropertyFilters.All"/>.
+    /// </returns>
+    private static bool IsNamedFilter(string key)
+    {
+        foreach (Definition definition in LogPropertyFilters.All)
+        {
+            if (string.Equals(definition.QueryName, key, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// Attempts to get minimum rank and reports success without throwing for expected miss paths.

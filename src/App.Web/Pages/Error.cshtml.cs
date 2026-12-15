@@ -14,14 +14,6 @@ public class ErrorModel : PageModel
     private readonly ILogger<ErrorModel> logger;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ErrorModel"/> class.
-    /// </summary>
-    public ErrorModel(ILogger<ErrorModel> logger)
-    {
-        this.logger = logger;
-    }
-
-    /// <summary>
     /// Gets or sets the request identifier used for correlation or filtering.
     /// </summary>
     public string? RequestId { get; set; }
@@ -30,6 +22,14 @@ public class ErrorModel : PageModel
     /// Gets a value indicating whether request id.
     /// </summary>
     public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ErrorModel"/> class.
+    /// </summary>
+    public ErrorModel(ILogger<ErrorModel> logger)
+    {
+        this.logger = logger;
+    }
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.

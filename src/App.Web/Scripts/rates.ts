@@ -1,3 +1,79 @@
+const fnIsAmount = (target: EventTarget | null): target is HTMLInputElement =>
+    target instanceof HTMLInputElement && target.dataset.rateField === "amount";                                        // {NOTE} unfiled/bBTM9RxscQSn35fB1gizSk.md {EDIT} {DELETE}
+
+document.addEventListener("keydown", (event) => {
+    if (!fnIsAmount(event.target)) {
+        return;
+    }
+
+    if (event.key === "e" || event.key === "E") {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener("beforeinput", (event) => {
+    if (!fnIsAmount(event.target)) {
+        return;
+    }
+
+    // A paste can still carry an exponent. type=number would turn 1e2 into 100.
+    if (event.data && /e/i.test(event.data)) {                                                                          // {NOTE} unfiled/bHf7HgMCaCJFCqhTbRcogp.md {EDIT} {DELETE}
+        event.preventDefault();
+        return;
+    }
+
+    // Once the amount is shown as text, the number box is no longer rejecting letters.
+    if (!event.data || event.target.type === "number") {
+        return;
+    }
+
+    const start = event.target.selectionStart ?? event.target.value.length;
+    const end = event.target.selectionEnd ?? event.target.value.length;
+    const next = event.target.value.slice(0, start) + event.data + event.target.value.slice(end);
+
+    if (!/^-?\d*(?:\.\d*)?$/.test(next)) {
+        event.preventDefault();
+    }
+});
+
+// A number input drops trailing zeros, so 12.5 cannot stay on screen as 12.50.
+// The padded text is shown after the field is left, and the number box returns on entry.
+const fnTwoDecimalAmount = (text: string): string | null => {
+    const match = /^(-?)(\d+)(?:\.(\d{0,2}))?$/.exec(text.trim());
+
+    if (!match) {
+        return null;
+    }
+
+    const digits = match[3] ?? "";
+    const fraction = digits + (digits.length === 1 ? "0" : digits.length === 0 ? "00" : "");
+
+    return `${match[1]}${match[2]}.${fraction}`;
+};
+
+const fnApplyAmountFormat = (amount: HTMLInputElement): void => {
+    const formatted = fnTwoDecimalAmount(amount.value);
+
+    if (formatted === null) {
+        return;
+    }
+
+    amount.type = "text";
+    amount.value = formatted;
+};
+
+const fnFormatAmounts = (root: ParentNode): void => {
+    root.querySelectorAll<HTMLInputElement>("[data-rate-field='amount']").forEach(fnApplyAmountFormat);
+};
+
+document.addEventListener("focusout", (event) => {
+    if (!fnIsAmount(event.target)) {
+        return;
+    }
+
+    fnApplyAmountFormat(event.target);
+});
+
 document.addEventListener("DOMContentLoaded", () => {
 
     const editModal = document.getElementById("rate-modal");
@@ -246,7 +322,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const fnFocusFirstField = (): void => {
             const name = fnField("name");
-            (name && !name.readOnly ? name : fnField("amount"))?.focus();
+
+            // A new rate starts in the name. An existing rate cannot rename, so the amount is selected.
+            if (name && !name.readOnly) {
+                name.focus();
+                return;
+            }
+
+            const amount = fnField("amount");
+
+            if (!amount) {
+                return;
+            }
+
+            fnApplyAmountFormat(amount);
+            amount.focus();
+            // Selecting after the focus turn keeps the two decimal places highlighted.
+            requestAnimationFrame(() => amount.select());
+        };
+
+        // The modal focus trap runs when the dialog finishes opening and would
+        // otherwise leave focus on the dialog itself.
+        const fnFocusWhenShown = (): void => {
+            if (!editModal.classList.contains("show")) {
+                return;
+            }
+
+            requestAnimationFrame(fnFocusFirstField);
         };
 
         // Point the escape hatch at the same rate and back to this list view,
@@ -291,10 +393,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 fnUpdateFullPageLink();
+                fnFormatAmounts(editModal);
 
                 if (focusAfterLoad) {
                     focusAfterLoad = false;
-                    fnFocusFirstField();
+                    fnFocusWhenShown();
                 }
             }
         });
@@ -318,6 +421,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             focusAfterLoad = true;
+            
             dialog.load(
                 editing ? source.dataset.rateName ?? "" : "",
                 editing ? source.dataset.rateEffective ?? "" : "");
@@ -325,8 +429,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         editModal.addEventListener("shown.bs.modal", () => {
             // Fields already present means the server reopened the dialog.
+            // A load that finished during the open animation is focused again
+            // here, after the focus trap, so a new rate still starts in the name.
             if (!focusAfterLoad) {
-                fnFocusFirstField();
+                fnFocusWhenShown();
             }
         });
 
@@ -361,9 +467,48 @@ document.addEventListener("DOMContentLoaded", () => {
                 source.dataset.rateEffective ?? "");
         });
 
+        deleteModal.addEventListener("shown.bs.modal", () => {
+
+            const keepRate = deleteModal.querySelector<HTMLButtonElement>(
+                ".modal-footer button[data-bs-dismiss='modal']");
+
+            // The focus trap leaves focus on the dialog. Keep rate is the safe choice.
+            requestAnimationFrame(() => keepRate?.focus());
+        });
+
         if (deleteModal.dataset.rateOpen === "true") {
             const modal = (window as unknown as { bootstrap?: any }).bootstrap?.Modal;
             modal?.getOrCreateInstance(deleteModal).show();
+        }
+    }
+
+    fnFormatAmounts(document);
+
+    // The full-page form has no dialog. A new rate starts in the name.
+    // An existing rate cannot rename, so the amount is selected, as in the modal.
+    const fnStandaloneField = (fieldName: string): HTMLInputElement | null => {
+        const fields = document.querySelectorAll<HTMLInputElement>(`[data-rate-field="${fieldName}"]`);
+
+        for (const field of fields) {
+            if (field.closest("#rate-modal") === null) {
+                return field;
+            }
+        }
+
+        return null;
+    };
+
+    const standaloneName = fnStandaloneField("name");
+
+    if (standaloneName && !standaloneName.readOnly) {
+        standaloneName.focus();
+    } else if (standaloneName) {
+        const standaloneAmount = fnStandaloneField("amount");
+
+        if (standaloneAmount) {
+            fnApplyAmountFormat(standaloneAmount);
+            standaloneAmount.focus();
+            requestAnimationFrame(() => standaloneAmount.select());
         }
     }
 });

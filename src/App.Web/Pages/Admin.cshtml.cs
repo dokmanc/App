@@ -18,27 +18,12 @@ namespace App.Web.Pages;
 public class AdminModel : PageModel
 {
     private readonly LoggingLevelSwitch levelSwitch;
-    private readonly BuildInfo buildInfo;
-    private readonly string? repositoryRoot;
-    private readonly IHealthService healthService;
-    private readonly ISplunkHealthCheck splunkHealthCheck;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AdminModel"/> class.
-    /// </summary>
-    public AdminModel(
-        LoggingLevelSwitch levelSwitch,
-        BuildInfo buildInfo,
-        IOptions<LogFileOptions> logFileOptions,
-        IHealthService healthService,
-        ISplunkHealthCheck splunkHealthCheck)
-    {
-        this.levelSwitch = levelSwitch;
-        this.buildInfo = buildInfo;
-        this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
-        this.healthService = healthService;
-        this.splunkHealthCheck = splunkHealthCheck;
-    }
+    private readonly BuildInfo buildInfo;
+
+    private readonly IHealthService healthService;
+
+    private readonly ISplunkHealthCheck splunkHealthCheck;
 
     /// <summary>
     /// Gets or sets the selected log severity level filter used for page input and rendering state.
@@ -68,12 +53,12 @@ public class AdminModel : PageModel
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(this.repositoryRoot) || !CommitSha.IsSha(Commit))
+            if (string.IsNullOrWhiteSpace(field) || !CommitSha.IsSha(Commit))
             {
                 return null;
             }
 
-            return this.repositoryRoot.TrimEnd('/') + "/tree/" + Commit;
+            return field.TrimEnd('/') + "/tree/" + Commit;
         }
     }
 
@@ -120,6 +105,23 @@ public class AdminModel : PageModel
         SplunkHealthStatus.Error => "alert-danger",
         _ => "alert-secondary"
     };
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AdminModel"/> class.
+    /// </summary>
+    public AdminModel(
+        LoggingLevelSwitch levelSwitch,
+        BuildInfo buildInfo,
+        IOptions<LogFileOptions> logFileOptions,
+        IHealthService healthService,
+        ISplunkHealthCheck splunkHealthCheck)
+    {
+        this.levelSwitch = levelSwitch;
+        this.buildInfo = buildInfo;
+        this.CommitUrl = logFileOptions.Value.RepositoryRoot;
+        this.healthService = healthService;
+        this.splunkHealthCheck = splunkHealthCheck;
+    }
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.

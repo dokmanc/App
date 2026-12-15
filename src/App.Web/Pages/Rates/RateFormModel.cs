@@ -53,15 +53,15 @@ public sealed class RateFormModel : IValidatableObject
     [Display(Name = "Rate name")]
     public string? Name { get; set; }
 
+    /// <summary>
+    /// Gets or sets the amount used for page input and rendering state.
+    /// </summary>
     [Required]
     [Display(Name = "Amount")]
     [Range(typeof(decimal), MinAmount, MaxAmount,
         ParseLimitsInInvariantCulture = true,
         ConvertValueInInvariantCulture = true,
         ErrorMessage = "Amount must be between {1} and {2}.")]
-    /// <summary>
-    /// Gets or sets the amount used for page input and rendering state.
-    /// </summary>
     public decimal? Amount { get; set; }
 
     /// <summary>

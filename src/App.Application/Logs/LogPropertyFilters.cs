@@ -16,7 +16,10 @@ public static class LogPropertyFilters
     private static readonly Definition actionName = new("actionName", "ActionName");
     private static readonly Definition requestPath = new("requestPath", "RequestPath");
 
-    public sealed record Definition(string QueryName, string Label);
+    private static readonly HashSet<string> nonFilterableExtras = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "elapsedMs"
+    };
 
     /// <summary>The browser session, then one connection, then the request, its trace, and its span.</summary>
     public static IReadOnlyList<Definition> Scope { get; } = [sessionId, connectionId, requestId, traceId, spanId];
@@ -25,7 +28,7 @@ public static class LogPropertyFilters
     public static IReadOnlyList<Definition> Route { get; } = [actionId, actionName, requestPath];
 
     /// <summary>
-    /// Gets the a ll produced by this logpropertyfilters used by this component.
+    /// Named query dimensions the log viewer applies beyond session and request id.
     /// </summary>
     public static IReadOnlyList<Definition> All { get; } =
     [
@@ -84,11 +87,21 @@ public static class LogPropertyFilters
     {
         const string prefix = "Properties.";
 
-        if (extraKey.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            return extraKey[prefix.Length..];
-        }
-
-        return extraKey;
+        return extraKey.StartsWith(prefix, StringComparison.Ordinal)
+            ? extraKey[prefix.Length..]
+            : extraKey;
     }
+
+    /// <summary>
+    /// Reports whether <paramref name="key"/> names an identity that can be an exact filter.
+    /// Known measurements stay as text.
+    /// </summary>
+    /// <param name="key">
+    /// The extra property key, with or without a <c>Properties.</c> prefix.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when a click on the value should filter the log.
+    /// </returns>
+    public static bool IsFilterableExtra(string key) =>
+        !nonFilterableExtras.Contains(DisplayName(key));
 }

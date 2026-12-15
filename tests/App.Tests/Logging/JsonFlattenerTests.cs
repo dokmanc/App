@@ -43,7 +43,7 @@ public class JsonFlattenerTests
             }
             """);
 
-        JsonFlattenOptions options = new JsonFlattenOptions
+        JsonFlattenOptions options = new()
         {
             Separator = "_",
             ColumnNames = new Dictionary<string, string> { ["a_b_c"] = "C" }
@@ -82,8 +82,8 @@ public class JsonFlattenerTests
     [Fact]
     public async Task ExportWritesTheResponseWithoutSynchronousIo()
     {
-        MemoryStream source = new MemoryStream(Encoding.UTF8.GetBytes("""{"Level":"Information"}""" + "\n"));
-        AsyncOnlyStream destination = new AsyncOnlyStream();
+        MemoryStream source = new(Encoding.UTF8.GetBytes("""{"Level":"Information"}""" + "\n"));
+        AsyncOnlyStream destination = new();
 
         await NdjsonCsvExporter.ExportAsync(source, destination);
 
@@ -94,7 +94,7 @@ public class JsonFlattenerTests
     public async Task ExportWritesTheUnionHeaderAndEscapesCellsForExcel()
     {
         const int lineCount = 4000;
-        StringBuilder builder = new StringBuilder();
+        StringBuilder builder = new();
         builder.Append("""{"Timestamp":"2026-10-17T00:00:00.0000000Z","RenderedMessage":"first","onlyFirst":"first"}""");
         builder.Append('\n');
 
@@ -116,8 +116,8 @@ public class JsonFlattenerTests
         builder.Append("""{"Timestamp":"2026-10-17T00:00:00.0000000Z","RenderedMessage":"last","onlyLast":"last"}""");
         builder.Append('\n');
 
-        MemoryStream source = new MemoryStream(Encoding.UTF8.GetBytes(builder.ToString()));
-        MemoryStream destination = new MemoryStream();
+        MemoryStream source = new(Encoding.UTF8.GetBytes(builder.ToString()));
+        MemoryStream destination = new();
 
         await NdjsonCsvExporter.ExportAsync(source, destination, SerilogLogColumns.Page);
 
@@ -147,60 +147,10 @@ public class JsonFlattenerTests
         Assert.Equal(lineCount, rows.Count - 1);
     }
 
-    private sealed class AsyncOnlyStream : Stream
-    {
-        private readonly MemoryStream inner = new();
-
-        public override bool CanRead => false;
-
-        public override bool CanSeek => false;
-
-        public override bool CanWrite => true;
-
-        public override long Length => this.inner.Length;
-
-        public override long Position
-        {
-            get => this.inner.Position;
-            set => throw new NotSupportedException();
-        }
-
-        public byte[] ToArray() => this.inner.ToArray();
-
-        public override void Flush() =>
-            throw new InvalidOperationException("Synchronous operations are disallowed.");
-
-        public override Task FlushAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-        public override void SetLength(long value) => throw new NotSupportedException();
-
-        public override void Write(byte[] buffer, int offset, int count) =>
-            throw new InvalidOperationException("Synchronous operations are disallowed.");
-
-        public override void Write(ReadOnlySpan<byte> buffer) =>
-            throw new InvalidOperationException("Synchronous operations are disallowed.");
-
-        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
-        {
-            this.inner.Write(buffer.Span);
-            return ValueTask.CompletedTask;
-        }
-
-        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-        {
-            this.inner.Write(buffer, offset, count);
-            return Task.CompletedTask;
-        }
-    }
-
     private static Dictionary<string, string> Row(List<string[]> rows, string[] values)
     {
         string[] header = rows[0];
-        Dictionary<string, string> row = new Dictionary<string, string>(StringComparer.Ordinal);
+        Dictionary<string, string> row = new(StringComparer.Ordinal);
 
         for (int i = 0; i < header.Length; i++)
         {
@@ -212,13 +162,13 @@ public class JsonFlattenerTests
 
     private static List<string[]> ParseCsv(string csv)
     {
-        using TextFieldParser parser = new TextFieldParser(new StringReader(csv));
+        using TextFieldParser parser = new(new StringReader(csv));
         parser.TextFieldType = FieldType.Delimited;
         parser.SetDelimiters(",");
         parser.HasFieldsEnclosedInQuotes = true;
         parser.TrimWhiteSpace = false;
 
-        List<string[]> rows = new List<string[]>();
+        List<string[]> rows = [];
 
         while (!parser.EndOfData)
         {

@@ -11,82 +11,86 @@ namespace App.Application.Logging;
 public static class ExceptionSite
 {
     private static readonly Regex asyncStateMachineMethod =
-        new(@"^<(.+)>d__", RegexOptions.Compiled);
+        new("^<(.+)>d__", RegexOptions.Compiled);                                               // {NOTE} unfiled/976GqpZLQb9HW9jkU2WaTb.md {EDIT} {DELETE}
 
     /// <summary>
-    /// Attempts to capture and reports success without throwing for expected miss paths.
+    /// Reads the throw site from <paramref name="exception"/> into
+    /// <paramref name="methodName"/>, <paramref name="file"/>, and <paramref name="line"/>,
+    /// and returns whether a site with a file and line was found.
     /// </summary>
     /// <param name="exception">Exception associated with the operation, when available.</param>
-    /// <param name="method">The method parameter.</param>
+    /// <param name="methodName">The method parameter.</param>
     /// <param name="file">The file parameter.</param>
     /// <param name="line">The line parameter.</param>
     /// <returns>The value produced by the operation.</returns>
-    public static bool TryCapture(Exception exception, out string method, out string file, out int line)
+    public static bool TryCapture(Exception exception, out string methodName, out string file, out int line)
     {
         ArgumentNullException.ThrowIfNull(exception);
 
-        method = string.Empty;
+        methodName = string.Empty;
         file = string.Empty;
         line = 0;
 
-        StackFrame? fallback = null;
+        StackFrame? fallbackStackFrame = null;
         MethodBase? fallbackMethod = null;
 
-        for (Exception? current = exception; current is not null; current = current.InnerException)
+        for (Exception? currentException = exception;
+             currentException is not null;
+             currentException = currentException.InnerException) // {NOTE} unfiled/gKBuxiCxDWWg8KNTPZ7u65.md {EDIT} {DELETE}
         {
-            StackTrace stack = new(current, fNeedFileInfo: true);
+            StackTrace stackTrace = new(currentException, fNeedFileInfo: true);
 
-            for (int i = 0; i < stack.FrameCount; i++)
+            for (int i = 0; i < stackTrace.FrameCount; i++)
             {
-                StackFrame? frame = stack.GetFrame(i);
-                MethodBase? frameMethod = frame?.GetMethod();
+                StackFrame? stackFrame = stackTrace.GetFrame(i);
+                MethodBase? frameMethod = stackFrame?.GetMethod();
 
-                if (frame is null || frameMethod is null)
+                if (stackFrame is null || frameMethod is null)
                 {
                     continue;
                 }
 
-                string? fullPath = frame.GetFileName();
-                int frameLine = frame.GetFileLineNumber();
+                string? fullPath = stackFrame.GetFileName();
+                int frameLineNumber = stackFrame.GetFileLineNumber();
 
-                if (string.IsNullOrWhiteSpace(fullPath) || frameLine <= 0)
+                if (string.IsNullOrWhiteSpace(fullPath) || frameLineNumber <= 0)
                 {
                     continue;
                 }
 
                 if (IsApplicationSource(fullPath))
                 {
-                    method = MethodName(frameMethod);
+                    methodName = MethodName(frameMethod);
                     file = CallerFile.Relativize(fullPath);
-                    line = frameLine;
+                    line = frameLineNumber;
                     return true;
                 }
 
-                fallback ??= frame;
+                fallbackStackFrame ??= stackFrame;
                 fallbackMethod ??= frameMethod;
             }
 
             // A frame in src\ on the logged exception is the failure site.
             // Keep looking only when this exception has no source frame.
-            if (current == exception && fallback is not null)
+            if (currentException == exception && fallbackStackFrame is not null)
             {
                 break;
             }
         }
 
-        if (fallback is null || fallbackMethod is null)
+        if (fallbackStackFrame is null || fallbackMethod is null)
         {
             return false;
         }
 
-        method = MethodName(fallbackMethod);
-        file = CallerFile.Relativize(fallback.GetFileName());
-        line = fallback.GetFileLineNumber();
-        return line > 0;
+        methodName = MethodName(fallbackMethod);
+        file = CallerFile.Relativize(fallbackStackFrame.GetFileName());
+        line = fallbackStackFrame.GetFileLineNumber();
+        return line > 0; 
     }
 
     /// <summary>
-    /// Evaluates whether application source.
+    /// Evaluates whether <paramref name="fullPath"/> contains the case-insensitive string "\src\".
     /// </summary>
     /// <param name="fullPath">The full path parameter.</param>
     /// <returns>The value produced by the operation.</returns>

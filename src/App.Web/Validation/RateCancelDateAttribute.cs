@@ -9,18 +9,10 @@ namespace App.Web.Validation;
 /// Applies the cancel-date rules from <see cref="RateRules"/> on the server and
 /// emits the boundaries the browser needs so the client check stays generic.
 /// </summary>
-[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Property)]
 public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelValidator
 {
     private const string Rule = "data-val-ratecancel";
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="RateCancelDateAttribute"/> class.
-    /// </summary>
-    public RateCancelDateAttribute(string effectiveDateProperty)
-    {
-        EffectiveDateProperty = effectiveDateProperty;
-    }
 
     /// <summary>
     /// Gets the effective date property used by this component.
@@ -28,37 +20,11 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     public string EffectiveDateProperty { get; }
 
     /// <summary>
-    /// Validates the cancel date against effective-date ordering and configured horizon rules.
+    /// Initializes a new instance of the <see cref="RateCancelDateAttribute"/> class.
     /// </summary>
-    /// <param name="value">Candidate cancel date supplied by model binding.</param>
-    /// <param name="validationContext">Validation context that provides model metadata and services.</param>
-    /// <returns>A validation error when rules are violated; otherwise, <see cref="ValidationResult.Success"/>.</returns>
-    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+    public RateCancelDateAttribute(string effectiveDateProperty)
     {
-        // A blank cancel date means the rate never cancels, which is always valid.
-        if (value is not DateOnly cancelDate)
-        {
-            return ValidationResult.Success;
-        }
-
-        string[]? members = validationContext.MemberName is null
-            ? null
-            : new[] { validationContext.MemberName };
-
-        DateOnly? effectiveDate = ReadEffectiveDate(validationContext);
-
-        if (effectiveDate is { } effective &&
-            !RateRules.IsCancelAfterEffective(effective, cancelDate))
-        {
-            return new ValidationResult(RateRules.CancelAfterEffectiveMessage, members);
-        }
-
-        if (!RateRules.IsCancelWithinHorizon(cancelDate, Today(validationContext.GetService(typeof(TimeProvider)))))
-        {
-            return new ValidationResult(RateRules.CancelHorizonMessage, members);
-        }
-
-        return ValidationResult.Success;
+        EffectiveDateProperty = effectiveDateProperty;
     }
 
     /// <summary>
@@ -78,6 +44,40 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
         Add(context, $"{Rule}-sentinel", RateRules.Format(RateRules.NeverCancels));
         Add(context, $"{Rule}-aftermessage", RateRules.CancelAfterEffectiveMessage);
         Add(context, $"{Rule}-maxmessage", RateRules.CancelHorizonMessage);
+    }
+
+    /// <summary>
+    /// Validates the cancel date against effective-date ordering and configured horizon rules.
+    /// </summary>
+    /// <param name="value">Candidate cancel date supplied by model binding.</param>
+    /// <param name="validationContext">Validation context that provides model metadata and services.</param>
+    /// <returns>A validation error when rules are violated; otherwise, <see cref="ValidationResult.Success"/>.</returns>
+    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+    {
+        // A blank cancel date means the rate never cancels, which is always valid.
+        if (value is not DateOnly cancelDate)
+        {
+            return ValidationResult.Success;
+        }
+
+        string[]? members = validationContext.MemberName is null
+            ? null
+            : [validationContext.MemberName];
+
+        DateOnly? effectiveDate = ReadEffectiveDate(validationContext);
+
+        if (effectiveDate is { } effective &&
+            !RateRules.IsCancelAfterEffective(effective, cancelDate))
+        {
+            return new ValidationResult(RateRules.CancelAfterEffectiveMessage, members);
+        }
+
+        if (!RateRules.IsCancelWithinHorizon(cancelDate, Today(validationContext.GetService(typeof(TimeProvider)))))
+        {
+            return new ValidationResult(RateRules.CancelHorizonMessage, members);
+        }
+
+        return ValidationResult.Success;
     }
 
     /// <summary>

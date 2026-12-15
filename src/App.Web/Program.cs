@@ -51,7 +51,7 @@ try
                 keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
                 configure: (string fileName, LoggerSinkConfiguration loggerSinkConfiguration) =>
                     loggerSinkConfiguration.File(
-                        formatter: new ExcludingLogPropertiesJsonFormatter(Array.Empty<string>()),
+                        formatter: new ExcludingLogPropertiesJsonFormatter([]),
                         path: Path.Combine(logDirectory, fileName),
                         shared: true),
                 sinkMapCountLimit: 1);

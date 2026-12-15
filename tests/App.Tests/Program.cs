@@ -8,9 +8,9 @@ public static class Program
     {
         string assemblyPath = typeof(Program).Assembly.Location;
         using AssemblyRunner runner = AssemblyRunner.WithoutAppDomain(assemblyPath);
-        using ManualResetEventSlim finished = new ManualResetEventSlim(false);
-        List<string> passed = new();
-        List<string> failed = new();
+        TaskCompletionSource completion = new();
+        List<string> passed = [];
+        List<string> failed = [];
         object gate = new();
 
         runner.OnTestPassed = result =>
@@ -37,24 +37,24 @@ public static class Program
             }
         };
 
-        runner.OnExecutionComplete = _ => finished.Set();
+        runner.OnExecutionComplete = _ => completion.TrySetResult();
 
-        AssemblyRunnerStartOptions options = new AssemblyRunnerStartOptions
+        AssemblyRunnerStartOptions options = new()
         {
             Parallel = false,
             TypesToRun = args,
         };
 
         runner.Start(options);
-        finished.Wait();
+        completion.Task.Wait();
 
         List<string> passedNames;
         List<string> failedNames;
 
         lock (gate)
         {
-            passedNames = passed.ToList();
-            failedNames = failed.ToList();
+            passedNames = [.. passed];
+            failedNames = [.. failed];
         }
 
         WriteResults("Passed", passedNames);

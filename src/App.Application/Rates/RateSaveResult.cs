@@ -5,19 +5,6 @@ namespace App.Application.Rates;
 public sealed record RateSaveResult
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="RateSaveResult"/> record.
-    /// </summary>
-    private RateSaveResult(
-        RateSaveStatus status,
-        IReadOnlyList<RateRuleViolation> violations,
-        string? error)
-    {
-        Status = status;
-        Violations = violations;
-        Error = error;
-    }
-
-    /// <summary>
     /// Gets the status used by this component.
     /// </summary>
     public RateSaveStatus Status { get; }
@@ -40,6 +27,19 @@ public sealed record RateSaveResult
     /// Gets the success used by this component.
     /// </summary>
     public static RateSaveResult Success { get; } = new(RateSaveStatus.Success, [], null);
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RateSaveResult"/> record.
+    /// </summary>
+    private RateSaveResult(
+        RateSaveStatus status,
+        IReadOnlyList<RateRuleViolation> violations,
+        string? error)
+    {
+        Status = status;
+        Violations = violations;
+        Error = error;
+    }
 
     /// <summary>
     /// Creates an invalid result containing field-level validation failures.

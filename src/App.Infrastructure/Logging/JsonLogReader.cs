@@ -14,6 +14,28 @@ public sealed class JsonLogReader : ILogReader
 {
     private readonly LogFileOptions options;
 
+    private static readonly HashSet<string> claimedProperties = new(StringComparer.Ordinal)
+    {
+        "SourceContext",
+        "Commit",
+        "Database",
+        "Sql",
+        "ElapsedSeconds",
+        "Parameters",
+        "CallerMethod",
+        "CallerFile",
+        "CallerLine",
+        "SessionId",
+        "ConnectionId",
+        "RequestId",
+        "TraceId",
+        "SpanId",
+        "ActionId",
+        "ActionName",
+        "RequestPath",
+        "State"
+    };
+
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonLogReader"/> class.
     /// </summary>
@@ -32,7 +54,7 @@ public sealed class JsonLogReader : ILogReader
             return [];
         }
 
-        List<LogFileDto> files = new();
+        List<LogFileDto> files = [];
 
         foreach (string path in Directory.EnumerateFiles(this.options.Directory, "*" + LogFileNames.LogFileSuffix))
         {
@@ -53,7 +75,8 @@ public sealed class JsonLogReader : ILogReader
             .OrderByDescending(file => file.CreatedLocal)
             .ThenByDescending(file => file.Sequence)
             .ThenByDescending(file => file.FileName, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+            .ToList()
+            .AsReadOnly();
     }
 
     /// <summary>
@@ -70,7 +93,7 @@ public sealed class JsonLogReader : ILogReader
             return [];
         }
 
-        List<LogEntryDto> entries = new();
+        List<LogEntryDto> entries = [];
 
         await using FileStream stream = new(
             path,
@@ -109,7 +132,7 @@ public sealed class JsonLogReader : ILogReader
 
             using (document)
             {
-                if (TryMap(document.RootElement, out LogEntryDto? entry))
+                if (TryMap(document.RootElement, out LogEntryDto entry))
                 {
                     entries.Add(entry);
                 }
@@ -218,30 +241,8 @@ public sealed class JsonLogReader : ILogReader
     {
         int dot = key.IndexOf('.');
         string name = dot < 0 ? key : key[..dot];
-        return ClaimedProperties.Contains(name);
+        return claimedProperties.Contains(name);
     }
-
-    private static readonly HashSet<string> ClaimedProperties = new(StringComparer.Ordinal)
-    {
-        "SourceContext",
-        "Commit",
-        "Database",
-        "Sql",
-        "ElapsedSeconds",
-        "Parameters",
-        "CallerMethod",
-        "CallerFile",
-        "CallerLine",
-        "SessionId",
-        "ConnectionId",
-        "RequestId",
-        "TraceId",
-        "SpanId",
-        "ActionId",
-        "ActionName",
-        "RequestPath",
-        "State"
-    };
 
     /// <summary>
     /// Attempts to read timestamp and reports success without throwing for expected miss paths.
@@ -300,13 +301,9 @@ public sealed class JsonLogReader : ILogReader
             return null;
         }
 
-        if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out double number))
-        {
-            return number;
-        }
-
-        if (value.ValueKind == JsonValueKind.String &&
-            double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out number))
+        if ((value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out double number)) ||
+            (value.ValueKind == JsonValueKind.String &&
+             double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out number)))
         {
             return number;
         }
@@ -327,13 +324,9 @@ public sealed class JsonLogReader : ILogReader
             return null;
         }
 
-        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number))
-        {
-            return number;
-        }
-
-        if (value.ValueKind == JsonValueKind.String &&
-            int.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out number))
+        if ((value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number)) ||
+            (value.ValueKind == JsonValueKind.String &&
+             int.TryParse(value.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out number)))
         {
             return number;
         }

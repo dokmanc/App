@@ -34,7 +34,7 @@
 <form method="get" class="row g-3 align-items-end mb-3">
     <div class="col-auto">
         <label asp-for="Search" class="form-label"></label>
-        <input asp-for="Search" class="form-control" autocomplete="off" />
+        <input asp-for="Search" class="form-control" autocomplete="off" autofocus />
     </div>
     <div class="col-auto">
         <button type="submit" class="btn btn-outline-primary">Search</button>
@@ -96,10 +96,10 @@ else
                         }
                     </td>
                     <td class="table-col-fit">
-                        <div class="btn-group btn-group-sm" role="group">
+                        <div class="d-flex gap-1">
                             @* Only the key travels: the dialog reads current values itself. *@
                             <button type="button"
-                                    class="btn btn-outline-secondary"
+                                    class="btn btn-sm btn-outline-secondary"
                                     data-bs-toggle="modal"
                                     data-bs-target="#rate-modal"
                                     data-rate-name="@rate.Name"
@@ -107,7 +107,7 @@ else
                                 Edit
                             </button>
                             <button type="button"
-                                    class="btn btn-outline-danger"
+                                    class="btn btn-sm btn-outline-danger"
                                     data-bs-toggle="modal"
                                     data-bs-target="#rate-delete-modal"
                                     data-rate-name="@rate.Name"
@@ -121,13 +121,6 @@ else
             </tbody>
         </table>
     </div>
-}
-
-@if (Model.UnkeyedRows > 0)
-{
-    <p class="small text-muted mt-2">
-        @Model.UnkeyedRows row(s) are missing a rate name or effective date and cannot be shown or edited.
-    </p>
 }
 
 <div class="modal fade"
