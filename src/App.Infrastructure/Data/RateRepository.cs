@@ -233,7 +233,7 @@ public sealed class RateRepository : IRateRepository
         new()
         {
             Name = reader.GetString("Name"),
-            Amount = reader.Get<decimal>("Amount"),
+            Amount = reader.Get<decimal>("Amount")!.Value,
             EffectiveDate = reader.Get<DateTime>("EffectiveDate"),
             CancelDate = reader.Get<DateTime>("CancelDate"),
             UpdatedAt = reader.Get<DateTime>("UpdatedAt")
