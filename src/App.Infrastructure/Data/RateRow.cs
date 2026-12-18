@@ -15,7 +15,7 @@ internal sealed class RateRow
     /// <summary>
     /// Gets or sets the amount used by this component.
     /// </summary>
-    public decimal? Amount { get; init; }
+    public decimal Amount { get; init; }
 
     /// <summary>
     /// Gets or sets the effective date used by this component.
@@ -38,7 +38,7 @@ internal sealed class RateRow
     public Rate ToRate() =>
         new(
             Name!,
-            Amount ?? 0m,
+            Amount,
             DateOnly.FromDateTime(EffectiveDate!.Value),
             CancelDate is null
                 ? RateRules.NeverCancels
