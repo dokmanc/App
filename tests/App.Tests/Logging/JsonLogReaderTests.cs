@@ -1,9 +1,9 @@
 using System.Text;
+using App.Application.Logging;
+using App.Infrastructure.Logging;
 using Serilog.Events;
 using Serilog.Formatting.Json;
 using Serilog.Parsing;
-using App.Application.Logging;
-using App.Infrastructure.Logging;
 
 namespace App.Tests.Logging;
 
@@ -17,11 +17,11 @@ public class JsonLogReaderTests
 
         try
         {
-            DateTimeOffset timestamp = new (2026, 10, 17, 11, 13, 0, TimeSpan.FromHours(-4));
+            DateTimeOffset timestamp = new(2026, 10, 17, 11, 13, 0, TimeSpan.FromHours(-4));
             const string sql = "select \"id\"\r\nfrom t";
             InvalidOperationException exception = new("bad \"thing\"");
 
-            LogEvent logEvent = new (
+            LogEvent logEvent = new(
                 timestamp,
                 LogEventLevel.Error,
                 exception,
@@ -46,10 +46,10 @@ public class JsonLogReaderTests
                     new LogEventProperty("Parameters", new ScalarValue(null)),
                     new LogEventProperty("ParentId", new ScalarValue("parent-1")),
                     new LogEventProperty("Extra", new ScalarValue("kept-in-file")),
-                    new LogEventProperty("State", new ScalarValue("Executed {Sql}"))
+                    new LogEventProperty("State", new ScalarValue("Executed {Sql}")),
                 ]);
 
-            StringWriter buffer = new ();
+            StringWriter buffer = new();
             new JsonFormatter(renderMessage: true).Format(logEvent, buffer);
             string formatted = buffer.ToString();
 
@@ -62,7 +62,7 @@ public class JsonLogReaderTests
 
             Assert.Contains("\"Extra\":\"kept-in-file\"", formatted, StringComparison.Ordinal);
 
-            JsonLogReader reader = new (new LogFileOptionsStub(new LogFileOptions { Directory = directory }));
+            JsonLogReader reader = new(new LogFileOptionsStub(new LogFileOptions { Directory = directory }));
             IReadOnlyList<LogEntryDto> entries = await reader.ReadAsync(fileName);
 
             LogEntryDto entry = Assert.Single(entries);

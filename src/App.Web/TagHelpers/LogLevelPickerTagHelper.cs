@@ -1,9 +1,9 @@
+using App.Application.Logging;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
-using App.Application.Logging;
 
 namespace App.Web.TagHelpers;
 
@@ -30,9 +30,9 @@ public sealed class LogLevelPickerTagHelper(
     /// </summary>
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
-        string name = ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name);
+        string name = this.ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(this.For.Name);
         string id = TagBuilder.CreateSanitizedId(name, "_");
-        string current = For.Model?.ToString() ?? "";
+        string current = this.For.Model?.ToString() ?? "";
 
         string? selected = LogLevelBadge.Levels.FirstOrDefault(level =>
             level.Equals(current, StringComparison.OrdinalIgnoreCase));
@@ -45,20 +45,21 @@ public sealed class LogLevelPickerTagHelper(
             Attributes =
             {
                 ["type"] = "button",
-                ["id"] = id
-            }
+                ["id"] = id,
+            },
         };
+
         button.AddCssClass("form-select log-level-picker text-start");
         button.Attributes["data-bs-toggle"] = "dropdown";
         button.Attributes["aria-expanded"] = "false";
 
         button.InnerHtml.AppendHtml(LogLevelBadge.Create(
             shown,
-            ViewContext,
+            this.ViewContext,
             urlHelperFactory,
             fileVersionProvider));
 
-        if (ViewContext.ModelState.TryGetValue(name, out ModelStateEntry? state) && state.Errors.Count > 0)
+        if (this.ViewContext.ModelState.TryGetValue(name, out ModelStateEntry? state) && state.Errors.Count > 0)
         {
             button.AddCssClass("is-invalid");
         }
@@ -77,8 +78,8 @@ public sealed class LogLevelPickerTagHelper(
                 {
                     ["type"] = "radio",
                     ["name"] = name,
-                    ["value"] = level
-                }
+                    ["value"] = level,
+                },
             };
 
             if (isSelected)
@@ -92,7 +93,7 @@ public sealed class LogLevelPickerTagHelper(
             label.InnerHtml.AppendHtml(input);
             label.InnerHtml.AppendHtml(LogLevelBadge.Create(
                 Enum.Parse<LogSeverity>(level),
-                ViewContext,
+                this.ViewContext,
                 urlHelperFactory,
                 fileVersionProvider));
 

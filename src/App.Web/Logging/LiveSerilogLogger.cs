@@ -17,7 +17,8 @@ internal sealed class LiveSerilogLogger<T> : ILogger
     /// <returns>
     /// Always <see langword="null"/> because this logger does not create nested scope objects.
     /// </returns>
-    public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+    public IDisposable? BeginScope<TState>(TState state)
+        where TState : notnull => null;
 
     /// <summary>
     /// Evaluates whether enabled.
@@ -68,6 +69,6 @@ internal sealed class LiveSerilogLogger<T> : ILogger
         LogLevel.Warning => LogEventLevel.Warning,
         LogLevel.Error => LogEventLevel.Error,
         LogLevel.Critical => LogEventLevel.Fatal,
-        _ => LogEventLevel.Information
+        _ => LogEventLevel.Information,
     };
 }

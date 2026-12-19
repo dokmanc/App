@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using App.Application.Logging;
 using App.Application.Rates;
 using App.Domain;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.Web.Pages.Rates;
 
@@ -15,6 +15,21 @@ public class IndexModel : PageModel
     private readonly IRateService rateService;
 
     private readonly ILogger<IndexModel> logger;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="IndexModel"/> class.
+    /// </summary>
+    /// <param name="rateService">
+    /// The <see cref="IRateService"/> that loads and saves rates.
+    /// </param>
+    /// <param name="logger">
+    /// The <see cref="ILogger{IndexModel}"/> that receives timing entries.
+    /// </param>
+    public IndexModel(IRateService rateService, ILogger<IndexModel> logger)
+    {
+        this.rateService = rateService;
+        this.logger = logger;
+    }
 
     /// <summary>
     /// Gets or sets the search used for page input and rendering state.
@@ -65,21 +80,6 @@ public class IndexModel : PageModel
 
     /// <summary>True when the delete dialog must reopen to report a stale row.</summary>
     public bool ShowDelete { get; private set; }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="IndexModel"/> class.
-    /// </summary>
-    /// <param name="rateService">
-    /// The <see cref="IRateService"/> that loads and saves rates.
-    /// </param>
-    /// <param name="logger">
-    /// The <see cref="ILogger{IndexModel}"/> that receives timing entries.
-    /// </param>
-    public IndexModel(IRateService rateService, ILogger<IndexModel> logger)
-    {
-        this.rateService = rateService;
-        this.logger = logger;
-    }
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.
@@ -136,7 +136,7 @@ public class IndexModel : PageModel
             ? NotFound()
             : Partial(
                 "_RateDeleteBody",
-                new RateDeleteBody(RateDeleteFormModel.FromSnapshot(snapshot), Search, Scroll));
+                new RateDeleteBody(RateDeleteFormModel.FromSnapshot(snapshot), this.Search, this.Scroll));
     }
 
     /// <summary>
@@ -144,23 +144,23 @@ public class IndexModel : PageModel
     /// </summary>
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
+        if (!this.ModelState.IsValid)
         {
             return await ReopenFormAsync(cancellationToken);
         }
 
-        Rate rate = Form.ToRate();
+        Rate rate = this.Form.ToRate();
 
         RateSaveResult result;
 
-        if (Form.OriginalKey is { } originalKey)
+        if (this.Form.OriginalKey is { } originalKey)
         {
             using OperationTimer operationalTimer = new(this.logger, "Updating the rate");
 
             result = await this.rateService.UpdateAsync(
                 originalKey,
                 rate,
-                Form.LoadedVersion,
+                this.Form.LoadedVersion,
                 cancellationToken);
 
             operationalTimer.Stop();
@@ -176,7 +176,7 @@ public class IndexModel : PageModel
             return await ReopenFormAsync(cancellationToken);
         }
 
-        StatusMessage = Form.OriginalKey is null
+        this.StatusMessage = this.Form.OriginalKey is null
             ? $"Added rate '{rate.Name}'."
             : $"Saved rate '{rate.Name}'.";
 
@@ -194,12 +194,12 @@ public class IndexModel : PageModel
     {
         // The edit form is a different form on the page, so its binding errors
         // are not part of this post.
-        ModelState.Clear();
-        Form = new RateFormModel();
+        this.ModelState.Clear();
+        this.Form = new RateFormModel();
 
         if (string.IsNullOrWhiteSpace(name) || effectiveDate is null)
         {
-            DeleteError = "The rate to delete was not identified.";
+            this.DeleteError = "The rate to delete was not identified.";
             await LoadAsync(cancellationToken);
             return Page();
         }
@@ -213,35 +213,35 @@ public class IndexModel : PageModel
         // ends on the list with a note rather than as a failure in the dialog.
         if (result.Status == RateSaveStatus.Missing)
         {
-            StatusMessage = result.Error;
+            this.StatusMessage = result.Error;
             return RedirectToList();
         }
 
         if (result.Status == RateSaveStatus.Conflict)
         {
-            DeleteForm = new RateDeleteFormModel
+            this.DeleteForm = new RateDeleteFormModel
             {
                 Name = name,
                 EffectiveDate = effectiveDate,
                 Version = version,
                 Conflict = true,
                 StaleMessage = result.Error,
-                ReloadUrl = ListUrl()
+                ReloadUrl = ListUrl(),
             };
 
-            ShowDelete = true;
+            this.ShowDelete = true;
             await LoadAsync(cancellationToken);
             return Page();
         }
 
         if (!result.Succeeded)
         {
-            DeleteError = result.Error ?? string.Join(" ", result.Violations.Select(v => v.Message));
+            this.DeleteError = result.Error ?? string.Join(" ", result.Violations.Select(v => v.Message));
             await LoadAsync(cancellationToken);
             return Page();
         }
 
-        StatusMessage = $"Deleted rate '{name}' effective {RateRules.Format(effectiveDate.Value)}.";
+        this.StatusMessage = $"Deleted rate '{name}' effective {RateRules.Format(effectiveDate.Value)}.";
         return RedirectToList();
     }
 
@@ -250,7 +250,7 @@ public class IndexModel : PageModel
     /// </summary>
     /// <returns>The value produced by this evaluation.</returns>
     private IActionResult RedirectToList() =>
-        RedirectToPage("./Index", new { search = Search, scroll = Scroll });
+        RedirectToPage("./Index", new { search = this.Search, scroll = this.Scroll });
 
     /// <summary>
     /// Returns the rate form partial with the supplied model and status values.
@@ -260,7 +260,7 @@ public class IndexModel : PageModel
     private PartialViewResult FormPartial(RateFormModel form)
     {
         SetReloadUrl(form);
-        return Partial("_RateFormBody", new RateFormBody(form, Search, Scroll));
+        return Partial("_RateFormBody", new RateFormBody(form, this.Search, this.Scroll));
     }
 
     /// <summary>
@@ -274,16 +274,16 @@ public class IndexModel : PageModel
             return;
         }
 
-        form.ReloadUrl = Url.Page(
+        form.ReloadUrl = this.Url.Page(
             "./Edit",
-            new { name = key.Name, effectiveDate = key.EffectiveDate, returnUrl = ListUrl() });
+            new { name = key.Name, effectiveDate = key.EffectiveDate, returnUrl = this.ListUrl() });
     }
 
     /// <summary>
     /// Retrieves the available url set.
     /// </summary>
     /// <returns>The value produced by this evaluation.</returns>
-    private string? ListUrl() => Url.Page("./Index", new { search = Search, scroll = Scroll });
+    private string? ListUrl() => this.Url.Page("./Index", new { search = this.Search, scroll = this.Scroll });
 
     /// <summary>
     /// Reloads list state and reopens the rate form with validation feedback.
@@ -292,7 +292,7 @@ public class IndexModel : PageModel
     {
         using OperationTimer timer = new(this.logger, "Re-displaying the rate screen");
 
-        ShowForm = true;
+        this.ShowForm = true;
         await LoadAsync(cancellationToken);
         timer.Stop();
 
@@ -307,23 +307,23 @@ public class IndexModel : PageModel
     {
         foreach (RateRuleViolation violation in result.Violations)
         {
-            ModelState.AddModelError($"{nameof(Form)}.{violation.Field}", violation.Message);
+            this.ModelState.AddModelError($"{nameof(this.Form)}.{violation.Field}", violation.Message);
         }
 
         // A stale row is reported as an alert offering a reload, not as a line
         // in the validation summary.
         if (result.IsStale)
         {
-            Form.Conflict = result.Status == RateSaveStatus.Conflict;
-            Form.Missing = result.Status == RateSaveStatus.Missing;
-            Form.StaleMessage = result.Error;
-            SetReloadUrl(Form);
+            this.Form.Conflict = result.Status == RateSaveStatus.Conflict;
+            this.Form.Missing = result.Status == RateSaveStatus.Missing;
+            this.Form.StaleMessage = result.Error;
+            this.SetReloadUrl(this.Form);
             return;
         }
 
         if (result.Error is not null)
         {
-            ModelState.AddModelError(string.Empty, result.Error);
+            this.ModelState.AddModelError(string.Empty, result.Error);
         }
     }
 
@@ -334,9 +334,9 @@ public class IndexModel : PageModel
     /// <returns>A task that completes when the operation finishes.</returns>
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        RateListResult result = await this.rateService.GetRatesAsync(Search, cancellationToken);
+        RateListResult result = await this.rateService.GetRatesAsync(this.Search, cancellationToken);
 
-        Rates = result.Rates;
-        LoadError = result.Error;
+        this.Rates = result.Rates;
+        this.LoadError = result.Error;
     }
 }

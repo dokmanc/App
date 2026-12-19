@@ -76,8 +76,8 @@ public class LogsModelTests
         {
             Request =
             {
-                QueryString = new QueryString(queryString)
-            }
+                QueryString = new QueryString(queryString),
+            },
         };
 
         PageContext pageContext = new(
@@ -92,11 +92,11 @@ public class LogsModelTests
             {
                 Directory = "logs",
                 MaxFolderKb = 1024,
-                MaxFileKb = 1024
+                MaxFileKb = 1024,
             }),
             Options.Create(new SplunkOptions()))
         {
-            PageContext = pageContext
+            PageContext = pageContext,
         };
 
         return model;

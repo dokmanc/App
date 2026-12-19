@@ -5,6 +5,19 @@ namespace App.Application.Rates;
 public sealed record RateSaveResult
 {
     /// <summary>
+    /// Initializes a new instance of the <see cref="RateSaveResult"/> class.
+    /// </summary>
+    private RateSaveResult(
+        RateSaveStatus status,
+        IReadOnlyList<RateRuleViolation> violations,
+        string? error)
+    {
+        this.Status = status;
+        this.Violations = violations;
+        this.Error = error;
+    }
+
+    /// <summary>
     /// Gets the status used by this component.
     /// </summary>
     public RateSaveStatus Status { get; }
@@ -12,10 +25,10 @@ public sealed record RateSaveResult
     /// <summary>
     /// Gets the succeeded used by this component.
     /// </summary>
-    public bool Succeeded => Status == RateSaveStatus.Success;
+    public bool Succeeded => this.Status == RateSaveStatus.Success;
 
     /// <summary>True when the row moved on and the form should offer a reload.</summary>
-    public bool IsStale => Status is RateSaveStatus.Conflict or RateSaveStatus.Missing;
+    public bool IsStale => this.Status is RateSaveStatus.Conflict or RateSaveStatus.Missing;
 
     /// <summary>Rule or uniqueness failures that belong to a specific field.</summary>
     public IReadOnlyList<RateRuleViolation> Violations { get; }
@@ -27,19 +40,6 @@ public sealed record RateSaveResult
     /// Gets the success used by this component.
     /// </summary>
     public static RateSaveResult Success { get; } = new(RateSaveStatus.Success, [], null);
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="RateSaveResult"/> record.
-    /// </summary>
-    private RateSaveResult(
-        RateSaveStatus status,
-        IReadOnlyList<RateRuleViolation> violations,
-        string? error)
-    {
-        Status = status;
-        Violations = violations;
-        Error = error;
-    }
 
     /// <summary>
     /// Creates an invalid result containing field-level validation failures.

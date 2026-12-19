@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
-using Microsoft.VisualBasic.FileIO;
 using App.Application.Logging.Flatten;
+using Microsoft.VisualBasic.FileIO;
 
 namespace App.Tests.Logging;
 
@@ -46,7 +46,7 @@ public class JsonFlattenerTests
         JsonFlattenOptions options = new()
         {
             Separator = "_",
-            ColumnNames = new Dictionary<string, string> { ["a_b_c"] = "C" }
+            ColumnNames = new Dictionary<string, string> { ["a_b_c"] = "C" },
         };
 
         Dictionary<string, string> leaves = JsonFlattener.Flatten(document.RootElement, options);

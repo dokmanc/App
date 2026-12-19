@@ -16,7 +16,7 @@ public class LogViewerServiceTests
         Dictionary<string, string> extraFilters = new()
         {
             ["traceId"] = "trace-1",
-            ["actionId"] = "action-1"
+            ["actionId"] = "action-1",
         };
 
         IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(
@@ -35,16 +35,16 @@ public class LogViewerServiceTests
     {
         LogEntryDto match = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:00:00Z")) with
         {
-            Extras = new Dictionary<string, string> { ["message"] = "Updating the rate" }
+            Extras = new Dictionary<string, string> { ["message"] = "Updating the rate" },
         };
         LogEntryDto other = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:01:00Z")) with
         {
-            Extras = new Dictionary<string, string> { ["message"] = "Re-displaying the rate screen" }
+            Extras = new Dictionary<string, string> { ["message"] = "Re-displaying the rate screen" },
         };
         LogViewerService service = new(new StubReader([match, other]));
         Dictionary<string, string> extraFilters = new()
         {
-            ["message"] = "Updating the rate"
+            ["message"] = "Updating the rate",
         };
 
         IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(
@@ -64,30 +64,30 @@ public class LogViewerServiceTests
             Extras = new Dictionary<string, string>
             {
                 ["message"] = "Updating the rate",
-                ["timerId"] = "abc12345"
-            }
+                ["timerId"] = "abc12345",
+            },
         };
         LogEntryDto otherMessage = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:01:00Z")) with
         {
             Extras = new Dictionary<string, string>
             {
                 ["message"] = "Re-displaying the rate screen",
-                ["timerId"] = "abc12345"
-            }
+                ["timerId"] = "abc12345",
+            },
         };
         LogEntryDto otherTimer = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:02:00Z")) with
         {
             Extras = new Dictionary<string, string>
             {
                 ["message"] = "Updating the rate",
-                ["timerId"] = "ffffffff"
-            }
+                ["timerId"] = "ffffffff",
+            },
         };
         LogViewerService service = new(new StubReader([match, otherMessage, otherTimer]));
         Dictionary<string, string> extraFilters = new()
         {
             ["message"] = "Updating the rate",
-            ["timerId"] = "abc12345"
+            ["timerId"] = "abc12345",
         };
 
         IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(

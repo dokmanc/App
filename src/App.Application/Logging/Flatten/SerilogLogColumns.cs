@@ -23,7 +23,7 @@ public static class SerilogLogColumns
             ["Properties.CallerLine"] = "CallerLine",
             ["Properties.RequestId"] = "RequestId",
             ["Properties.SessionId"] = "SessionId",
-            ["Properties.Commit"] = "Commit"
+            ["Properties.Commit"] = "Commit",
         },
         PreferredColumnOrder =
         [
@@ -41,7 +41,7 @@ public static class SerilogLogColumns
             "CallerLine",
             "RequestId",
             "SessionId",
-            "Commit"
-        ]
+            "Commit",
+        ],
     };
 }

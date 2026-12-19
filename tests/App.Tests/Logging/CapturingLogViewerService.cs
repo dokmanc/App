@@ -11,7 +11,7 @@ internal sealed class CapturingLogViewerService : ILogViewerService
 
     public IReadOnlyList<LogFileDto> ListLogFiles() =>
         // ReSharper disable once ArrangeObjectCreationWhenTypeEvident
-        [new LogFileDto(DateTime.Now, Sequence: 1, FileName: "test.log.json")]; 
+        [new LogFileDto(DateTime.Now, Sequence: 1, FileName: "test.log.json")];
 
     public Task<IReadOnlyList<LogEntryDto>> GetLogsAsync(
         string fileName,

@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Extensions.Options;
 using App.Application.Health;
 using App.Domain;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
@@ -24,6 +24,23 @@ public class AdminModel : PageModel
     private readonly IHealthService healthService;
 
     private readonly ISplunkHealthCheck splunkHealthCheck;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AdminModel"/> class.
+    /// </summary>
+    public AdminModel(
+        LoggingLevelSwitch levelSwitch,
+        BuildInfo buildInfo,
+        IOptions<LogFileOptions> logFileOptions,
+        IHealthService healthService,
+        ISplunkHealthCheck splunkHealthCheck)
+    {
+        this.levelSwitch = levelSwitch;
+        this.buildInfo = buildInfo;
+        this.CommitUrl = logFileOptions.Value.RepositoryRoot;
+        this.healthService = healthService;
+        this.splunkHealthCheck = splunkHealthCheck;
+    }
 
     /// <summary>
     /// Gets or sets the selected log severity level filter used for page input and rendering state.
@@ -53,12 +70,12 @@ public class AdminModel : PageModel
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(field) || !CommitSha.IsSha(Commit))
+            if (string.IsNullOrWhiteSpace(field) || !CommitSha.IsSha(this.Commit))
             {
                 return null;
             }
 
-            return field.TrimEnd('/') + "/tree/" + Commit;
+            return field.TrimEnd('/') + "/tree/" + this.Commit;
         }
     }
 
@@ -66,7 +83,7 @@ public class AdminModel : PageModel
     /// Gets the last build display exposed to the Razor page.
     /// </summary>
     public string? LastBuildDisplay =>
-        LastBuildUtc is { } lastBuild
+        this.LastBuildUtc is { } lastBuild
             ? LocalTimestamp.Format(lastBuild, LocalTimestamp.Seconds)
             : null;
 
@@ -78,7 +95,7 @@ public class AdminModel : PageModel
     /// <summary>
     /// Gets whether every configured database store responded.
     /// </summary>
-    public bool AllReachable => HealthChecks.Count > 0 && HealthChecks.All(health => health.IsReachable);
+    public bool AllReachable => this.HealthChecks.Count > 0 && this.HealthChecks.All(health => health.IsReachable);
 
     /// <summary>
     /// Gets the Splunk collector status.
@@ -93,7 +110,7 @@ public class AdminModel : PageModel
     {
         SplunkHealthStatus.Working => "Working",
         SplunkHealthStatus.Error => "Error",
-        _ => "Disabled"
+        _ => "Disabled",
     };
 
     /// <summary>
@@ -103,32 +120,15 @@ public class AdminModel : PageModel
     {
         SplunkHealthStatus.Working => "alert-success",
         SplunkHealthStatus.Error => "alert-danger",
-        _ => "alert-secondary"
+        _ => "alert-secondary",
     };
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AdminModel"/> class.
-    /// </summary>
-    public AdminModel(
-        LoggingLevelSwitch levelSwitch,
-        BuildInfo buildInfo,
-        IOptions<LogFileOptions> logFileOptions,
-        IHealthService healthService,
-        ISplunkHealthCheck splunkHealthCheck)
-    {
-        this.levelSwitch = levelSwitch;
-        this.buildInfo = buildInfo;
-        this.CommitUrl = logFileOptions.Value.RepositoryRoot;
-        this.healthService = healthService;
-        this.splunkHealthCheck = splunkHealthCheck;
-    }
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        Level = this.levelSwitch.MinimumLevel.ToString();
+        this.Level = this.levelSwitch.MinimumLevel.ToString();
         await this.LoadHealthAsync(cancellationToken);
     }
 
@@ -138,9 +138,9 @@ public class AdminModel : PageModel
     /// <returns>The value produced by the operation.</returns>
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
-        if (!LoggingLevelControl.TryParse(Level, out LogEventLevel parsed))
+        if (!LoggingLevelControl.TryParse(this.Level, out LogEventLevel parsed))
         {
-            ModelState.AddModelError(nameof(Level), "Choose a valid log level.");
+            this.ModelState.AddModelError(nameof(this.Level), "Choose a valid log level.");
             await this.LoadHealthAsync(cancellationToken);
             return Page();
         }
@@ -149,7 +149,7 @@ public class AdminModel : PageModel
         this.levelSwitch.MinimumLevel = LogEventLevel.Warning;
         Log.Warning("Minimum log level changed from {PreviousLevel} to {Level}", previous, parsed);
         this.levelSwitch.MinimumLevel = parsed;
-        StatusMessage = $"Minimum log level is now {parsed}. Restarting the app restores the value from configuration.";
+        this.StatusMessage = $"Minimum log level is now {parsed}. Restarting the app restores the value from configuration.";
         return RedirectToPage();
     }
 
@@ -175,7 +175,7 @@ public class AdminModel : PageModel
             this.levelSwitch.MinimumLevel = previous;
         }
 
-        StatusMessage = "Logged an Error event with an exception.";
+        this.StatusMessage = "Logged an Error event with an exception.";
         return RedirectToPage();
     }
 
@@ -184,7 +184,7 @@ public class AdminModel : PageModel
     /// </summary>
     private async Task LoadHealthAsync(CancellationToken cancellationToken)
     {
-        HealthChecks = await this.healthService.GetStatusAsync(cancellationToken);
+        this.HealthChecks = await this.healthService.GetStatusAsync(cancellationToken);
         this.Splunk = await this.splunkHealthCheck.CheckAsync(cancellationToken);
     }
 }

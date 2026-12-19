@@ -1,5 +1,5 @@
-using Microsoft.Extensions.Logging;
 using App.Application.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace App.Infrastructure.Logging;
 
@@ -107,7 +107,7 @@ public sealed class LogFileRoller
     /// <returns>The name of the new log file.</returns>
     private string CreateNewFileName(DateTime eventLocal)
     {
-        DateTime created = new (
+        DateTime created = new(
             eventLocal.Year,
             eventLocal.Month,
             eventLocal.Day,

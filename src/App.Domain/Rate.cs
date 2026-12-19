@@ -5,10 +5,10 @@ public sealed record Rate(string Name, decimal Amount, DateOnly EffectiveDate, D
     /// <summary>
     /// Gets the key used by this component.
     /// </summary>
-    public RateKey Key => new(Name, EffectiveDate);
+    public RateKey Key => new(this.Name, this.EffectiveDate);
 
     /// <summary>
     /// Gets the never cancels used by this component.
     /// </summary>
-    public bool NeverCancels => RateRules.IsNeverCancels(CancelDate);
+    public bool NeverCancels => RateRules.IsNeverCancels(this.CancelDate);
 }

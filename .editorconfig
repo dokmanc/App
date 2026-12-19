@@ -1,5 +1,38 @@
 root = true
 
+[*]
+trim_trailing_whitespace = true
+
+[*.cs]
+# SA1009: Allow alternate spacing around closing parentheses.
+dotnet_diagnostic.SA1009.severity = none
+
+# SA1111: Allow closing parentheses on a separate line.
+dotnet_diagnostic.SA1111.severity = none
+
+# SA1118: Allow arguments to span multiple lines.
+dotnet_diagnostic.SA1118.severity = none
+
+# Place using directives outside namespace declarations
+csharp_using_directive_placement = outside_namespace
+
+# Require this. for properties and allow either style for methods.
+dotnet_diagnostic.SA1101.severity = none
+dotnet_style_qualification_for_property = true
+dotnet_style_qualification_for_method = false
+dotnet_style_qualification_for_field = true
+dotnet_style_qualification_for_event = false
+dotnet_diagnostic.IDE0009.severity = warning
+dotnet_diagnostic.IDE0003.severity = none
+
+# Allow camelCase for private static readonly fields.
+dotnet_diagnostic.SA1311.severity = none
+
+[*.cshtml.cs]
+# Razor Page models use the PageNameModel convention.
+dotnet_diagnostic.SA1649.severity = none
+
+
 [*.{cs,cshtml}]
 # See https://www.jetbrains.com/help/resharper/EditorConfig_Index.html
 # Private static fields use camelCase, with no underscore prefix.
@@ -20,8 +53,8 @@ csharp_style_var_elsewhere = false:warning
 # dot net_diagnostic.IDE0008 is the "Use explicit type instead of var" diagnostic, which is enabled by default in Visual Studio 2022. This setting ensures that the IDE will warn you when you use 'var' instead of an explicit type.
 dotnet_diagnostic.IDE0008.severity = warning
 
-# dotnet_style_qualification_for_field, dotnet_style_qualification_for_property, dotnet_style_qualification_for_method, and dotnet_style_qualification_for_event are settings that control whether you should use 'this.' to qualify member access. The values can be true (always use 'this.'), false (never use 'this.'), or suggestion (use 'this.' only when necessary). In this case, the settings are configured to always use 'this.' for fields and properties, but not for methods and events.
-dotnet_style_qualification_for_field = true:suggestion
-dotnet_style_qualification_for_property = true:suggestion
-dotnet_style_qualification_for_method = false:none
-dotnet_style_qualification_for_event = false:none
+# SA1633: File should have header
+dotnet_diagnostic.SA1633.severity = none
+
+# SA1122: Allow empty string literals instead of requiring string.Empty
+dotnet_diagnostic.SA1122.severity = none 

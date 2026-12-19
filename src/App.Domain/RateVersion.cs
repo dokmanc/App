@@ -18,7 +18,7 @@ public readonly record struct RateVersion(long Ticks)
     /// <summary>
     /// Gets a value indicating whether this version represents a persisted row timestamp.
     /// </summary>
-    public bool HasValue => Ticks != 0;
+    public bool HasValue => this.Ticks != 0;
 
     /// <summary>
     /// Version to write with the next save. Truncated to the precision the
@@ -39,10 +39,10 @@ public readonly record struct RateVersion(long Ticks)
         timestamp is null ? None : new RateVersion(timestamp.Value.Ticks);
 
     /// <summary>Unspecified kind, because UPD_TS carries no zone. The value is UTC.</summary>
-    public DateTime ToTimestamp() => new(Ticks);
+    public DateTime ToTimestamp() => new(this.Ticks);
 
     /// <summary>Opaque token for a hidden form field: exact, and free of date formatting.</summary>
-    public string ToToken() => Ticks.ToString(CultureInfo.InvariantCulture);
+    public string ToToken() => this.Ticks.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Parses the supplied version token into a strongly typed rate version.

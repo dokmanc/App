@@ -1,57 +1,59 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <ItemGroup>
-    <None Remove="logs\2026-09-16.log.csv" />
-    <None Remove="logs\2026-09-17.log.csv" />
-  </ItemGroup>
+	<ItemGroup>
+		<None Remove="logs\2026-09-16.log.csv" />
+		<None Remove="logs\2026-09-17.log.csv" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\App.Application\App.Application.csproj" />
-    <ProjectReference Include="..\App.Infrastructure\App.Infrastructure.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\App.Application\App.Application.csproj" />
+		<ProjectReference Include="..\App.Infrastructure\App.Infrastructure.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="7.0.1">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
-    <PackageReference Include="Serilog.Sinks.Map" Version="2.0.0" />
-    <PackageReference Include="Serilog.Sinks.Splunk" Version="5.2.0" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.TypeScript.MSBuild" Version="7.0.1">
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
+		<PackageReference Include="Serilog.Sinks.Map" Version="2.0.0" />
+		<PackageReference Include="Serilog.Sinks.Splunk" Version="5.2.0" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <UpToDateCheckInput Include="$(SolutionBuildStampFile)" />
-    <UpToDateCheckInput Include="..\App.Infrastructure\sql\**\*.sql" />
-  </ItemGroup>
+	<ItemGroup>
+		<UpToDateCheckInput Include="$(SolutionBuildStampFile)" />
+		<UpToDateCheckInput Include="..\App.Infrastructure\sql\**\*.sql" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="wwwroot\lib\" />
-  </ItemGroup>
+	<ItemGroup>
+		<Folder Include="wwwroot\lib\" />
+	</ItemGroup>
 
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <TypeScriptTarget>ES2025</TypeScriptTarget>
-    <UserSecretsId>razorapp-web-local</UserSecretsId>
-	<enableTypeScriptNuget>true</enableTypeScriptNuget>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<TypeScriptTarget>ES2025</TypeScriptTarget>
+		<UserSecretsId>razorapp-web-local</UserSecretsId>
+		<enableTypeScriptNuget>true</enableTypeScriptNuget>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
 
-  <!-- Static web assets are resolved before CoreCompile. Compile TypeScript first so
+
+	<!-- Static web assets are resolved before CoreCompile. Compile TypeScript first so
        both the JavaScript file and its source map exist when the SDK scans wwwroot.
        Skip until Microsoft.TypeScript.MSBuild props/targets are imported (e.g. after
        deleting obj, before Restore finishes). -->
-  <Target Name="CompileTypeScriptBeforeStaticWebAssets" BeforeTargets="ResolveProjectStaticWebAssets" DependsOnTargets="SetTscExecutable;RunTscCompile" Condition="'$(TypeScriptMSBuildVersion)' != ''" />
+	<Target Name="CompileTypeScriptBeforeStaticWebAssets" BeforeTargets="ResolveProjectStaticWebAssets" DependsOnTargets="SetTscExecutable;RunTscCompile" Condition="'$(TypeScriptMSBuildVersion)' != ''" />
 
-  <Target Name="IncludeSolutionBuildStamp" BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems" DependsOnTargets="WriteSolutionBuildStamp">
-    <ItemGroup Condition="Exists('$(SolutionBuildStampFile)')">
-      <ContentWithTargetPath Include="$(SolutionBuildStampFile)">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-        <TargetPath>build-stamp.txt</TargetPath>
-      </ContentWithTargetPath>
-    </ItemGroup>
-  </Target>
+	<Target Name="IncludeSolutionBuildStamp" BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems" DependsOnTargets="WriteSolutionBuildStamp">
+		<ItemGroup Condition="Exists('$(SolutionBuildStampFile)')">
+			<ContentWithTargetPath Include="$(SolutionBuildStampFile)">
+				<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+				<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+				<TargetPath>build-stamp.txt</TargetPath>
+			</ContentWithTargetPath>
+		</ItemGroup>
+	</Target>
 </Project>
 

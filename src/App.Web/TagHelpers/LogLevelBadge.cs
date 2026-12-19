@@ -1,7 +1,7 @@
+using App.Application.Logging;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using App.Application.Logging;
 
 namespace App.Web.TagHelpers;
 
@@ -35,8 +35,8 @@ internal static class LogLevelBadge
                 ["src"] = versionedPath,
                 ["alt"] = "",
                 ["width"] = "16",
-                ["height"] = "16"
-            }
+                ["height"] = "16",
+            },
         };
 
         TagBuilder badge = new("span");
@@ -52,7 +52,7 @@ internal static class LogLevelBadge
     public static string DisplayName(LogSeverity level) => level switch
     {
         LogSeverity.Information => "Info",
-        _ => level.ToString()
+        _ => level.ToString(),
     };
 
     private static string BadgeClass(LogSeverity level) => $"log-level-{level.ToString().ToLowerInvariant()}";

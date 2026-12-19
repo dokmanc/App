@@ -11,24 +11,18 @@ namespace App.Application.Logging;
 public sealed class OperationTimer : IDisposable
 {
     private readonly ILogger logger;
+
     private readonly string message;
+
     private readonly string timerId;
+
     private readonly Stopwatch stopwatch;
+
     private bool completed;
 
     /// <summary>
-    /// Gets the UTC <see cref="DateTimeOffset"/> when this timer started.
-    /// </summary>
-    public DateTimeOffset StartedAt { get; private set; }
-
-    /// <summary>
-    /// Gets the UTC <see cref="DateTimeOffset"/> when this timer stopped.
-    /// The value is <see langword="null"/> until <see cref="Stop"/> or <see cref="Dispose"/> runs.
-    /// </summary>
-    public DateTimeOffset? StoppedAt { get; private set; }
-
-    /// <summary>
-    /// Starts timing <paramref name="message"/> and writes the start entry.
+    /// Initializes a new instance of the <see cref="OperationTimer"/> class.
+    /// It starts timing <paramref name="message"/> and writes the start entry.
     /// </summary>
     /// <param name="logger">
     /// The <see cref="ILogger"/> that receives the start and stop entries.
@@ -51,6 +45,17 @@ public sealed class OperationTimer : IDisposable
             this.timerId,
             this.message);
     }
+
+    /// <summary>
+    /// Gets the UTC <see cref="DateTimeOffset"/> when this timer started.
+    /// </summary>
+    public DateTimeOffset StartedAt { get; private set; }
+
+    /// <summary>
+    /// Gets the UTC <see cref="DateTimeOffset"/> when this timer stopped.
+    /// The value is <see langword="null"/> until <see cref="Stop"/> or <see cref="Dispose"/> runs.
+    /// </summary>
+    public DateTimeOffset? StoppedAt { get; private set; }
 
     /// <summary>
     /// Stops the timer and logs a deliberate completion for the caller of this method.

@@ -14,5 +14,5 @@ public enum RateSaveStatus
     Missing,
 
     /// <summary>Anything unexpected; the detail is in the log, not the message.</summary>
-    Failed
+    Failed,
 }

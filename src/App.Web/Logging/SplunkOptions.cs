@@ -5,6 +5,9 @@ namespace App.Web.Logging;
 /// </summary>
 public sealed class SplunkOptions
 {
+    /// <summary>
+    /// Gets the section name for the Splunk options.
+    /// </summary>
     public const string SectionName = "Splunk";
 
     /// <summary>

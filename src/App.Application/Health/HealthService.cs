@@ -1,7 +1,7 @@
-using Microsoft.Extensions.Logging;
 using App.Application.Abstractions;
-using App.Domain;
 using App.Application.Logging;
+using App.Domain;
+using Microsoft.Extensions.Logging;
 
 namespace App.Application.Health;
 
@@ -29,9 +29,9 @@ public sealed class HealthService : IHealthService
     public async Task<IReadOnlyList<DatabaseHealth>> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         try
-        {            
-            logger.LogHere("Getting Health status");
-            return await this.repository.CheckAllAsync(cancellationToken);            
+        {
+            this.logger.LogHere("Getting Health status");
+            return await this.repository.CheckAllAsync(cancellationToken);
         }
         catch (Exception ex)
         {
@@ -43,7 +43,7 @@ public sealed class HealthService : IHealthService
                     Provider: string.Empty,
                     IsReachable: false,
                     CheckedAt: DateTimeOffset.UtcNow,
-                    Message: ex.Message)
+                    Message: ex.Message),
             ];
         }
     }

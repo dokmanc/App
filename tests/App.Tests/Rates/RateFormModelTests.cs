@@ -14,7 +14,7 @@ public class RateFormModelTests
         DateOnly effectDate = new(2026, 1, 10);
         DateOnly cancelDate = new(2026, 2, 10);
         Rate rate = new("Alpha", 12.50m, effectDate, cancelDate);
-        RateSnapshot snapshot = new (rate, RateVersion.Stamp(new DateTimeOffset(2026, 1, 15, 8, 0, 0, TimeSpan.Zero)));
+        RateSnapshot snapshot = new(rate, RateVersion.Stamp(new DateTimeOffset(2026, 1, 15, 8, 0, 0, TimeSpan.Zero)));
 
         RateFormModel model = RateFormModel.FromSnapshot(snapshot);
 
@@ -36,7 +36,7 @@ public class RateFormModelTests
             Name = "  Alpha  ",
             Amount = 12.50m,
             EffectiveDate = new DateOnly(2026, 1, 10),
-            CancelDate = null
+            CancelDate = null,
         };
 
         Rate rate = model.ToRate();
@@ -58,7 +58,7 @@ public class RateFormModelTests
             Name = "Beta",
             Amount = 12.345m,
             EffectiveDate = effectiveDate,
-            CancelDate = new DateOnly(2026, 1, 9)
+            CancelDate = new DateOnly(2026, 1, 9),
         };
 
         List<ValidationResult> results = [.. model.Validate(new ValidationContext(model))];
@@ -77,13 +77,13 @@ public class RateFormModelTests
         RateFormModel model = new()
         {
             EffectiveDate = new DateOnly(2026, 1, 10),
-            CancelDate = new DateOnly(2026, 1, 9)
+            CancelDate = new DateOnly(2026, 1, 9),
         };
         RateCancelDateAttribute attribute = new(nameof(RateFormModel.EffectiveDate));
 
         ValidationResult? result = attribute.GetValidationResult(model.CancelDate, new ValidationContext(model)
         {
-            MemberName = nameof(RateFormModel.CancelDate)
+            MemberName = nameof(RateFormModel.CancelDate),
         });
 
         Assert.NotNull(result);
@@ -113,7 +113,7 @@ public class RateFormModelTests
     [Fact]
     public void RateListResult_FactoryMethods_ExposeStatusAndFailureValues()
     {
-        IReadOnlyList<Rate> rates = [new ("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10))];
+        IReadOnlyList<Rate> rates = [new("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10))];
 
         RateListResult fromRates = RateListResult.From(rates);
         RateListResult failed = RateListResult.Failed("Broken");

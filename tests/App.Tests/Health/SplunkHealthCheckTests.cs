@@ -88,7 +88,7 @@ public class SplunkHealthCheckTests
     {
         Enabled = true,
         HecUrl = "https://localhost:8088",
-        Token = "token"
+        Token = "token",
     };
 
     private static SplunkHealthCheck Create(SplunkOptions options, HttpMessageHandler handler) =>
@@ -100,6 +100,6 @@ public class SplunkHealthCheckTests
     private static Func<HttpRequestMessage, HttpResponseMessage> Json(HttpStatusCode status, string body) =>
         _ => new HttpResponseMessage(status)
         {
-            Content = new StringContent(body, Encoding.UTF8, "application/json")
+            Content = new StringContent(body, Encoding.UTF8, "application/json"),
         };
 }

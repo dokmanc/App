@@ -55,7 +55,12 @@ public sealed class HealthRepository : IHealthRepository
 
             await using DbCommand command = connection.CreateCommand();
             command.CommandText = probeSql;
-            command.AddParameter("probe", 1, DbType.Int32);
+
+            DbParameter probe = command.CreateParameter();
+            probe.ParameterName = "probe";
+            probe.DbType = DbType.Int32;
+            probe.Value = 1;
+            command.Parameters.Add(probe);
 
             object? value = await command.ExecuteScalarAsync(
                 "Health probe",
@@ -78,4 +83,3 @@ public sealed class HealthRepository : IHealthRepository
         }
     }
 }
-

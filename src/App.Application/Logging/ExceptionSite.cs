@@ -34,7 +34,8 @@ public static class ExceptionSite
         StackFrame? fallbackStackFrame = null;
         MethodBase? fallbackMethod = null;
 
-        for (Exception? currentException = exception;
+        for (
+             Exception? currentException = exception;
              currentException is not null;
              currentException = currentException.InnerException) // {NOTE} unfiled/gKBuxiCxDWWg8KNTPZ7u65.md {EDIT} {DELETE}
         {
@@ -86,7 +87,7 @@ public static class ExceptionSite
         methodName = MethodName(fallbackMethod);
         file = CallerFile.Relativize(fallbackStackFrame.GetFileName());
         line = fallbackStackFrame.GetFileLineNumber();
-        return line > 0; 
+        return line > 0;
     }
 
     /// <summary>

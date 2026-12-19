@@ -1,26 +1,13 @@
-﻿using System.Data;
-using System.Data.Common;
+﻿using System.Data.Common;
 using System.Runtime.CompilerServices;
 
 namespace App.Infrastructure.Data;
 
 /// <summary>
-/// Adds a named, typed parameter to a command. A null value is sent as a database null.
+/// Executes commands while recording the log message and caller for that run.
 /// </summary>
 internal static class CommandExtensions
 {
-    /// <summary>
-    /// Adds one bound parameter to <paramref name="command"/>.
-    /// </summary>
-    public static void AddParameter(this DbCommand command, string name, object? value, DbType type)
-    {
-        DbParameter parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.DbType = type;
-        parameter.Value = value ?? DBNull.Value;
-        command.Parameters.Add(parameter);
-    }
-
     /// <summary>
     /// Executes a non-query command and records <paramref name="message"/> on that command.
     /// </summary>

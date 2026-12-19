@@ -17,6 +17,21 @@ internal sealed class LoggingDbConnection : DbConnection
     private readonly Action<DbCommand>? configureCommand;
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="LoggingDbConnection"/> class.
+    /// </summary>
+    public LoggingDbConnection(
+        DbConnection dbConnection,
+        string storeName,
+        ILogger logger,
+        Action<DbCommand>? configureCommand = null)
+    {
+        this.dbConnection = dbConnection;
+        this.StoreName = storeName;
+        this.logger = logger;
+        this.configureCommand = configureCommand;
+    }
+
+    /// <summary>
     /// Gets the database key from the Databases section, such as Fds or Safer.
     /// </summary>
     internal string StoreName { get; }
@@ -52,21 +67,6 @@ internal sealed class LoggingDbConnection : DbConnection
     /// Gets the state used by this component.
     /// </summary>
     public override ConnectionState State => this.dbConnection.State;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="LoggingDbConnection"/> class.
-    /// </summary>
-    public LoggingDbConnection(
-        DbConnection dbConnection,
-        string storeName,
-        ILogger logger,
-        Action<DbCommand>? configureCommand = null)
-    {
-        this.dbConnection = dbConnection;
-        this.StoreName = storeName;
-        this.logger = logger;
-        this.configureCommand = configureCommand;
-    }
 
     /// <summary>
     /// Changes the current database on the underlying connection.

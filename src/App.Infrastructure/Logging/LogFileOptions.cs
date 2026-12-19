@@ -8,19 +8,19 @@ public sealed class LogFileOptions
 {
     public const string SectionName = "LogFiles";
 
+    public const long DefaultMaxFolderKb = 75L * 1024;
+
+    public const long DefaultMaxFileKb = 3072;
+
     /// <summary>
     /// Gets or sets the configured directory value.
     /// </summary>
     public string Directory { get; set; } = "logs";
 
-    public const long DefaultMaxFolderKb = 75L * 1024;
-
     /// <summary>
     /// Gets or sets the configured max folder kb value.
     /// </summary>
     public long MaxFolderKb { get; set; } = DefaultMaxFolderKb;
-
-    public const long DefaultMaxFileKb = 3072;
 
     /// <summary>
     /// Gets or sets the configured max file kb value.

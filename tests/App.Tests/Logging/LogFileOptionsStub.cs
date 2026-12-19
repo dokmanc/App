@@ -1,5 +1,5 @@
-using Microsoft.Extensions.Options;
 using App.Infrastructure.Logging;
+using Microsoft.Extensions.Options;
 
 namespace App.Tests.Logging;
 

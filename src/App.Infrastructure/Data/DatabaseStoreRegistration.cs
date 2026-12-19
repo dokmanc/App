@@ -42,7 +42,10 @@ internal static class DatabaseStoreRegistration
             services.AddKeyedSingleton<IDbConnectionFactory>(
                 serviceKey: storeName,
                 (serviceProvider, _) =>
-                    CreateFactory(storeName, provider, connectionString,
+                    CreateFactory(
+                        storeName,
+                        provider,
+                        connectionString,
                         serviceProvider));                                                          // {NOTE} unfiled/rpyLABB5dBdCUyXWZywBhf.md {EDIT} {DELETE}
         }
 
@@ -50,7 +53,7 @@ internal static class DatabaseStoreRegistration
             storeNames
                 .Select(name => serviceProvider.GetRequiredKeyedService<IDbConnectionFactory>(name))
                 .ToList());
-        
+
         return services;
     }
 
@@ -75,7 +78,7 @@ internal static class DatabaseStoreRegistration
             DatabaseProviders.Oracle => new OracleConnectionFactory(storeName, connectionString, loggerFactory),
             DatabaseProviders.SqlClient => new SqlServerConnectionFactory(storeName, connectionString, loggerFactory),
             _ => throw new InvalidOperationException(
-                $"Unknown database provider '{provider}' for store '{storeName}'.")
+                $"Unknown database provider '{provider}' for store '{storeName}'."),
         };
     }
 }

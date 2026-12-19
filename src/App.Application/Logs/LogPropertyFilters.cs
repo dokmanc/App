@@ -18,7 +18,7 @@ public static class LogPropertyFilters
 
     private static readonly HashSet<string> nonFilterableExtras = new(StringComparer.OrdinalIgnoreCase)
     {
-        "elapsedMs"
+        "elapsedMs",
     };
 
     /// <summary>The browser session, then one connection, then the request, its trace, and its span.</summary>
@@ -37,7 +37,7 @@ public static class LogPropertyFilters
         connectionId,
         actionId,
         actionName,
-        requestPath
+        requestPath,
     ];
 
     /// <summary>
@@ -56,7 +56,7 @@ public static class LogPropertyFilters
         "actionId" => entry.Route.ActionId,
         "actionName" => entry.Route.ActionName,
         "requestPath" => entry.Route.RequestPath,
-        _ => null
+        _ => null,
     };
 
     /// <summary>

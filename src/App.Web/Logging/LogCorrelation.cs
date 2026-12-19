@@ -55,7 +55,7 @@ internal static class LogCorrelation
                 SameSite = SameSiteMode.Lax,
                 Secure = httpContext.Request.IsHttps,
                 MaxAge = sessionLifetime,
-                Path = "/"
+                Path = "/",
             });
 
         return sessionId;

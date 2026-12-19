@@ -1,8 +1,8 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using App.Application.Logging;
 using App.Application.Rates;
 using App.Domain;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.Web.Pages.Rates;
 
@@ -16,6 +16,21 @@ public class EditModel : PageModel
     private readonly IRateService rateService;
 
     private readonly ILogger<EditModel> logger;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EditModel"/> class.
+    /// </summary>
+    /// <param name="rateService">
+    /// The <see cref="IRateService"/> that loads and saves rates.
+    /// </param>
+    /// <param name="logger">
+    /// The <see cref="ILogger{EditModel}"/> that receives timing entries.
+    /// </param>
+    public EditModel(IRateService rateService, ILogger<EditModel> logger)
+    {
+        this.rateService = rateService;
+        this.logger = logger;
+    }
 
     /// <summary>
     /// Gets or sets the form used for page input and rendering state.
@@ -39,24 +54,9 @@ public class EditModel : PageModel
     /// Gets the safe return url exposed to the Razor page.
     /// </summary>
     public string SafeReturnUrl =>
-        !string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl)
-            ? ReturnUrl
-            : Url.Page("/Rates/Index") ?? "/Rates";
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="EditModel"/> class.
-    /// </summary>
-    /// <param name="rateService">
-    /// The <see cref="IRateService"/> that loads and saves rates.
-    /// </param>
-    /// <param name="logger">
-    /// The <see cref="ILogger{EditModel}"/> that receives timing entries.
-    /// </param>
-    public EditModel(IRateService rateService, ILogger<EditModel> logger)
-    {
-        this.rateService = rateService;
-        this.logger = logger;
-    }
+        !string.IsNullOrWhiteSpace(this.ReturnUrl) && this.Url.IsLocalUrl(this.ReturnUrl)
+            ? this.ReturnUrl
+            : this.Url.Page("/Rates/Index") ?? "/Rates";
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.
@@ -68,7 +68,7 @@ public class EditModel : PageModel
     {
         if (string.IsNullOrWhiteSpace(name) || effectiveDate is null)
         {
-            Form = new RateFormModel();
+            this.Form = new RateFormModel();
             return Page();
         }
 
@@ -77,11 +77,11 @@ public class EditModel : PageModel
 
         if (snapshot is null)
         {
-            Form = MissingForm(key);
+            this.Form = MissingForm(key);
             return Page();
         }
 
-        Form = RateFormModel.FromSnapshot(snapshot);
+        this.Form = RateFormModel.FromSnapshot(snapshot);
         return Page();
     }
 
@@ -90,23 +90,23 @@ public class EditModel : PageModel
     /// </summary>
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
+        if (!this.ModelState.IsValid)
         {
             return Redisplay();
         }
 
-        Rate rate = Form.ToRate();
+        Rate rate = this.Form.ToRate();
 
         RateSaveResult result;
 
-        if (Form.OriginalKey is { } originalKey)
+        if (this.Form.OriginalKey is { } originalKey)
         {
             using OperationTimer timer = new(this.logger, "Updating the rate");
 
             result = await this.rateService.UpdateAsync(
                 originalKey,
                 rate,
-                Form.LoadedVersion,
+                this.Form.LoadedVersion,
                 cancellationToken);
 
             timer.Stop();
@@ -120,30 +120,30 @@ public class EditModel : PageModel
         {
             foreach (RateRuleViolation violation in result.Violations)
             {
-                ModelState.AddModelError($"{nameof(Form)}.{violation.Field}", violation.Message);
+                this.ModelState.AddModelError($"{nameof(this.Form)}.{violation.Field}", violation.Message);
             }
 
             // A stale row gets an alert offering a reload, not a summary line.
             if (result.IsStale)
             {
-                Form.Conflict = result.Status == RateSaveStatus.Conflict;
-                Form.Missing = result.Status == RateSaveStatus.Missing;
-                Form.StaleMessage = result.Error;
-                Form.ReloadUrl = ReloadUrl();
+                this.Form.Conflict = result.Status == RateSaveStatus.Conflict;
+                this.Form.Missing = result.Status == RateSaveStatus.Missing;
+                this.Form.StaleMessage = result.Error;
+                this.Form.ReloadUrl = this.ReloadUrl();
             }
             else if (result.Error is not null)
             {
-                ModelState.AddModelError(string.Empty, result.Error);
+                this.ModelState.AddModelError(string.Empty, result.Error);
             }
 
-            return Redisplay();
+            return this.Redisplay();
         }
 
-        StatusMessage = Form.OriginalKey is null
+        this.StatusMessage = this.Form.OriginalKey is null
             ? $"Added rate '{rate.Name}'."
             : $"Saved rate '{rate.Name}'.";
 
-        return Redirect(SafeReturnUrl);
+        return Redirect(this.SafeReturnUrl);
     }
 
     /// <summary>
@@ -165,13 +165,13 @@ public class EditModel : PageModel
         Missing = true,
         StaleMessage =
             $"Rate '{key.Name}' effective {RateRules.Format(key.EffectiveDate)} no longer exists. " +
-            "It may have been deleted by someone else."
+            "It may have been deleted by someone else.",
     };
 
     /// <summary>Reloads this page on current values, dropping the posted edits.</summary>
-    private string? ReloadUrl() => Form.OriginalKey is { } key
-        ? Url.Page(
+    private string? ReloadUrl() => this.Form.OriginalKey is { } key
+        ? this.Url.Page(
             "./Edit",
-            new { name = key.Name, effectiveDate = key.EffectiveDate, returnUrl = ReturnUrl })
+            new { name = key.Name, effectiveDate = key.EffectiveDate, returnUrl = this.ReturnUrl })
         : null;
 }

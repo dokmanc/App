@@ -58,7 +58,7 @@ internal static class CommitSha
                 WorkingDirectory = workingDirectory,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
-                CreateNoWindow = true
+                CreateNoWindow = true,
             };
 
             using Process? process = Process.Start(start);

@@ -1,14 +1,15 @@
 using System.Net.Security;
-using Microsoft.Extensions.Options;
+
 using App.Application;
 using App.Infrastructure;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
+using Microsoft.Extensions.Options;
 using Serilog;
-using Serilog.Sinks.SystemConsole.Themes;
 using Serilog.Configuration;
-using Serilog.Events;
 using Serilog.Core;
+using Serilog.Events;
+using Serilog.Sinks.SystemConsole.Themes;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -34,7 +35,7 @@ try
         string logDirectory = logFileOptions.Directory;
         Directory.CreateDirectory(logDirectory);
 
-        LogFileRoller roller = new (
+        LogFileRoller roller = new(
             logDirectory,
             logFileOptions.MaxFileKb,
             logFileOptions.MaxFolderKb,
@@ -82,9 +83,8 @@ try
                 if (hecUri.IsLoopback && hecUri.Scheme == Uri.UriSchemeHttps)
                 {
                     messageHandler = new HttpClientHandler
-                        
                     {
-                        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator,
                     };
                 }
 
@@ -110,7 +110,7 @@ try
         .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
         {
             ServerCertificateCustomValidationCallback = (request, _, _, errors) =>
-                errors == SslPolicyErrors.None || request.RequestUri?.IsLoopback == true
+                errors == SslPolicyErrors.None || request.RequestUri?.IsLoopback == true,
         });
 
     webApplicationBuilder.Services.AddScoped<ISplunkHealthCheck, SplunkHealthCheck>();
@@ -131,7 +131,7 @@ try
     {
         Log.Information("Stopping web host");
     });
-    
+
     if (!webApplication.Environment.IsDevelopment())
     {
         webApplication.UseExceptionHandler("/Error");
@@ -151,6 +151,7 @@ try
         foreach (string url in webApplication.Urls)
         {
             Log.Information("Web host ready at {Url}", url);
+
             // Uncolored stdout so Cursor F5 can match serverReadyAction in Launch.json (Serilog ANSI is stripped in the UI only).
             Console.Out.WriteLine($"Now listening on: {url}");
         }

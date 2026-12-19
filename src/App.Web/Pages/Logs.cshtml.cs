@@ -1,13 +1,13 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.Extensions.Options;
 using App.Application.Logging;
 using App.Application.Logging.Flatten;
 using App.Application.Logs;
 using App.Infrastructure.Logging;
 using App.Web.Logging;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Extensions.Options;
 
 namespace App.Web.Pages;
 
@@ -32,6 +32,22 @@ public class LogsModel : PageModel
     /// Query-string prefix for one Other Properties filter. The remainder of the key is the property name.
     /// </summary>
     public const string ExtraPropertyPrefix = "extra.";
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LogsModel"/> class.
+    /// </summary>
+    public LogsModel(
+        ILogViewerService logViewerService,
+        IOptions<LogFileOptions> logFileOptions,
+        IOptions<SplunkOptions> splunkOptions)
+    {
+        this.logViewerService = logViewerService;
+        this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
+        this.logDirectory = logFileOptions.Value.Directory;
+        this.maxFolderKb = logFileOptions.Value.MaxFolderKb;
+        this.maxFileKb = logFileOptions.Value.MaxFileKb;
+        this.SplunkWebUrl = NormalizeWebUrl(splunkOptions.Value.WebUrl);
+    }
 
     /// <summary>
     /// Gets the splunk web url exposed to the Razor page.
@@ -165,23 +181,7 @@ public class LogsModel : PageModel
     /// Gets the file options exposed to the Razor page.
     /// </summary>
     public IEnumerable<SelectListItem> FileOptions =>
-        LogFiles.Select(file => new SelectListItem(file.FileName, file.FileName));
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="LogsModel"/> class.
-    /// </summary>
-    public LogsModel(
-        ILogViewerService logViewerService,
-        IOptions<LogFileOptions> logFileOptions,
-        IOptions<SplunkOptions> splunkOptions)
-    {
-        this.logViewerService = logViewerService;
-        this.repositoryRoot = logFileOptions.Value.RepositoryRoot;
-        this.logDirectory = logFileOptions.Value.Directory;
-        this.maxFolderKb = logFileOptions.Value.MaxFolderKb;
-        this.maxFileKb = logFileOptions.Value.MaxFileKb;
-        this.SplunkWebUrl = NormalizeWebUrl(splunkOptions.Value.WebUrl);
-    }
+        this.LogFiles.Select(file => new SelectListItem(file.FileName, file.FileName));
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.
@@ -191,39 +191,39 @@ public class LogsModel : PageModel
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         this.ReadExtraProperties();
-        LogFiles = this.logViewerService.ListLogFiles();
+        this.LogFiles = this.logViewerService.ListLogFiles();
 
-        if (!Enum.TryParse(Level, ignoreCase: true, out LogSeverity severity) || !Enum.IsDefined(severity))
+        if (!Enum.TryParse(this.Level, ignoreCase: true, out LogSeverity severity) || !Enum.IsDefined(severity))
         {
-            Level = nameof(LogSeverity.Verbose);
+            this.Level = nameof(LogSeverity.Verbose);
         }
         else
         {
-            Level = severity.ToString();
+            this.Level = severity.ToString();
         }
 
-        if (LogFiles.Count == 0)
+        if (this.LogFiles.Count == 0)
         {
-            LogFile = null;
-            Entries = [];
+            this.LogFile = null;
+            this.Entries = [];
             return;
         }
 
-        LogFileDto? selected = LogFiles.FirstOrDefault(file =>
-            string.Equals(file.FileName, LogFile, StringComparison.OrdinalIgnoreCase));
+        LogFileDto? selected = this.LogFiles.FirstOrDefault(file =>
+            string.Equals(file.FileName, this.LogFile, StringComparison.OrdinalIgnoreCase));
 
         if (selected is null)
         {
-            selected = LogFiles[0];
-            LogFile = selected.FileName;
+            selected = this.LogFiles[0];
+            this.LogFile = selected.FileName;
         }
 
-        Entries = await this.logViewerService.GetLogsAsync(
+        this.Entries = await this.logViewerService.GetLogsAsync(
             selected.FileName,
-            Level,
-            RequestId,
-            SessionId,
-            Q,
+            this.Level,
+            this.RequestId,
+            this.SessionId,
+            this.Q,
             ExtraFilters(),
             cancellationToken);
     }
@@ -298,11 +298,11 @@ public class LogsModel : PageModel
         }
 
         string downloadName = Path.ChangeExtension(fileName, ".csv");
-        Response.ContentType = "text/csv; charset=utf-8";
-        Response.Headers.ContentDisposition = $"attachment; filename=\"{downloadName}\"";
+        this.Response.ContentType = "text/csv; charset=utf-8";
+        this.Response.Headers.ContentDisposition = $"attachment; filename=\"{downloadName}\"";
 
         await using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        await NdjsonCsvExporter.ExportAsync(stream, Response.Body, SerilogLogColumns.Page, cancellationToken);
+        await NdjsonCsvExporter.ExportAsync(stream, this.Response.Body, SerilogLogColumns.Page, cancellationToken);
         return new EmptyResult();
     }
 
@@ -436,17 +436,17 @@ public class LogsModel : PageModel
     {
         Dictionary<string, string?> values = new(StringComparer.Ordinal)
         {
-            ["logFile"] = LogFile,
-            ["level"] = Level,
-            ["q"] = Q,
-            ["requestId"] = RequestId,
-            ["sessionId"] = SessionId,
-            ["traceId"] = TraceId,
-            ["spanId"] = SpanId,
-            ["connectionId"] = ConnectionId,
-            ["actionId"] = ActionId,
-            ["actionName"] = ActionName,
-            ["requestPath"] = RequestPath
+            ["logFile"] = this.LogFile,
+            ["level"] = this.Level,
+            ["q"] = this.Q,
+            ["requestId"] = this.RequestId,
+            ["sessionId"] = this.SessionId,
+            ["traceId"] = this.TraceId,
+            ["spanId"] = this.SpanId,
+            ["connectionId"] = this.ConnectionId,
+            ["actionId"] = this.ActionId,
+            ["actionName"] = this.ActionName,
+            ["requestPath"] = this.RequestPath,
         };
 
         foreach (KeyValuePair<string, string> extra in this.extraProperties)
@@ -464,9 +464,9 @@ public class LogsModel : PageModel
     /// <returns>The resolved query value when present; otherwise, <see langword="null"/>.</returns>
     private string? PageValue(string queryName) => queryName switch
     {
-        "requestId" => RequestId,
-        "sessionId" => SessionId,
-        _ => FilterValue(queryName)
+        "requestId" => this.RequestId,
+        "sessionId" => this.SessionId,
+        _ => FilterValue(queryName),
     };
 
     /// <summary>
@@ -476,13 +476,13 @@ public class LogsModel : PageModel
     /// <returns>The corresponding filter value when mapped; otherwise, <see langword="null"/>.</returns>
     private string? FilterValue(string queryName) => queryName switch
     {
-        "traceId" => TraceId,
-        "spanId" => SpanId,
-        "connectionId" => ConnectionId,
-        "actionId" => ActionId,
-        "actionName" => ActionName,
-        "requestPath" => RequestPath,
-        _ => null
+        "traceId" => this.TraceId,
+        "spanId" => this.SpanId,
+        "connectionId" => this.ConnectionId,
+        "actionId" => this.ActionId,
+        "actionName" => this.ActionName,
+        "requestPath" => this.RequestPath,
+        _ => null,
     };
 
     /// <summary>
@@ -510,7 +510,7 @@ public class LogsModel : PageModel
         foreach (KeyValuePair<string, string?> pair in values)
         {
             if (pair.Value is { } value && !string.IsNullOrWhiteSpace(value))
-            {   
+            {
                 route[pair.Key] = value;
             }
         }

@@ -6,9 +6,9 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using App.Application.Logging;
 using Microsoft.Extensions.Logging;
 using Serilog.Context;
-using App.Application.Logging;
 
 namespace App.Infrastructure.Data;
 
@@ -33,6 +33,16 @@ internal sealed class LoggingDbCommand : DbCommand
     private HashSet<string>? redacted;
 
     private CallerInfo? caller;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
+    /// </summary>
+    public LoggingDbCommand(DbCommand dbCommand, LoggingDbConnection owner, ILogger logger)
+    {
+        this.dbCommand = dbCommand;
+        this.owner = owner;
+        this.logger = logger;
+    }
 
     [AllowNull]
     public override string CommandText
@@ -80,16 +90,6 @@ internal sealed class LoggingDbCommand : DbCommand
     {
         get => this.dbCommand.Transaction;
         set => this.dbCommand.Transaction = value;
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
-    /// </summary>
-    public LoggingDbCommand(DbCommand dbCommand, LoggingDbConnection owner, ILogger logger)
-    {
-        this.dbCommand = dbCommand;
-        this.owner = owner;
-        this.logger = logger;        
     }
 
     /// <summary>
@@ -263,7 +263,7 @@ internal sealed class LoggingDbCommand : DbCommand
         double elapsedSeconds = elapsedMs / 1000.00;
 
         using (LogContext.PushProperty("Database", this.owner.StoreName))
-        using (LogContext.PushProperty("Sql", CommandText))
+        using (LogContext.PushProperty("Sql", this.CommandText))
         using (LogContext.PushProperty("Parameters", FormatParameters()))
         using (LogContext.PushProperty("ElapsedSeconds", elapsedSeconds))
         using (LogContext.PushProperty("CallerMethod", traceCallerInfo.Method))
@@ -271,7 +271,7 @@ internal sealed class LoggingDbCommand : DbCommand
         using (LogContext.PushProperty("CallerLine", traceCallerInfo.Line))
         {
             string effectiveDescription = this.description ?? "Executed SQL";
-            
+
             this.logger.Log(
                 LogLevel.Trace,
                 default,
@@ -391,14 +391,14 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <returns>The value produced by the operation.</returns>
     private string FormatParameters()
     {
-        if (Parameters.Count == 0)
+        if (this.Parameters.Count == 0)
         {
             return string.Empty;
         }
 
-        Dictionary<string, object?> map = new(Parameters.Count, StringComparer.Ordinal);
+        Dictionary<string, object?> map = new(this.Parameters.Count, StringComparer.Ordinal);
 
-        foreach (DbParameter parameter in Parameters)
+        foreach (DbParameter parameter in this.Parameters)
         {
             map[JsonName(parameter.ParameterName)] = JsonValue(parameter);
         }
@@ -453,7 +453,7 @@ internal sealed class LoggingDbCommand : DbCommand
             bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal
                 => parameter.Value,
             string text => text,
-            _ => Convert.ToString(parameter.Value, CultureInfo.InvariantCulture)
+            _ => Convert.ToString(parameter.Value, CultureInfo.InvariantCulture),
         };
     }
 

@@ -1,5 +1,5 @@
-using Microsoft.Extensions.Logging;
 using App.Application.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace App.Infrastructure.Logging;
 
@@ -21,7 +21,7 @@ public static class LogFileRetention
             return;
         }
 
-        List<LogFileSize> files = new (16);
+        List<LogFileSize> files = new(16);
 
         foreach (string path in Directory.EnumerateFiles(directory, "*" + LogFileNames.LogFileSuffix))
         {

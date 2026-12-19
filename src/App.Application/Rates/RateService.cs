@@ -1,6 +1,6 @@
-using Microsoft.Extensions.Logging;
 using App.Application.Abstractions;
 using App.Domain;
+using Microsoft.Extensions.Logging;
 
 namespace App.Application.Rates;
 
@@ -91,7 +91,7 @@ public sealed class RateService : IRateService
     {
         rate = Clean(rate);
 
-        IReadOnlyList<RateRuleViolation> violations = Validate(rate);
+        IReadOnlyList<RateRuleViolation> violations = this.Validate(rate);
 
         if (violations.Count > 0)
         {
@@ -105,7 +105,7 @@ public sealed class RateService : IRateService
                 return DuplicateKey(rate.Key);
             }
 
-            int inserted = await this.repository.InsertAsync(rate, NextVersion(), cancellationToken);
+            int inserted = await this.repository.InsertAsync(rate, this.NextVersion(), cancellationToken);
             return inserted == 1
                 ? RateSaveResult.Success
                 : RateSaveResult.Failed($"Insert affected {inserted} rows instead of 1.");
@@ -132,7 +132,7 @@ public sealed class RateService : IRateService
     {
         rate = Clean(rate);
 
-        List<RateRuleViolation> violations = new(Validate(rate));
+        List<RateRuleViolation> violations = new(this.Validate(rate));
 
         if (!RateRules.IsSameName(originalKey.Name, rate.Name))
         {
@@ -159,7 +159,7 @@ public sealed class RateService : IRateService
                 originalKey,
                 rate,
                 expected,
-                NextVersion(),
+                this.NextVersion(),
                 cancellationToken);
 
             return updated switch
@@ -170,7 +170,7 @@ public sealed class RateService : IRateService
                     UpdateConflictMessage,
                     UpdateMissingMessage,
                     cancellationToken),
-                _ => RateSaveResult.Failed($"Update affected {updated} rows instead of 1.")
+                _ => RateSaveResult.Failed($"Update affected {updated} rows instead of 1."),
             };
         }
         catch (DuplicateRateException)
@@ -204,7 +204,7 @@ public sealed class RateService : IRateService
                     DeleteConflictMessage,
                     DeleteMissingMessage,
                     cancellationToken),
-                _ => RateSaveResult.Failed($"Delete affected {deleted} rows instead of 1.")
+                _ => RateSaveResult.Failed($"Delete affected {deleted} rows instead of 1."),
             };
         }
         catch (Exception ex)

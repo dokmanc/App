@@ -61,7 +61,7 @@ public static class LoggerExtensions
         [
             new("CallerMethod", CallerMethodName(caller.GetMethod())),
             new("CallerFile", CallerFile.Relativize(caller.GetFileName())),
-            new("CallerLine", caller.GetFileLineNumber())
+            new("CallerLine", caller.GetFileLineNumber()),
         ];
 
         using (logger.BeginScope(state))

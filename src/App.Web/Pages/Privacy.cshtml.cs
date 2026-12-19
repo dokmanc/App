@@ -35,7 +35,7 @@ public class PrivacyModel : PageModel
         }
         catch (Exception e)
         {
-            //log the exception here if needed
+            // log the exception here if needed
             this.logger.LogError(e, "An error occurred while processing the request.");
         }
     }

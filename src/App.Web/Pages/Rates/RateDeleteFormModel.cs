@@ -53,15 +53,15 @@ public sealed class RateDeleteFormModel
     /// <summary>
     /// Gets the loaded version exposed to the Razor page.
     /// </summary>
-    public RateVersion LoadedVersion => RateVersion.Parse(Version);
+    public RateVersion LoadedVersion => RateVersion.Parse(this.Version);
 
     /// <summary>
     /// Gets the key exposed to the Razor page.
     /// </summary>
     public RateKey? Key =>
-        string.IsNullOrWhiteSpace(Name) || EffectiveDate is null
+        string.IsNullOrWhiteSpace(this.Name) || this.EffectiveDate is null
             ? null
-            : new RateKey(Name, EffectiveDate.Value);
+            : new RateKey(this.Name, this.EffectiveDate.Value);
 
     /// <summary>
     /// Creates a form model from a persisted rate snapshot.
@@ -79,7 +79,7 @@ public sealed class RateDeleteFormModel
             Version = snapshot.Version.ToToken(),
             Amount = rate.Amount,
             CancelDate = rate.NeverCancels ? null : rate.CancelDate,
-            NeverCancels = rate.NeverCancels
+            NeverCancels = rate.NeverCancels,
         };
     }
 }

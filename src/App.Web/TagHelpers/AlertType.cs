@@ -10,5 +10,5 @@ public enum AlertType
     Primary = 5,
     Secondary = 6,
     Light = 7,
-    Dark = 8
+    Dark = 8,
 }

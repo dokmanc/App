@@ -37,16 +37,17 @@ internal sealed class RateRow
     /// </summary>
     public Rate ToRate() =>
         new(
-            Name!,
-            Amount,
-            DateOnly.FromDateTime(EffectiveDate!.Value),
-            CancelDate is null
+            this.Name!,
+            this.Amount,
+            DateOnly.FromDateTime(this.EffectiveDate!.Value),
+            this.CancelDate is null
                 ? RateRules.NeverCancels
-                : DateOnly.FromDateTime(CancelDate.Value));
+                : DateOnly.FromDateTime(this.CancelDate.Value)
+            );
 
     /// <summary>
     /// Maps the stored row onto a rate and the version it was read at.
     /// </summary>
     public RateSnapshot ToSnapshot() =>
-        new(ToRate(), RateVersion.FromTimestamp(UpdatedAt));
+        new(ToRate(), RateVersion.FromTimestamp(this.UpdatedAt));
 }

@@ -1,9 +1,9 @@
+using App.Infrastructure.Logging;
 using Serilog.Core;
 using Serilog.Debugging;
 using Serilog.Events;
 using Serilog.Formatting;
 using Serilog.Parsing;
-using App.Infrastructure.Logging;
 
 namespace App.Web.Logging;
 

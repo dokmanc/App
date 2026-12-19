@@ -25,7 +25,7 @@ public static class JsonFlattener
         {
             throw new ArgumentException("Separator is required.", nameof(options));
         }
-        
+
         Dictionary<string, string> leaves = new(StringComparer.Ordinal);
         Walk(element, prefix: null, options, leaves);
         return leaves;
@@ -109,6 +109,6 @@ public static class JsonFlattener
     {
         JsonValueKind.Null or JsonValueKind.Undefined => string.Empty,
         JsonValueKind.String => element.GetString() ?? string.Empty,
-        _ => element.GetRawText()
+        _ => element.GetRawText(),
     };
 }

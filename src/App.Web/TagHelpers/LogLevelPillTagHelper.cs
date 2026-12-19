@@ -1,15 +1,16 @@
+using App.Application.Logging;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
-using App.Application.Logging;
+
 
 namespace App.Web.TagHelpers;
 
 /// <summary>
 /// Renders a log level as a colored pill with its icon to the left of the name.
 /// </summary>
-[HtmlTargetElement("log-level-pill", Attributes = "level")] 
+[HtmlTargetElement("log-level-pill", Attributes = "level")]
 public sealed class LogLevelPillTagHelper(
     IFileVersionProvider fileVersionProvider,
     IUrlHelperFactory urlHelperFactory) : TagHelper
@@ -25,10 +26,11 @@ public sealed class LogLevelPillTagHelper(
     /// Replaces the tag with the level pill.
     /// </summary>
     public override void
-        Process(TagHelperContext context,
+        Process(
+            TagHelperContext context,
             TagHelperOutput output)
     {
         output.TagName = null;
-        output.Content.SetHtmlContent(LogLevelBadge.Create(Level, ViewContext, urlHelperFactory, fileVersionProvider));
+        output.Content.SetHtmlContent(LogLevelBadge.Create(this.Level, this.ViewContext, urlHelperFactory, fileVersionProvider));
     }
 }

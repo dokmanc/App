@@ -43,7 +43,7 @@ public sealed class RateFormModel : IValidatableObject
     /// <summary>
     /// Gets the loaded version exposed to the Razor page.
     /// </summary>
-    public RateVersion LoadedVersion => RateVersion.Parse(Version);
+    public RateVersion LoadedVersion => RateVersion.Parse(this.Version);
 
     /// <summary>
     /// Gets or sets the name used for page input and rendering state.
@@ -58,10 +58,15 @@ public sealed class RateFormModel : IValidatableObject
     /// </summary>
     [Required]
     [Display(Name = "Amount")]
-    [Range(typeof(decimal), MinAmount, MaxAmount,
+    [Range(
+        typeof(decimal),
+        MinAmount,
+        MaxAmount,
         ParseLimitsInInvariantCulture = true,
         ConvertValueInInvariantCulture = true,
-        ErrorMessage = "Amount must be between {1} and {2}.")]
+        ErrorMessage = "Amount must be between {1} and {2}."
+        )
+    ]
     public decimal? Amount { get; set; }
 
     /// <summary>
@@ -83,50 +88,50 @@ public sealed class RateFormModel : IValidatableObject
     /// <summary>
     /// Gets a value indicating whether edit.
     /// </summary>
-    public bool IsEdit => OriginalKey is not null;
+    public bool IsEdit => this.OriginalKey is not null;
 
     /// <summary>
     /// Gets the original key exposed to the Razor page.
     /// </summary>
     public RateKey? OriginalKey =>
-        string.IsNullOrWhiteSpace(OriginalName) || OriginalEffectiveDate is null
+        string.IsNullOrWhiteSpace(this.OriginalName) || this.OriginalEffectiveDate is null
             ? null
-            : new RateKey(OriginalName, OriginalEffectiveDate.Value);
+            : new RateKey(this.OriginalName, this.OriginalEffectiveDate.Value);
 
     /// <summary>
     /// Validates input and returns any business-rule violations.
     /// </summary>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (EffectiveDate is { } effectiveDate && !RateRules.IsEffectiveDateAllowed(effectiveDate))
+        if (this.EffectiveDate is { } effectiveDate && !RateRules.IsEffectiveDateAllowed(effectiveDate))
         {
             yield return new ValidationResult(
                 RateRules.EffectiveDateMessage,
-                [nameof(EffectiveDate)]);
+                [nameof(this.EffectiveDate)]);
         }
 
-        if (Amount is { } amount && decimal.Round(amount, 2) != amount)
+        if (this.Amount is { } amount && decimal.Round(amount, 2) != amount)
         {
             yield return new ValidationResult(
                 "Amount cannot have more than 2 decimal places.",
-                [nameof(Amount)]);
+                [nameof(this.Amount)]);
         }
 
         // Read-only inputs still post their value, so the rename is refused here.
-        if (IsEdit && !RateRules.IsSameName(OriginalName, Name))
+        if (this.IsEdit && !RateRules.IsSameName(this.OriginalName, this.Name))
         {
             yield return new ValidationResult(
                 RateRules.NameImmutableMessage,
-                [nameof(Name)]);
+                [nameof(this.Name)]);
         }
     }
 
     /// <summary>A blank cancel date is stored as the never-cancels sentinel.</summary>
     public Rate ToRate() => new(
-        Name?.Trim() ?? string.Empty,
-        Amount ?? 0m,
-        EffectiveDate ?? default,
-        CancelDate ?? RateRules.NeverCancels);
+        this.Name?.Trim() ?? string.Empty,
+        this.Amount ?? 0m,
+        this.EffectiveDate ?? default,
+        this.CancelDate ?? RateRules.NeverCancels);
 
     /// <summary>
     /// Creates a form model from a persisted rate snapshot.
@@ -145,7 +150,7 @@ public sealed class RateFormModel : IValidatableObject
             Name = rate.Name,
             Amount = rate.Amount,
             EffectiveDate = rate.EffectiveDate,
-            CancelDate = rate.NeverCancels ? null : rate.CancelDate
+            CancelDate = rate.NeverCancels ? null : rate.CancelDate,
         };
     }
 }

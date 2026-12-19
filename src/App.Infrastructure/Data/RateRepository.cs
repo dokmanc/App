@@ -1,11 +1,11 @@
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
-using Microsoft.Extensions.DependencyInjection;
-using Oracle.ManagedDataAccess.Client;
 using App.Application.Abstractions;
 using App.Application.Rates;
 using App.Domain;
+using Microsoft.Extensions.DependencyInjection;
+using Oracle.ManagedDataAccess.Client;
 
 namespace App.Infrastructure.Data;
 
@@ -16,6 +16,8 @@ public sealed class RateRepository : IRateRepository
 {
     // ORA-00001, raised by the primary key on (RATE_NAME, EFF_DT).
     private const int UniqueConstraintViolated = 1;
+
+    private const string GetCallRatesProcedure = "C39293.Rates.GetCallRates";
 
     private readonly IDbConnectionFactory connectionFactory;
 
@@ -39,13 +41,19 @@ public sealed class RateRepository : IRateRepository
         string? nameFilter,
         CancellationToken cancellationToken = default)
     {
-        string sql = GetFdsScript(SqlScripts.RateList);
-
+        // string sql = GetFdsScript(SqlScripts.RateList);
         await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
-        command.CommandText = sql;
-        command.AddParameter("nameFilter", nameFilter, DbType.String);
-     
+
+        // command.CommandText = sql;
+        // command.AddParameter("nameFilter", nameFilter, DbType.String);
+        command.CommandType = CommandType.StoredProcedure;
+        command.CommandText = GetCallRatesProcedure;
+
+        // command.AddParameter("RateFilter", nameFilter, DbType.String);
+        command.Parameters.Add(new OracleParameter("RateFilter", OracleDbType.Varchar2, nameFilter ?? (object)DBNull.Value, ParameterDirection.Input));
+        command.Parameters.Add(new OracleParameter("RatesCursor", OracleDbType.RefCursor, DBNull.Value, ParameterDirection.Output));
+
         await using DbDataReader reader = await command.ExecuteReaderAsync(
             "Query to get a list of Rates",
             cancellationToken);
@@ -125,7 +133,7 @@ public sealed class RateRepository : IRateRepository
             await using DbCommand command = connection.CreateCommand();
             command.CommandText = sql;
             AddRateParameters(command, rate);
-            command.AddParameter("updatedAt", version.ToTimestamp(), DbType.DateTime);
+            command.Parameters.Add(new OracleParameter("updatedAt", OracleDbType.TimeStamp, version.ToTimestamp(), ParameterDirection.Input));
 
             return await command.ExecuteNonQueryAsync(
                 "Execute SQL to Insert a Rate",
@@ -158,10 +166,10 @@ public sealed class RateRepository : IRateRepository
             await using DbCommand command = connection.CreateCommand();
             command.CommandText = sql;
             AddRateParameters(command, rate);
-            command.AddParameter("updatedAt", next.ToTimestamp(), DbType.DateTime);
-            command.AddParameter("originalName", originalKey.Name, DbType.String);
-            command.AddParameter("originalEffectiveDate", ToDateTime(originalKey.EffectiveDate), DbType.Date);
-            command.AddParameter("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
+            command.Parameters.Add(new OracleParameter("updatedAt", OracleDbType.TimeStamp, next.ToTimestamp(), ParameterDirection.Input));
+            command.Parameters.Add(new OracleParameter("originalName", OracleDbType.Varchar2, originalKey.Name, ParameterDirection.Input));
+            command.Parameters.Add(new OracleParameter("originalEffectiveDate", OracleDbType.Date, ToDateTime(originalKey.EffectiveDate), ParameterDirection.Input));
+            command.Parameters.Add(new OracleParameter("expectedUpdatedAt", OracleDbType.TimeStamp, expected.ToTimestamp(), ParameterDirection.Input));
 
             return await command.ExecuteNonQueryAsync(
                 "Execute SQL to Update a Rate",
@@ -189,7 +197,7 @@ public sealed class RateRepository : IRateRepository
         await using DbCommand command = connection.CreateCommand();
         command.CommandText = sql;
         AddKeyParameters(command, key);
-        command.AddParameter("expectedUpdatedAt", expected.ToTimestamp(), DbType.DateTime);
+        command.Parameters.Add(new OracleParameter("expectedUpdatedAt", OracleDbType.TimeStamp, expected.ToTimestamp(), ParameterDirection.Input));
 
         return await command.ExecuteNonQueryAsync(
             "Execute SQL to Delete a Rate",
@@ -203,16 +211,17 @@ public sealed class RateRepository : IRateRepository
     /// <returns>The value produced by this evaluation.</returns>
     private string GetFdsScript(string name) => this.sqlScriptReader.Read(DatabaseStores.Fds, name);
 
-    // DbType.Date keeps the date columns bound as Oracle DATE. Left to infer,
+    // OracleDbType.Date keeps the date columns bound as Oracle DATE. Left to infer,
     // a DateTime binds as TIMESTAMP, which makes Oracle convert the column and
     // gives up the index the midnight constraint earned.
+
     /// <summary>
     /// Adds the name and effective date of a rate key.
     /// </summary>
     private static void AddKeyParameters(DbCommand command, RateKey key)
     {
-        command.AddParameter("name", key.Name, DbType.String);
-        command.AddParameter("effectiveDate", ToDateTime(key.EffectiveDate), DbType.Date);
+        command.Parameters.Add(new OracleParameter("name", OracleDbType.Varchar2, key.Name, ParameterDirection.Input));
+        command.Parameters.Add(new OracleParameter("effectiveDate", OracleDbType.Date, ToDateTime(key.EffectiveDate), ParameterDirection.Input));
     }
 
     /// <summary>
@@ -220,10 +229,10 @@ public sealed class RateRepository : IRateRepository
     /// </summary>
     private static void AddRateParameters(DbCommand command, Rate rate)
     {
-        command.AddParameter("name", rate.Name, DbType.String);
-        command.AddParameter("amount", rate.Amount, DbType.Decimal);
-        command.AddParameter("effectiveDate", ToDateTime(rate.EffectiveDate), DbType.Date);
-        command.AddParameter("cancelDate", ToDateTime(rate.CancelDate), DbType.Date);
+        command.Parameters.Add(new OracleParameter("name", OracleDbType.Varchar2, rate.Name, ParameterDirection.Input));
+        command.Parameters.Add(new OracleParameter("amount", OracleDbType.Decimal, rate.Amount, ParameterDirection.Input));
+        command.Parameters.Add(new OracleParameter("effectiveDate", OracleDbType.Date, ToDateTime(rate.EffectiveDate), ParameterDirection.Input));
+        command.Parameters.Add(new OracleParameter("cancelDate", OracleDbType.Date, ToDateTime(rate.CancelDate), ParameterDirection.Input));
     }
 
     /// <summary>
@@ -236,7 +245,7 @@ public sealed class RateRepository : IRateRepository
             Amount = reader.Get<decimal>("Amount")!.Value,
             EffectiveDate = reader.Get<DateTime>("EffectiveDate"),
             CancelDate = reader.Get<DateTime>("CancelDate"),
-            UpdatedAt = reader.Get<DateTime>("UpdatedAt")
+            UpdatedAt = reader.Get<DateTime>("UpdatedAt"),
         };
 
     /// <summary>

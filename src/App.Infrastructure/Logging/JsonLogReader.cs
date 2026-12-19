@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using App.Application.Abstractions;
 using App.Application.Logging;
 using App.Application.Logging.Flatten;
+using Microsoft.Extensions.Options;
 
 namespace App.Infrastructure.Logging;
 
@@ -33,7 +33,7 @@ public sealed class JsonLogReader : ILogReader
         "ActionId",
         "ActionName",
         "RequestPath",
-        "State"
+        "State",
     };
 
     /// <summary>
@@ -100,7 +100,7 @@ public sealed class JsonLogReader : ILogReader
             FileMode.Open,
             FileAccess.Read,
             FileShare.ReadWrite);
-            
+
         using StreamReader reader = new(stream);
 
         while (true)
@@ -282,7 +282,7 @@ public sealed class JsonLogReader : ILogReader
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",
             JsonValueKind.Number or JsonValueKind.Object or JsonValueKind.Array => value.GetRawText(),
-            _ => null
+            _ => null,
         };
 
         return string.IsNullOrWhiteSpace(text) ? null : text;
