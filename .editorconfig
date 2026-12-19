@@ -4,6 +4,18 @@ root = true
 trim_trailing_whitespace = true
 
 [*.cs]
+# Do not suggest primary constructors.
+dotnet_diagnostic.IDE0290.severity = none
+
+# Prefer concrete types when possible.
+dotnet_diagnostic.CA1859.severity = warning
+
+# Prefer source-generated regular expressions.
+dotnet_diagnostic.SYSLIB1045.severity = warning
+
+# Order members by accessibility first, then by kind.
+stylecop.ordering.elementOrder = accessibility, kind, constant, static, readonly
+
 # SA1009: Allow alternate spacing around closing parentheses.
 dotnet_diagnostic.SA1009.severity = none
 

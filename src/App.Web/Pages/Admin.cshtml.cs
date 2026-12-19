@@ -17,14 +17,6 @@ namespace App.Web.Pages;
 /// </summary>
 public class AdminModel : PageModel
 {
-    private readonly LoggingLevelSwitch levelSwitch;
-
-    private readonly BuildInfo buildInfo;
-
-    private readonly IHealthService healthService;
-
-    private readonly ISplunkHealthCheck splunkHealthCheck;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="AdminModel"/> class.
     /// </summary>
@@ -189,6 +181,14 @@ public class AdminModel : PageModel
         this.StatusMessage = "Logged an Error event with an exception.";
         return RedirectToPage();
     }
+
+    private readonly LoggingLevelSwitch levelSwitch;
+
+    private readonly BuildInfo buildInfo;
+
+    private readonly IHealthService healthService;
+
+    private readonly ISplunkHealthCheck splunkHealthCheck;
 
     /// <summary>
     /// Loads database and Splunk health for the control panel.

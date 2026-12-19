@@ -13,8 +13,6 @@ internal static class LogCorrelation
     /// </summary>
     public const string SessionCookieName = ".App.SessionId";
 
-    private static readonly TimeSpan sessionLifetime = TimeSpan.FromDays(31);
-
     /// <summary>
     /// Adds correlation identifiers to each request scope and logging context.
     /// </summary>
@@ -33,6 +31,8 @@ internal static class LogCorrelation
             }
         });
     }
+
+    private static readonly TimeSpan sessionLifetime = TimeSpan.FromDays(31);
 
     /// <summary>
     /// Ensures a stable session identifier exists for the current request.

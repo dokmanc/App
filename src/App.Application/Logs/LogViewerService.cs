@@ -9,8 +9,6 @@ namespace App.Application.Logs;
 /// </summary>
 public sealed class LogViewerService : ILogViewerService
 {
-    private readonly ILogReader logReader;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="LogViewerService"/> class.
     /// </summary>
@@ -116,6 +114,8 @@ public sealed class LogViewerService : ILogViewerService
             .OrderByDescending(entry => entry.Timestamp)
             .ToList();
     }
+
+    private readonly ILogReader logReader;
 
     /// <summary>
     /// Evaluates whether an entry contains the requested free-text term.

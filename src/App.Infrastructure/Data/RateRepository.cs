@@ -12,30 +12,12 @@ namespace App.Infrastructure.Data;
 /// <summary>
 /// Persists and queries rate data using SQL scripts, including concurrency-aware update and delete behavior.
 /// </summary>
-public sealed class RateRepository : IRateRepository
+/// <param name="connectionFactory">The connection factory supplied to the operation.</param>
+/// <param name="sqlScriptReader">The sql script reader supplied to the operation.</param>
+public sealed class RateRepository(
+    [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory,
+    ISqlScriptReader sqlScriptReader) : IRateRepository // {NOTE} unfiled/mdU7c618iDv1uSYJCHTXon.md {EDIT} {DELETE}
 {
-    // ORA-00001, raised by the primary key on (RATE_NAME, EFF_DT).
-    private const int UniqueConstraintViolated = 1;
-
-    private const string GetCallRatesProcedure = "C39293.Rates.GetCallRates";
-
-    private readonly IDbConnectionFactory connectionFactory;
-
-    private readonly ISqlScriptReader sqlScriptReader;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="RateRepository"/> class.
-    /// </summary>
-    /// <param name="connectionFactory">The connection factory supplied to the operation.</param>
-    /// <param name="sqlScriptReader">The sql script reader supplied to the operation.</param>
-    public RateRepository(
-        [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory,
-        ISqlScriptReader sqlScriptReader) // {NOTE} unfiled/mdU7c618iDv1uSYJCHTXon.md {EDIT} {DELETE}
-    {
-        this.connectionFactory = connectionFactory;
-        this.sqlScriptReader = sqlScriptReader;
-    }
-
     /// <summary>
     /// Lists rate snapshots for the configured store and optional filter.
     /// </summary>
@@ -47,7 +29,7 @@ public sealed class RateRepository : IRateRepository
         CancellationToken cancellationToken = default)
     {
         // string sql = GetFdsScript(SqlScripts.RateList);
-        await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
 
         // command.CommandText = sql;
@@ -85,7 +67,7 @@ public sealed class RateRepository : IRateRepository
     {
         string sql = GetFdsScript(SqlScripts.RateFind);
 
-        await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
         command.CommandText = sql;
         AddKeyParameters(command, key);
@@ -112,7 +94,7 @@ public sealed class RateRepository : IRateRepository
     {
         string sql = GetFdsScript(SqlScripts.RateCount);
 
-        await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
         command.CommandText = sql;
         AddKeyParameters(command, key);
@@ -138,7 +120,7 @@ public sealed class RateRepository : IRateRepository
     {
         string sql = GetFdsScript(SqlScripts.RateInsert);
 
-        await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         try
         {
@@ -177,7 +159,7 @@ public sealed class RateRepository : IRateRepository
         // only while it still holds the version the form was loaded with.
         string sql = GetFdsScript(SqlScripts.RateUpdate);
 
-        await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
 
         try
         {
@@ -215,7 +197,7 @@ public sealed class RateRepository : IRateRepository
         // still holds the version the confirmation was built from.
         string sql = GetFdsScript(SqlScripts.RateDelete);
 
-        await using DbConnection connection = await this.connectionFactory.OpenConnectionAsync(cancellationToken);
+        await using DbConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
         command.CommandText = sql;
         AddKeyParameters(command, key);
@@ -225,6 +207,11 @@ public sealed class RateRepository : IRateRepository
             "Execute SQL to Delete a Rate",
             cancellationToken);
     }
+
+    // ORA-00001, raised by the primary key on (RATE_NAME, EFF_DT).
+    private const int UniqueConstraintViolated = 1;
+
+    private const string GetCallRatesProcedure = "C39293.Rates.GetCallRates";
 
     // OracleDbType.Date keeps the date columns bound as Oracle DATE. Left to infer,
     // a DateTime binds as TIMESTAMP, which makes Oracle convert the column and
@@ -275,5 +262,5 @@ public sealed class RateRepository : IRateRepository
     /// </summary>
     /// <param name="name">Name of the item.</param>
     /// <returns>The value produced by this evaluation.</returns>
-    private string GetFdsScript(string name) => this.sqlScriptReader.Read(DatabaseStores.Fds, name);
+    private string GetFdsScript(string name) => sqlScriptReader.Read(DatabaseStores.Fds, name);
 }

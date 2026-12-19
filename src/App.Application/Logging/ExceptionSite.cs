@@ -8,11 +8,8 @@ namespace App.Application.Logging;
 /// Reads the throw site from an exception stack so a log entry can link to the
 /// same file and line the SQL traces use.
 /// </summary>
-public static class ExceptionSite
+public static partial class ExceptionSite
 {
-    private static readonly Regex asyncStateMachineMethod =
-        new("^<(.+)>d__", RegexOptions.Compiled);                                               // {NOTE} unfiled/976GqpZLQb9HW9jkU2WaTb.md {EDIT} {DELETE}
-
     /// <summary>
     /// Reads the throw site from <paramref name="exception"/> into
     /// <paramref name="methodName"/>, <paramref name="file"/>, and <paramref name="line"/>,
@@ -91,6 +88,10 @@ public static class ExceptionSite
         return line > 0;
     }
 
+    // {NOTE} unfiled/976GqpZLQb9HW9jkU2WaTb.md {EDIT} {DELETE}
+    [GeneratedRegex("^<(.+)>d__")]
+    private static partial Regex AsyncStateMachineMethod();
+
     /// <summary>
     /// Evaluates whether <paramref name="fullPath"/> contains the case-insensitive string "\src\".
     /// </summary>
@@ -117,7 +118,7 @@ public static class ExceptionSite
 
             if (declaringType is not null)
             {
-                Match match = asyncStateMachineMethod.Match(declaringType.Name);
+                Match match = AsyncStateMachineMethod().Match(declaringType.Name);
 
                 if (match.Success)
                 {

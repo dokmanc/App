@@ -9,9 +9,6 @@ namespace App.Web.Logging;
 /// </summary>
 internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
 {
-    private readonly JsonFormatter inner = new(renderMessage: true);
-    private readonly HashSet<string> excludedPropertyNames;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ExcludingLogPropertiesJsonFormatter"/> class.
     /// </summary>
@@ -57,6 +54,9 @@ internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
 
         this.inner.Format(sanitizedEvent, output);
     }
+
+    private readonly JsonFormatter inner = new(renderMessage: true);
+    private readonly HashSet<string> excludedPropertyNames;
 
     /// <summary>
     /// Evaluates whether excluded property.

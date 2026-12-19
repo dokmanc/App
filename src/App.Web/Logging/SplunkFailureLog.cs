@@ -12,26 +12,6 @@ namespace App.Web.Logging;
 /// </summary>
 internal static class SplunkFailureLog
 {
-    private static readonly TimeSpan repeatWindow = TimeSpan.FromMinutes(1);
-
-    private static readonly Lock gate = new();
-
-    private static readonly ITextFormatter formatter = new ExcludingLogPropertiesJsonFormatter([]);
-
-    private static readonly MessageTemplate template = new MessageTemplateParser().Parse("Splunk event collector failed: {FailureDetail}");
-
-    private static readonly Listener failureListener = new();
-
-    private static LogFileRoller? roller;
-
-    private static string? directory;
-
-    private static string? lastDetail;
-
-    private static DateTime lastWrittenUtc;
-
-    private static int writing;
-
     /// <summary>
     /// Gets the sink listener used by this component.
     /// </summary>
@@ -126,6 +106,26 @@ internal static class SplunkFailureLog
             Interlocked.Exchange(ref writing, 0);
         }
     }
+
+    private static readonly TimeSpan repeatWindow = TimeSpan.FromMinutes(1);
+
+    private static readonly Lock gate = new();
+
+    private static readonly ExcludingLogPropertiesJsonFormatter formatter = new([]);
+
+    private static readonly MessageTemplate template = new MessageTemplateParser().Parse("Splunk event collector failed: {FailureDetail}");
+
+    private static readonly Listener failureListener = new();
+
+    private static LogFileRoller? roller;
+
+    private static string? directory;
+
+    private static string? lastDetail;
+
+    private static DateTime lastWrittenUtc;
+
+    private static int writing;
 
     /// <summary>
     /// Writes a diagnostic warning through Serilog self-log when fallback logging fails.

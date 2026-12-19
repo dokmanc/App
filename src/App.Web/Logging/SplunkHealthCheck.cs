@@ -15,12 +15,6 @@ public sealed class SplunkHealthCheck : ISplunkHealthCheck
     /// </summary>
     public const string HttpClientName = "SplunkHealth";
 
-    private const int HealthyCode = 17;
-    private const int DisabledCode = 18;
-
-    private readonly SplunkOptions options;
-    private readonly HttpClient httpClient;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="SplunkHealthCheck"/> class.
     /// </summary>
@@ -122,6 +116,12 @@ public sealed class SplunkHealthCheck : ISplunkHealthCheck
 
         return new SplunkHealth(SplunkHealthStatus.Error, checkedAt, $"HEC returned HTTP {(int)statusCode}.");
     }
+
+    private const int HealthyCode = 17;
+    private const int DisabledCode = 18;
+
+    private readonly SplunkOptions options;
+    private readonly HttpClient httpClient;
 
     /// <summary>
     /// Reads the <c>code</c> and <c>text</c> fields from a collector health body.

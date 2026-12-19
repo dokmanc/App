@@ -12,9 +12,6 @@ namespace App.Infrastructure.Data;
 /// </summary>
 public sealed class HealthRepository : IHealthRepository
 {
-    private readonly IReadOnlyList<IDbConnectionFactory> factories;
-    private readonly ISqlScriptReader sqlScriptReader;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="HealthRepository"/> class.
     /// </summary>
@@ -43,6 +40,9 @@ public sealed class HealthRepository : IHealthRepository
 
         return await Task.WhenAll(checks);
     }
+
+    private readonly IReadOnlyList<IDbConnectionFactory> factories;
+    private readonly ISqlScriptReader sqlScriptReader;
 
     /// <summary>
     /// Runs the health probe for a single database connection.

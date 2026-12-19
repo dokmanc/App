@@ -10,9 +10,6 @@ namespace App.Domain;
 /// <param name="Ticks">The ticks supplied to the operation.</param>
 public readonly record struct RateVersion(long Ticks)
 {
-    /// <summary>UPD_TS holds microseconds, so a stamp is rounded down to match.</summary>
-    private const long TicksPerMicrosecond = 10;
-
     /// <summary>Gets no version, which is the state of a rate that is not stored yet.</summary>
     public static RateVersion None => default;
 
@@ -58,4 +55,7 @@ public readonly record struct RateVersion(long Ticks)
     /// <summary>Opaque token for a hidden form field: exact, and free of date formatting.</summary>
     /// <returns>The result of to token.</returns>
     public string ToToken() => this.Ticks.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>UPD_TS holds microseconds, so a stamp is rounded down to match.</summary>
+    private const long TicksPerMicrosecond = 10;
 }

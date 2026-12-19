@@ -10,9 +10,6 @@ namespace App.Application.Health;
 /// </summary>
 public sealed class HealthService : IHealthService
 {
-    private readonly IHealthRepository repository;
-    private readonly ILogger<HealthService> logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="HealthService"/> class.
     /// </summary>
@@ -51,4 +48,7 @@ public sealed class HealthService : IHealthService
             ];
         }
     }
+
+    private readonly IHealthRepository repository;
+    private readonly ILogger<HealthService> logger;
 }

@@ -11,8 +11,6 @@ namespace App.Web.Pages;
 [IgnoreAntiforgeryToken]
 public class ErrorModel : PageModel
 {
-    private readonly ILogger<ErrorModel> logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ErrorModel"/> class.
     /// </summary>
@@ -40,4 +38,6 @@ public class ErrorModel : PageModel
         RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
         this.logger.LogError("Unhandled request error. RequestId: {RequestId}", RequestId);
     }
+
+    private readonly ILogger<ErrorModel> logger;
 }

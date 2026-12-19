@@ -7,7 +7,7 @@ namespace App.Tests.Logging;
 /// <summary>
 /// Tests operation timer behavior.
 /// </summary>
-public class OperationTimerTests
+public partial class OperationTimerTests
 {
     /// <summary>
     /// Verifies that <c>Stop</c> logs the start and the stop with the same timer.
@@ -149,11 +149,17 @@ public class OperationTimerTests
         Thread.Sleep(50);
         timer.Stop();
 
-        Match match = Regex.Match(logger.Formatted!, @"finished in (\d+) ms\.");
+        Match match = FinishedDuration().Match(logger.Formatted!);
 
         Assert.True(match.Success);
         Assert.True(long.Parse(match.Groups[1].Value) >= 15);
     }
+
+    [GeneratedRegex(@"finished in (\d+) ms\.")]
+    private static partial Regex FinishedDuration();
+
+    [GeneratedRegex("Timer with ID ([0-9a-f]{8})")]
+    private static partial Regex TimerIdPattern();
 
     private static async Task TimeFromAsync(ILogger logger)
     {
@@ -165,7 +171,7 @@ public class OperationTimerTests
 
     private static string TimerId(string message)
     {
-        Match match = Regex.Match(message, "Timer with ID ([0-9a-f]{8})");
+        Match match = TimerIdPattern().Match(message);
         return match.Groups[1].Value;
     }
 

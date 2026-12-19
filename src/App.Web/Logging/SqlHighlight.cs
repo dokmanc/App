@@ -10,23 +10,8 @@ namespace App.Web.Logging;
 /// bind parameters, and numbers only — no highlighter library.
 /// Search matches from <see cref="SearchHighlight"/> are marked inside each fragment.
 /// </summary>
-public static class SqlHighlight
+public static partial class SqlHighlight
 {
-    private static readonly Regex tokens = new(
-        """
-        (?<comment>--[^\n]*|/\*[\s\S]*?\*/)
-        |(?<string>'(?:''|[^'])*')
-        |(?<param>[:@][A-Za-z_][A-Za-z0-9_]*)
-        |(?<number>\b\d+(?:\.\d+)?\b)
-        |(?<keyword>\b(?:
-            SELECT|INSERT|UPDATE|DELETE|FROM|WHERE|AND|OR|NOT|NULL|IS|IN|LIKE|AS|SET|
-            JOIN|INNER|LEFT|RIGHT|OUTER|ON|ORDER|BY|GROUP|HAVING|DESC|ASC|UNION|ALL|
-            DISTINCT|INTO|VALUES|CASE|WHEN|THEN|ELSE|END|EXISTS|BETWEEN|UPPER|LOWER|
-            NVL|COALESCE|CAST|COUNT|SUM|MIN|MAX|DUAL
-        )\b)
-        """,
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace | RegexOptions.Compiled);
-
     /// <summary>
     /// Colors SQL tokens and wraps each occurrence of <paramref name="term"/> the same way
     /// <see cref="SearchHighlight.Format(string?, string?)"/> does.
@@ -50,7 +35,7 @@ public static class SqlHighlight
         StringBuilder builder = new(sql.Length + 64);
         int last = 0;
 
-        foreach (Match match in tokens.Matches(sql))
+        foreach (Match match in Tokens().Matches(sql))
         {
             if (match.Index > last)
             {
@@ -83,6 +68,22 @@ public static class SqlHighlight
 
         return new HtmlString(builder.ToString());
     }
+
+    [GeneratedRegex(
+        """
+        (?<comment>--[^\n]*|/\*[\s\S]*?\*/)
+        |(?<string>'(?:''|[^'])*')
+        |(?<param>[:@][A-Za-z_][A-Za-z0-9_]*)
+        |(?<number>\b\d+(?:\.\d+)?\b)
+        |(?<keyword>\b(?:
+            SELECT|INSERT|UPDATE|DELETE|FROM|WHERE|AND|OR|NOT|NULL|IS|IN|LIKE|AS|SET|
+            JOIN|INNER|LEFT|RIGHT|OUTER|ON|ORDER|BY|GROUP|HAVING|DESC|ASC|UNION|ALL|
+            DISTINCT|INTO|VALUES|CASE|WHEN|THEN|ELSE|END|EXISTS|BETWEEN|UPPER|LOWER|
+            NVL|COALESCE|CAST|COUNT|SUM|MIN|MAX|DUAL
+        )\b)
+        """,
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.IgnorePatternWhitespace)]
+    private static partial Regex Tokens();
 
     /// <summary>
     /// Appends <paramref name="text"/> after <see cref="SearchHighlight"/> encoding and marking.

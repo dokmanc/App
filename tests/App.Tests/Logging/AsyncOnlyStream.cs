@@ -5,8 +5,6 @@ namespace App.Tests.Logging;
 /// </summary>
 internal sealed class AsyncOnlyStream : Stream
 {
-    private readonly MemoryStream inner = new();
-
     /// <summary>
     /// Gets a value indicating whether this value can read.
     /// </summary>
@@ -79,4 +77,6 @@ internal sealed class AsyncOnlyStream : Stream
         this.inner.Write(buffer, offset, count);
         return Task.CompletedTask;
     }
+
+    private readonly MemoryStream inner = new();
 }

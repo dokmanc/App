@@ -15,25 +15,8 @@ namespace App.Infrastructure.Data;
 /// <summary>
 /// Wraps database commands to enrich command execution with structured timing and parameter-safe SQL logging.
 /// </summary>
-internal sealed class LoggingDbCommand : DbCommand
+internal sealed partial class LoggingDbCommand : DbCommand
 {
-    // Match async state-machine method names: start at "<", capture the method name,
-    // then require ">d__"; for example, "<ExecuteAsync>d__5" captures "ExecuteAsync".
-    private static readonly Regex asyncStateMachineMethod =
-        new(@"^<(.+)>d__", RegexOptions.Compiled);
-
-    private readonly DbCommand dbCommand;
-
-    private readonly LoggingDbConnection owner;
-
-    private readonly ILogger logger;
-
-    private string? description;
-
-    private HashSet<string>? redacted;
-
-    private CallerInfo? caller;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
     /// </summary>
@@ -91,29 +74,6 @@ internal sealed class LoggingDbCommand : DbCommand
     {
         get => this.dbCommand.UpdatedRowSource;
         set => this.dbCommand.UpdatedRowSource = value;
-    }
-
-    /// <summary>
-    /// Gets or sets the db connection.
-    /// </summary>
-    protected override DbConnection? DbConnection
-    {
-        get => this.dbCommand.Connection;
-        set => this.dbCommand.Connection = value is LoggingDbConnection logging ? logging.DbConnection : value;
-    }
-
-    /// <summary>
-    /// Gets the db parameter collection used by this component.
-    /// </summary>
-    protected override DbParameterCollection DbParameterCollection => this.dbCommand.Parameters;
-
-    /// <summary>
-    /// Gets or sets the db transaction.
-    /// </summary>
-    protected override DbTransaction? DbTransaction
-    {
-        get => this.dbCommand.Transaction;
-        set => this.dbCommand.Transaction = value;
     }
 
     /// <summary>
@@ -191,6 +151,29 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
+    /// Gets or sets the db connection.
+    /// </summary>
+    protected override DbConnection? DbConnection
+    {
+        get => this.dbCommand.Connection;
+        set => this.dbCommand.Connection = value is LoggingDbConnection logging ? logging.DbConnection : value;
+    }
+
+    /// <summary>
+    /// Gets the db parameter collection used by this component.
+    /// </summary>
+    protected override DbParameterCollection DbParameterCollection => this.dbCommand.Parameters;
+
+    /// <summary>
+    /// Gets or sets the db transaction.
+    /// </summary>
+    protected override DbTransaction? DbTransaction
+    {
+        get => this.dbCommand.Transaction;
+        set => this.dbCommand.Transaction = value;
+    }
+
+    /// <summary>
     /// Executes a reader command and records SQL timing metadata when trace logging is enabled.
     /// </summary>
     /// <param name="behavior">Reader behavior flags that control buffering and result semantics.</param>
@@ -228,6 +211,23 @@ internal sealed class LoggingDbCommand : DbCommand
 
         base.Dispose(disposing);
     }
+
+    private readonly DbCommand dbCommand;
+
+    private readonly LoggingDbConnection owner;
+
+    private readonly ILogger logger;
+
+    private string? description;
+
+    private HashSet<string>? redacted;
+
+    private CallerInfo? caller;
+
+    // Match async state-machine method names: start at "<", capture the method name,
+    // then require ">d__"; for example, "<ExecuteAsync>d__5" captures "ExecuteAsync".
+    [GeneratedRegex(@"^<(.+)>d__")]
+    private static partial Regex AsyncStateMachineMethod();
 
     /// <summary>
     /// Walks past the logging wrappers to the repository execute call.
@@ -321,7 +321,7 @@ internal sealed class LoggingDbCommand : DbCommand
 
             if (declaringType is not null)
             {
-                Match match = asyncStateMachineMethod.Match(declaringType.Name);
+                Match match = AsyncStateMachineMethod().Match(declaringType.Name);
 
                 if (match.Success)
                 {
@@ -492,7 +492,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// </summary>
     /// <param name="parameter">The parameter supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
-    private object? JsonValue(IDataParameter parameter)
+    private object? JsonValue(DbParameter parameter)
     {
         if (parameter.Value is null or DBNull)
         {

@@ -9,12 +9,6 @@ namespace App.Infrastructure.Data;
 /// </summary>
 public sealed class OracleConnectionFactory : IDbConnectionFactory
 {
-    private readonly string storeName;
-
-    private readonly string? connectionString;
-
-    private readonly ILoggerFactory loggerFactory;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="OracleConnectionFactory"/> class.
     /// </summary>
@@ -71,4 +65,10 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
         await loggingDbConnection.OpenAsync(cancellationToken);
         return loggingDbConnection;
     }
+
+    private readonly string storeName;
+
+    private readonly string? connectionString;
+
+    private readonly ILoggerFactory loggerFactory;
 }

@@ -12,30 +12,6 @@ namespace App.Infrastructure.Logging;
 /// </summary>
 public sealed class JsonLogReader : ILogReader
 {
-    private static readonly HashSet<string> claimedProperties = new(StringComparer.Ordinal)
-    {
-        "SourceContext",
-        "Commit",
-        "Database",
-        "Sql",
-        "ElapsedSeconds",
-        "Parameters",
-        "CallerMethod",
-        "CallerFile",
-        "CallerLine",
-        "SessionId",
-        "ConnectionId",
-        "RequestId",
-        "TraceId",
-        "SpanId",
-        "ActionId",
-        "ActionName",
-        "RequestPath",
-        "State",
-    };
-
-    private readonly LogFileOptions options;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonLogReader"/> class.
     /// </summary>
@@ -147,6 +123,30 @@ public sealed class JsonLogReader : ILogReader
         return entries;
     }
 
+    private static readonly HashSet<string> claimedProperties = new(StringComparer.Ordinal)
+    {
+        "SourceContext",
+        "Commit",
+        "Database",
+        "Sql",
+        "ElapsedSeconds",
+        "Parameters",
+        "CallerMethod",
+        "CallerFile",
+        "CallerLine",
+        "SessionId",
+        "ConnectionId",
+        "RequestId",
+        "TraceId",
+        "SpanId",
+        "ActionId",
+        "ActionName",
+        "RequestPath",
+        "State",
+    };
+
+    private readonly LogFileOptions options;
+
     /// <summary>
     /// Attempts to map and reports success without throwing for expected miss paths.
     /// </summary>
@@ -215,7 +215,7 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Copies Serilog properties the page does not name into a short-name dictionary.
     /// </summary>
-    private static IReadOnlyDictionary<string, string> ReadExtras(JsonElement properties)
+    private static SortedDictionary<string, string> ReadExtras(JsonElement properties)
     {
         SortedDictionary<string, string> extras = new(StringComparer.Ordinal);
 

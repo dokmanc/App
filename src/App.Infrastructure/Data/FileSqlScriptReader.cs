@@ -7,18 +7,8 @@ namespace App.Infrastructure.Data;
 /// <summary>
 /// Loads SQL scripts from disk with filename validation and in-memory caching to avoid repeated file reads.
 /// </summary>
-public sealed class FileSqlScriptReader : ISqlScriptReader
+public sealed partial class FileSqlScriptReader : ISqlScriptReader
 {
-    /// <summary>
-    /// Matches names composed only of ASCII letters, digits, underscores (_), and hyphens (-).
-    /// </summary>
-    /// <remarks>Uses start and end anchors to require the entire input to match and applies culture-invariant
-    /// comparison behavior.</remarks>
-    private static readonly Regex namePattern = new("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant);
-
-    private readonly SqlFileOptions sqlFileOptions;
-    private readonly ConcurrentDictionary<string, CachedScript> cache = new(StringComparer.OrdinalIgnoreCase);
-
     /// <summary>
     /// Initializes a new instance of the <see cref="FileSqlScriptReader"/> class.
     /// </summary>
@@ -31,7 +21,7 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
     /// <inheritdoc />
     public string Read(string storeName, string scriptName)
     {
-        if (!namePattern.IsMatch(storeName) || !TryGetScriptSegments(scriptName, out string[] segments))
+        if (!NamePattern().IsMatch(storeName) || !TryGetScriptSegments(scriptName, out string[] segments))
         {
             throw new InvalidOperationException(
                 $"SQL script '{storeName}/{scriptName}' is not a valid store or file name.");
@@ -66,6 +56,17 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
         return text;
     }
 
+    private readonly SqlFileOptions sqlFileOptions;
+    private readonly ConcurrentDictionary<string, CachedScript> cache = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Matches names composed only of ASCII letters, digits, underscores (_), and hyphens (-).
+    /// </summary>
+    /// <remarks>Uses start and end anchors to require the entire input to match and applies culture-invariant
+    /// comparison behavior.</remarks>
+    [GeneratedRegex("^[A-Za-z0-9_-]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex NamePattern();
+
     /// <summary>
     /// Splits a script path into folder segments. Each segment must be a single file or folder name.
     /// </summary>
@@ -75,7 +76,7 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
 
         foreach (string segment in segments)
         {
-            if (!namePattern.IsMatch(segment))
+            if (!NamePattern().IsMatch(segment))
             {
                 return false;
             }

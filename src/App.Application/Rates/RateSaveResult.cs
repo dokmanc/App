@@ -8,19 +8,6 @@ namespace App.Application.Rates;
 public sealed record RateSaveResult
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="RateSaveResult"/> class.
-    /// </summary>
-    private RateSaveResult(
-        RateSaveStatus status,
-        IReadOnlyList<RateRuleViolation> violations,
-        string? error)
-    {
-        this.Status = status;
-        this.Violations = violations;
-        this.Error = error;
-    }
-
-    /// <summary>
     /// Gets the success used by this component.
     /// </summary>
     public static RateSaveResult Success { get; } = new(RateSaveStatus.Success, [], null);
@@ -84,4 +71,17 @@ public sealed record RateSaveResult
     /// <returns>The value produced by this evaluation.</returns>
     public static RateSaveResult Failed(string error) =>
         new(RateSaveStatus.Failed, [], error);
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RateSaveResult"/> class.
+    /// </summary>
+    private RateSaveResult(
+        RateSaveStatus status,
+        IReadOnlyList<RateRuleViolation> violations,
+        string? error)
+    {
+        this.Status = status;
+        this.Violations = violations;
+        this.Error = error;
+    }
 }

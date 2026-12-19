@@ -12,10 +12,6 @@ namespace App.Web.Pages.Rates;
 /// </summary>
 public class IndexModel : PageModel
 {
-    private readonly IRateService rateService;
-
-    private readonly ILogger<IndexModel> logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="IndexModel"/> class.
     /// </summary>
@@ -260,11 +256,15 @@ public class IndexModel : PageModel
         return RedirectToList();
     }
 
+    private readonly IRateService rateService;
+
+    private readonly ILogger<IndexModel> logger;
+
     /// <summary>
     /// Redirects back to the rate list while preserving current query state.
     /// </summary>
     /// <returns>The value produced by this evaluation.</returns>
-    private IActionResult RedirectToList() =>
+    private RedirectToPageResult RedirectToList() =>
         RedirectToPage("./Index", new { search = this.Search, scroll = this.Scroll });
 
     /// <summary>

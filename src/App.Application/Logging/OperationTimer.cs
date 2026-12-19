@@ -10,16 +10,6 @@ namespace App.Application.Logging;
 /// </summary>
 public sealed class OperationTimer : IDisposable
 {
-    private readonly ILogger logger;
-
-    private readonly string message;
-
-    private readonly string timerId;
-
-    private readonly Stopwatch stopwatch;
-
-    private bool completed;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="OperationTimer"/> class.
     /// It starts timing <paramref name="message"/> and writes the start entry.
@@ -75,6 +65,16 @@ public sealed class OperationTimer : IDisposable
     {
         this.Complete(leftScope: true, new StackFrame(1, true));
     }
+
+    private readonly ILogger logger;
+
+    private readonly string message;
+
+    private readonly string timerId;
+
+    private readonly Stopwatch stopwatch;
+
+    private bool completed;
 
     /// <summary>
     /// Writes the stop entry once, using the caller frame captured at the end of the timer.

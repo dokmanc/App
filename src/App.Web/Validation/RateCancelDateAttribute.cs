@@ -12,8 +12,6 @@ namespace App.Web.Validation;
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelValidator
 {
-    private const string Rule = "data-val-ratecancel";
-
     /// <summary>
     /// Initializes a new instance of the <see cref="RateCancelDateAttribute"/> class.
     /// </summary>
@@ -80,6 +78,8 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
 
         return ValidationResult.Success;
     }
+
+    private const string Rule = "data-val-ratecancel";
 
     /// <summary>
     /// Resolves the current local calendar date using the provided <see cref="TimeProvider"/> when available.

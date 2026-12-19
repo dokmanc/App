@@ -7,10 +7,6 @@ namespace App.Tests.Health;
 /// </summary>
 internal sealed class RecordingHandler : HttpMessageHandler
 {
-    private readonly Func<HttpRequestMessage, HttpResponseMessage>? respond;
-
-    private readonly Exception? failure;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="RecordingHandler"/> class.
     /// </summary>
@@ -53,4 +49,8 @@ internal sealed class RecordingHandler : HttpMessageHandler
         HttpResponseMessage response = this.respond?.Invoke(request) ?? new HttpResponseMessage(HttpStatusCode.OK);
         return Task.FromResult(response);
     }
+
+    private readonly Func<HttpRequestMessage, HttpResponseMessage>? respond;
+
+    private readonly Exception? failure;
 }

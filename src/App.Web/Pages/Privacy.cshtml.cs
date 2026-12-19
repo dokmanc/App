@@ -7,8 +7,6 @@ namespace App.Web.Pages;
 /// </summary>
 public class PrivacyModel : PageModel
 {
-    private readonly ILogger<PrivacyModel> logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="PrivacyModel"/> class.
     /// </summary>
@@ -40,4 +38,6 @@ public class PrivacyModel : PageModel
             this.logger.LogError(e, "An error occurred while processing the request.");
         }
     }
+
+    private readonly ILogger<PrivacyModel> logger;
 }

@@ -8,13 +8,6 @@ namespace App.Infrastructure.Logging;
 /// </summary>
 public sealed class LogFileRoller
 {
-    private readonly string directory;
-    private readonly long maxFileBytes;
-    private readonly long maxFolderBytes;
-    private readonly ILogger logger;
-    private readonly Lock gate = new();
-    private string? currentFileName;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="LogFileRoller"/> class.
     /// </summary>
@@ -59,6 +52,13 @@ public sealed class LogFileRoller
             return this.currentFileName;
         }
     }
+
+    private readonly string directory;
+    private readonly long maxFileBytes;
+    private readonly long maxFolderBytes;
+    private readonly ILogger logger;
+    private readonly Lock gate = new();
+    private string? currentFileName;
 
     /// <summary>
     /// Finds the most recent log file that can be resumed/is under the maximum file size. Returns null if none is

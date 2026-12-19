@@ -13,10 +13,6 @@ namespace App.Web.Pages.Rates;
 /// </summary>
 public class EditModel : PageModel
 {
-    private readonly IRateService rateService;
-
-    private readonly ILogger<EditModel> logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="EditModel"/> class.
     /// </summary>
@@ -152,10 +148,14 @@ public class EditModel : PageModel
         return Redirect(this.SafeReturnUrl);
     }
 
+    private readonly IRateService rateService;
+
+    private readonly ILogger<EditModel> logger;
+
     /// <summary>
     /// Shows the rate form again with the posted values and any errors.
     /// </summary>
-    private IActionResult Redisplay()
+    private PageResult Redisplay()
     {
         using OperationTimer timer = new(this.logger, "Re-displaying the rate screen");
 

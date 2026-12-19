@@ -21,18 +21,6 @@ public class LogsModel : PageModel
     /// </summary>
     public const string ExtraPropertyPrefix = "extra.";
 
-    private readonly ILogViewerService logViewerService;
-
-    private readonly string? repositoryRoot;
-
-    private readonly string logDirectory;
-
-    private readonly long maxFolderKb;
-
-    private readonly long maxFileKb;
-
-    private readonly List<KeyValuePair<string, string>> extraProperties = [];
-
     /// <summary>
     /// Initializes a new instance of the <see cref="LogsModel"/> class.
     /// </summary>
@@ -351,6 +339,18 @@ public class LogsModel : PageModel
 
         return url;
     }
+
+    private readonly ILogViewerService logViewerService;
+
+    private readonly string? repositoryRoot;
+
+    private readonly string logDirectory;
+
+    private readonly long maxFolderKb;
+
+    private readonly long maxFileKb;
+
+    private readonly List<KeyValuePair<string, string>> extraProperties = [];
 
     /// <summary>
     /// Returns the standardized absolute form of an http or https URL, or null when the value is blank or not an http(s) URL.

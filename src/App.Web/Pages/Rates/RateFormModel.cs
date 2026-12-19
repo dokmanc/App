@@ -10,10 +10,6 @@ namespace App.Web.Pages.Rates;
 /// </summary>
 public sealed class RateFormModel : IValidatableObject
 {
-    // RATE_AMT is DECIMAL(19, 2), leaving 17 digits ahead of the decimal point.
-    private const string MinAmount = "-99999999999999999.99";
-    private const string MaxAmount = "99999999999999999.99";
-
     /// <summary>Gets or sets key of the row being edited. Empty for a new rate.</summary>
     public string? OriginalName { get; set; }
 
@@ -156,4 +152,9 @@ public sealed class RateFormModel : IValidatableObject
         this.Amount ?? 0m,
         this.EffectiveDate ?? default,
         this.CancelDate ?? RateRules.NeverCancels);
+
+    // RATE_AMT is DECIMAL(19, 2), leaving 17 digits ahead of the decimal point.
+    private const string MinAmount = "-99999999999999999.99";
+
+    private const string MaxAmount = "99999999999999999.99";
 }

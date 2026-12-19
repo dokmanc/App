@@ -9,29 +9,6 @@ namespace App.Application.Rates;
 /// </summary>
 public sealed class RateService : IRateService
 {
-    // Unexpected failures are logged in full; the caller gets a message that
-    // does not carry database or driver detail to the browser.
-    private const string LoadFailed = "See the Logs page for details.";
-    private const string SaveFailed = "The rate could not be saved. See the Logs page for details.";
-    private const string DeleteFailed = "The rate could not be deleted. See the Logs page for details.";
-
-    private const string UpdateConflictMessage =
-        "This rate was changed by someone else since you opened it. " +
-        "Your changes were not saved.";
-
-    private const string UpdateMissingMessage =
-        "This rate no longer exists. Refresh the page to see the current list.";
-
-    private const string DeleteConflictMessage =
-        "This rate was changed by someone else since you opened it, so it was not deleted.";
-
-    private const string DeleteMissingMessage =
-        "This rate had already been deleted by someone else.";
-
-    private readonly IRateRepository repository;
-    private readonly TimeProvider timeProvider;
-    private readonly ILogger<RateService> logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="RateService"/> class.
     /// </summary>
@@ -103,7 +80,7 @@ public sealed class RateService : IRateService
     {
         rate = Clean(rate);
 
-        IReadOnlyList<RateRuleViolation> violations = this.Validate(rate);
+        List<RateRuleViolation> violations = this.Validate(rate);
 
         if (violations.Count > 0)
         {
@@ -235,6 +212,33 @@ public sealed class RateService : IRateService
         }
     }
 
+    // Unexpected failures are logged in full; the caller gets a message that
+    // does not carry database or driver detail to the browser.
+    private const string LoadFailed = "See the Logs page for details.";
+
+    private const string SaveFailed = "The rate could not be saved. See the Logs page for details.";
+
+    private const string DeleteFailed = "The rate could not be deleted. See the Logs page for details.";
+
+    private const string UpdateConflictMessage =
+        "This rate was changed by someone else since you opened it. " +
+        "Your changes were not saved.";
+
+    private const string UpdateMissingMessage =
+        "This rate no longer exists. Refresh the page to see the current list.";
+
+    private const string DeleteConflictMessage =
+        "This rate was changed by someone else since you opened it, so it was not deleted.";
+
+    private const string DeleteMissingMessage =
+        "This rate had already been deleted by someone else.";
+
+    private readonly IRateRepository repository;
+
+    private readonly TimeProvider timeProvider;
+
+    private readonly ILogger<RateService> logger;
+
     /// <summary>
     /// Builds a duplicate-key validation result for the supplied rate.
     /// </summary>
@@ -263,7 +267,7 @@ public sealed class RateService : IRateService
     /// <summary>
     /// Validates input and returns any business-rule violations.
     /// </summary>
-    private IReadOnlyList<RateRuleViolation> Validate(Rate rate)
+    private List<RateRuleViolation> Validate(Rate rate)
     {
         List<RateRuleViolation> violations = new(
             RateRules.Validate(rate.EffectiveDate, rate.CancelDate, Today()));
