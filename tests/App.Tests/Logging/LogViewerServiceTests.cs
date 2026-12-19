@@ -4,8 +4,15 @@ using App.Application.Logs;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests log viewer service behavior.
+/// </summary>
 public class LogViewerServiceTests
 {
+    /// <summary>
+    /// Verifies <c>GetLogsAsyncKeepsRequestAndExtraFiltersTogether</c> behavior.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task GetLogsAsyncKeepsRequestAndExtraFiltersTogether()
     {
@@ -16,7 +23,7 @@ public class LogViewerServiceTests
         Dictionary<string, string> extraFilters = new()
         {
             ["traceId"] = "trace-1",
-            ["actionId"] = "action-1"
+            ["actionId"] = "action-1",
         };
 
         IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(
@@ -30,21 +37,25 @@ public class LogViewerServiceTests
         Assert.Equal("req-1", entry.Scope.RequestId);
     }
 
+    /// <summary>
+    /// Verifies that <c>GetLogsAsync</c> keeps entries whose extra property matches.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task GetLogsAsync_KeepsEntriesWhoseExtraPropertyMatches()
     {
         LogEntryDto match = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:00:00Z")) with
         {
-            Extras = new Dictionary<string, string> { ["message"] = "Updating the rate" }
+            Extras = new Dictionary<string, string> { ["message"] = "Updating the rate" },
         };
         LogEntryDto other = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:01:00Z")) with
         {
-            Extras = new Dictionary<string, string> { ["message"] = "Re-displaying the rate screen" }
+            Extras = new Dictionary<string, string> { ["message"] = "Re-displaying the rate screen" },
         };
         LogViewerService service = new(new StubReader([match, other]));
         Dictionary<string, string> extraFilters = new()
         {
-            ["message"] = "Updating the rate"
+            ["message"] = "Updating the rate",
         };
 
         IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(
@@ -56,6 +67,10 @@ public class LogViewerServiceTests
         Assert.Equal("Updating the rate", entry.Extras["message"]);
     }
 
+    /// <summary>
+    /// Verifies that <c>GetLogsAsync</c> requires every extra property.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task GetLogsAsync_RequiresEveryExtraProperty()
     {
@@ -64,30 +79,30 @@ public class LogViewerServiceTests
             Extras = new Dictionary<string, string>
             {
                 ["message"] = "Updating the rate",
-                ["timerId"] = "abc12345"
-            }
+                ["timerId"] = "abc12345",
+            },
         };
         LogEntryDto otherMessage = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:01:00Z")) with
         {
             Extras = new Dictionary<string, string>
             {
                 ["message"] = "Re-displaying the rate screen",
-                ["timerId"] = "abc12345"
-            }
+                ["timerId"] = "abc12345",
+            },
         };
         LogEntryDto otherTimer = Entry("req-1", "trace-1", "action-1", Timestamp("2026-10-17T12:02:00Z")) with
         {
             Extras = new Dictionary<string, string>
             {
                 ["message"] = "Updating the rate",
-                ["timerId"] = "ffffffff"
-            }
+                ["timerId"] = "ffffffff",
+            },
         };
         LogViewerService service = new(new StubReader([match, otherMessage, otherTimer]));
         Dictionary<string, string> extraFilters = new()
         {
             ["message"] = "Updating the rate",
-            ["timerId"] = "abc12345"
+            ["timerId"] = "abc12345",
         };
 
         IReadOnlyList<LogEntryDto> entries = await service.GetLogsAsync(
@@ -99,6 +114,9 @@ public class LogViewerServiceTests
         Assert.Equal("abc12345", entry.Extras["timerId"]);
     }
 
+    /// <summary>
+    /// Verifies <c>MessageAndTimerIdAreFilterableMeasurementsAreNot</c> behavior.
+    /// </summary>
     [Fact]
     public void MessageAndTimerIdAreFilterableMeasurementsAreNot()
     {
@@ -111,6 +129,9 @@ public class LogViewerServiceTests
         Assert.False(LogPropertyFilters.IsFilterableExtra("Properties.ELAPSEDMS"));
     }
 
+    /// <summary>
+    /// Verifies <c>IdentifierGroupsRunBroadToNarrowThenRoute</c> behavior.
+    /// </summary>
     [Fact]
     public void IdentifierGroupsRunBroadToNarrowThenRoute()
     {
@@ -127,6 +148,9 @@ public class LogViewerServiceTests
         Assert.Equal("trace-1", LogPropertyFilters.Value(entry, LogPropertyFilters.Scope[3]));
     }
 
+    /// <summary>
+    /// Verifies <c>DisplayNameDropsOnlyALeadingPropertiesPrefix</c> behavior.
+    /// </summary>
     [Fact]
     public void DisplayNameDropsOnlyALeadingPropertiesPrefix()
     {

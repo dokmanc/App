@@ -18,7 +18,7 @@ public sealed class RateDeleteFormModel
     /// </summary>
     public DateOnly? EffectiveDate { get; set; }
 
-    /// <summary>Version the confirmation was built from.</summary>
+    /// <summary>Gets or sets version the confirmation was built from.</summary>
     public string? Version { get; set; }
 
     /// <summary>
@@ -32,14 +32,14 @@ public sealed class RateDeleteFormModel
     public DateOnly? CancelDate { get; set; }
 
     /// <summary>
-    /// Gets or sets the never cancels used for page input and rendering state.
+    /// Gets or sets a value indicating whether gets or sets the never cancels used for page input and rendering state.
     /// </summary>
     public bool NeverCancels { get; set; }
 
-    /// <summary>Another session changed the row, so it was left alone.</summary>
+    /// <summary>Gets or sets a value indicating whether another session changed the row, so it was left alone.</summary>
     public bool Conflict { get; set; }
 
-    /// <summary>The row is gone, so there is nothing left to confirm.</summary>
+    /// <summary>Gets or sets a value indicating whether the row is gone, so there is nothing left to confirm.</summary>
     public bool Missing { get; set; }
 
     /// <summary>
@@ -47,26 +47,26 @@ public sealed class RateDeleteFormModel
     /// </summary>
     public string? StaleMessage { get; set; }
 
-    /// <summary>Where the alert's reload link points without scripting.</summary>
+    /// <summary>Gets or sets where the alert's reload link points without scripting.</summary>
     public string? ReloadUrl { get; set; }
 
     /// <summary>
     /// Gets the loaded version exposed to the Razor page.
     /// </summary>
-    public RateVersion LoadedVersion => RateVersion.Parse(Version);
+    public RateVersion LoadedVersion => RateVersion.Parse(this.Version);
 
     /// <summary>
     /// Gets the key exposed to the Razor page.
     /// </summary>
     public RateKey? Key =>
-        string.IsNullOrWhiteSpace(Name) || EffectiveDate is null
+        string.IsNullOrWhiteSpace(this.Name) || this.EffectiveDate is null
             ? null
-            : new RateKey(Name, EffectiveDate.Value);
+            : new RateKey(this.Name, this.EffectiveDate.Value);
 
     /// <summary>
     /// Creates a form model from a persisted rate snapshot.
     /// </summary>
-    /// <param name="snapshot">The snapshot parameter.</param>
+    /// <param name="snapshot">The snapshot supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static RateDeleteFormModel FromSnapshot(RateSnapshot snapshot)
     {
@@ -79,7 +79,7 @@ public sealed class RateDeleteFormModel
             Version = snapshot.Version.ToToken(),
             Amount = rate.Amount,
             CancelDate = rate.NeverCancels ? null : rate.CancelDate,
-            NeverCancels = rate.NeverCancels
+            NeverCancels = rate.NeverCancels,
         };
     }
 }

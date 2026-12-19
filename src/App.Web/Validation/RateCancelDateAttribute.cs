@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
-using App.Domain;
 using System.Reflection;
+using App.Domain;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace App.Web.Validation;
 
@@ -12,20 +12,19 @@ namespace App.Web.Validation;
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelValidator
 {
-    private const string Rule = "data-val-ratecancel";
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RateCancelDateAttribute"/> class.
+    /// </summary>
+    /// <param name="effectiveDateProperty">The effective date property supplied to the operation.</param>
+    public RateCancelDateAttribute(string effectiveDateProperty)
+    {
+        this.EffectiveDateProperty = effectiveDateProperty;
+    }
 
     /// <summary>
     /// Gets the effective date property used by this component.
     /// </summary>
     public string EffectiveDateProperty { get; }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="RateCancelDateAttribute"/> class.
-    /// </summary>
-    public RateCancelDateAttribute(string effectiveDateProperty)
-    {
-        EffectiveDateProperty = effectiveDateProperty;
-    }
 
     /// <summary>
     /// Adds unobtrusive validation attributes needed for the client-side cancel-date rule.
@@ -39,7 +38,7 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
         // to opt the field into unobtrusive parsing itself.
         Add(context, "data-val", "true");
         Add(context, Rule, RateRules.CancelAfterEffectiveMessage);
-        Add(context, $"{Rule}-other", $"*.{EffectiveDateProperty}");
+        Add(context, $"{Rule}-other", $"*.{this.EffectiveDateProperty}");
         Add(context, $"{Rule}-max", RateRules.Format(RateRules.MaxCancelDate(today)));
         Add(context, $"{Rule}-sentinel", RateRules.Format(RateRules.NeverCancels));
         Add(context, $"{Rule}-aftermessage", RateRules.CancelAfterEffectiveMessage);
@@ -80,16 +79,7 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
         return ValidationResult.Success;
     }
 
-    /// <summary>
-    /// Reads the effective date property referenced by <see cref="EffectiveDateProperty"/>.
-    /// </summary>
-    /// <param name="validationContext">Validation context containing the current model instance.</param>
-    /// <returns>The effective date when available; otherwise, <see langword="null"/>.</returns>
-    private DateOnly? ReadEffectiveDate(ValidationContext validationContext)
-    {
-        PropertyInfo? property = validationContext.ObjectType.GetProperty(EffectiveDateProperty);
-        return property?.GetValue(validationContext.ObjectInstance) as DateOnly?;
-    }
+    private const string Rule = "data-val-ratecancel";
 
     /// <summary>
     /// Resolves the current local calendar date using the provided <see cref="TimeProvider"/> when available.
@@ -111,5 +101,16 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
         {
             context.Attributes.Add(key, value);
         }
+    }
+
+    /// <summary>
+    /// Reads the effective date property referenced by <see cref="EffectiveDateProperty"/>.
+    /// </summary>
+    /// <param name="validationContext">Validation context containing the current model instance.</param>
+    /// <returns>The effective date when available; otherwise, <see langword="null"/>.</returns>
+    private DateOnly? ReadEffectiveDate(ValidationContext validationContext)
+    {
+        PropertyInfo? property = validationContext.ObjectType.GetProperty(this.EffectiveDateProperty);
+        return property?.GetValue(validationContext.ObjectInstance) as DateOnly?;
     }
 }

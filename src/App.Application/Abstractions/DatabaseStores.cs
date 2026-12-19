@@ -5,7 +5,13 @@ namespace App.Application.Abstractions;
 /// </summary>
 public static class DatabaseStores
 {
+    /// <summary>
+    /// The fds.
+    /// </summary>
     public const string Fds = "FDS";
 
+    /// <summary>
+    /// The safer.
+    /// </summary>
     public const string Safer = "Safer";
 }

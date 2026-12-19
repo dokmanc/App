@@ -4,8 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace App.Tests.Logging;
 
-public class OperationTimerTests
+/// <summary>
+/// Tests operation timer behavior.
+/// </summary>
+public partial class OperationTimerTests
 {
+    /// <summary>
+    /// Verifies that <c>Stop</c> logs the start and the stop with the same timer.
+    /// </summary>
     [Fact]
     public void Stop_LogsTheStartAndTheStopWithTheSameTimer()
     {
@@ -29,6 +35,10 @@ public class OperationTimerTests
         Assert.EndsWith("OperationTimerTests.cs", ScopeValue(logger, "CallerFile"));
     }
 
+    /// <summary>
+    /// Verifies that <c>Stop</c> names the async method that started it.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task Stop_NamesTheAsyncMethodThatStartedIt()
     {
@@ -44,6 +54,9 @@ public class OperationTimerTests
             method => Assert.Equal(nameof(TimeFromAsync), method));
     }
 
+    /// <summary>
+    /// Verifies that notes when stop was not called.
+    /// </summary>
     [Fact]
     public void Dispose_NotesWhenStopWasNotCalled()
     {
@@ -65,6 +78,9 @@ public class OperationTimerTests
         Assert.Equal(nameof(Dispose_NotesWhenStopWasNotCalled), ScopeValue(logger, "CallerMethod"));
     }
 
+    /// <summary>
+    /// Verifies that <c>Stop</c> logs once when disposed afterward.
+    /// </summary>
     [Fact]
     public void Stop_LogsOnceWhenDisposedAfterward()
     {
@@ -79,6 +95,9 @@ public class OperationTimerTests
         Assert.Matches(@"^Timer with ID [0-9a-f]{8} Stopped: Saving rates finished in \d+ ms\.$", logger.Formatted);
     }
 
+    /// <summary>
+    /// Verifies that records the start and stop times.
+    /// </summary>
     [Fact]
     public void Stop_RecordsTheStartAndStopTimes()
     {
@@ -103,6 +122,9 @@ public class OperationTimerTests
         Assert.Equal(stopped, timer.StoppedAt);
     }
 
+    /// <summary>
+    /// Verifies that second call does not log again.
+    /// </summary>
     [Fact]
     public void Stop_SecondCallDoesNotLogAgain()
     {
@@ -115,6 +137,9 @@ public class OperationTimerTests
         Assert.Equal(2, logger.EntryCount);
     }
 
+    /// <summary>
+    /// Verifies that <c>Constructor</c> starts the clock before stop.
+    /// </summary>
     [Fact]
     public void Constructor_StartsTheClockBeforeStop()
     {
@@ -124,11 +149,17 @@ public class OperationTimerTests
         Thread.Sleep(50);
         timer.Stop();
 
-        Match match = Regex.Match(logger.Formatted!, @"finished in (\d+) ms\.");
+        Match match = FinishedDuration().Match(logger.Formatted!);
 
         Assert.True(match.Success);
         Assert.True(long.Parse(match.Groups[1].Value) >= 15);
     }
+
+    [GeneratedRegex(@"finished in (\d+) ms\.")]
+    private static partial Regex FinishedDuration();
+
+    [GeneratedRegex("Timer with ID ([0-9a-f]{8})")]
+    private static partial Regex TimerIdPattern();
 
     private static async Task TimeFromAsync(ILogger logger)
     {
@@ -140,7 +171,7 @@ public class OperationTimerTests
 
     private static string TimerId(string message)
     {
-        Match match = Regex.Match(message, "Timer with ID ([0-9a-f]{8})");
+        Match match = TimerIdPattern().Match(message);
         return match.Groups[1].Value;
     }
 

@@ -9,13 +9,16 @@ namespace App.Infrastructure.Data;
 /// </summary>
 internal static class DatabaseStoreRegistration
 {
+    /// <summary>
+    /// The section name.
+    /// </summary>
     public const string SectionName = "Databases";
 
     /// <summary>
     /// Adds database stores.
     /// </summary>
-    /// <param name="services">The services parameter.</param>
-    /// <param name="configuration">The configuration parameter.</param>
+    /// <param name="services">The services supplied to the operation.</param>
+    /// <param name="configuration">The configuration supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static IServiceCollection AddDatabaseStores(
         this IServiceCollection services,
@@ -42,7 +45,10 @@ internal static class DatabaseStoreRegistration
             services.AddKeyedSingleton<IDbConnectionFactory>(
                 serviceKey: storeName,
                 (serviceProvider, _) =>
-                    CreateFactory(storeName, provider, connectionString,
+                    CreateFactory(
+                        storeName,
+                        provider,
+                        connectionString,
                         serviceProvider));                                                          // {NOTE} unfiled/rpyLABB5dBdCUyXWZywBhf.md {EDIT} {DELETE}
         }
 
@@ -50,17 +56,17 @@ internal static class DatabaseStoreRegistration
             storeNames
                 .Select(name => serviceProvider.GetRequiredKeyedService<IDbConnectionFactory>(name))
                 .ToList());
-        
+
         return services;
     }
 
     /// <summary>
     /// Creates factory.
     /// </summary>
-    /// <param name="storeName">The store name parameter.</param>
-    /// <param name="provider">The provider parameter.</param>
-    /// <param name="connectionString">The connection string parameter.</param>
-    /// <param name="serviceProvider">The services parameter.</param>
+    /// <param name="storeName">The store name supplied to the operation.</param>
+    /// <param name="provider">The provider supplied to the operation.</param>
+    /// <param name="connectionString">The connection string supplied to the operation.</param>
+    /// <param name="serviceProvider">The service provider supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static IDbConnectionFactory CreateFactory(
         string storeName,
@@ -75,7 +81,7 @@ internal static class DatabaseStoreRegistration
             DatabaseProviders.Oracle => new OracleConnectionFactory(storeName, connectionString, loggerFactory),
             DatabaseProviders.SqlClient => new SqlServerConnectionFactory(storeName, connectionString, loggerFactory),
             _ => throw new InvalidOperationException(
-                $"Unknown database provider '{provider}' for store '{storeName}'.")
+                $"Unknown database provider '{provider}' for store '{storeName}'."),
         };
     }
 }

@@ -9,11 +9,21 @@ namespace App.Infrastructure.Data;
 /// </summary>
 public sealed class OracleConnectionFactory : IDbConnectionFactory
 {
-    private readonly string storeName;
-
-    private readonly string? connectionString;
-
-    private readonly ILoggerFactory loggerFactory;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OracleConnectionFactory"/> class.
+    /// </summary>
+    /// <param name="storeName">The store name supplied to the operation.</param>
+    /// <param name="connectionString">The connection string supplied to the operation.</param>
+    /// <param name="loggerFactory">The logger factory supplied to the operation.</param>
+    public OracleConnectionFactory(
+        string storeName,
+        string? connectionString,
+        ILoggerFactory loggerFactory)
+    {
+        this.storeName = storeName;
+        this.connectionString = connectionString;
+        this.loggerFactory = loggerFactory;
+    }
 
     /// <summary>
     /// Gets the store name used by this component.
@@ -26,21 +36,10 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
     public string Provider => DatabaseProviders.Oracle;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="OracleConnectionFactory"/> class.
-    /// </summary>
-    public OracleConnectionFactory(
-        string storeName,
-        string? connectionString,
-        ILoggerFactory loggerFactory)
-    {
-        this.storeName = storeName;
-        this.connectionString = connectionString;
-        this.loggerFactory = loggerFactory;
-    }
-
-    /// <summary>
     /// Opens a database connection for the configured store.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(this.connectionString))
@@ -66,4 +65,10 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
         await loggingDbConnection.OpenAsync(cancellationToken);
         return loggingDbConnection;
     }
+
+    private readonly string storeName;
+
+    private readonly string? connectionString;
+
+    private readonly ILoggerFactory loggerFactory;
 }

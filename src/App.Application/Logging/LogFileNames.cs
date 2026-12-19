@@ -7,7 +7,14 @@ namespace App.Application.Logging;
 /// </summary>
 public static class LogFileNames
 {
-    public const string  LogFileSuffix = ".log.json";
+    /// <summary>
+    /// The log file suffix.
+    /// </summary>
+    public const string LogFileSuffix = ".log.json";
+
+    /// <summary>
+    /// The stamp format.
+    /// </summary>
     public const string StampFormat = "yyyyMMdd-HHmm";
 
     /// <summary>
@@ -35,7 +42,7 @@ public static class LogFileNames
             throw new ArgumentException("Parameter must be a local DateTime.", nameof(createdLocal));
         }
 
-        DateTime minute = new (
+        DateTime minute = new(
             createdLocal.Year,
             createdLocal.Month,
             createdLocal.Day,

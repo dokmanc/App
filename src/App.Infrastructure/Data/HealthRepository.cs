@@ -12,12 +12,12 @@ namespace App.Infrastructure.Data;
 /// </summary>
 public sealed class HealthRepository : IHealthRepository
 {
-    private readonly IReadOnlyList<IDbConnectionFactory> factories;
-    private readonly ISqlScriptReader sqlScriptReader;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="HealthRepository"/> class.
     /// </summary>
+    /// <param name="factories">The factories supplied to the operation.</param>
+    /// <param name="sqlScriptReader">The sql script reader supplied to the operation.</param>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public HealthRepository(
         IReadOnlyList<IDbConnectionFactory> factories,
         ISqlScriptReader sqlScriptReader,
@@ -30,6 +30,8 @@ public sealed class HealthRepository : IHealthRepository
     /// <summary>
     /// Runs health probes against all configured database connections.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
         Task<DatabaseHealth>[] checks = this.factories
@@ -38,6 +40,9 @@ public sealed class HealthRepository : IHealthRepository
 
         return await Task.WhenAll(checks);
     }
+
+    private readonly IReadOnlyList<IDbConnectionFactory> factories;
+    private readonly ISqlScriptReader sqlScriptReader;
 
     /// <summary>
     /// Runs the health probe for a single database connection.
@@ -55,7 +60,12 @@ public sealed class HealthRepository : IHealthRepository
 
             await using DbCommand command = connection.CreateCommand();
             command.CommandText = probeSql;
-            command.AddParameter("probe", 1, DbType.Int32);
+
+            DbParameter probe = command.CreateParameter();
+            probe.ParameterName = "probe";
+            probe.DbType = DbType.Int32;
+            probe.Value = 1;
+            command.Parameters.Add(probe);
 
             object? value = await command.ExecuteScalarAsync(
                 "Health probe",
@@ -78,4 +88,3 @@ public sealed class HealthRepository : IHealthRepository
         }
     }
 }
-

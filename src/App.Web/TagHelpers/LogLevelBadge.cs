@@ -1,7 +1,7 @@
+using App.Application.Logging;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using App.Application.Logging;
 
 namespace App.Web.TagHelpers;
 
@@ -18,6 +18,11 @@ internal static class LogLevelBadge
     /// <summary>
     /// Creates the pill for a level, including its versioned icon.
     /// </summary>
+    /// <returns>The result of create.</returns>
+    /// <param name="level">The level supplied to the operation.</param>
+    /// <param name="viewContext">The view context supplied to the operation.</param>
+    /// <param name="urlHelperFactory">The url helper factory supplied to the operation.</param>
+    /// <param name="fileVersionProvider">The file version provider supplied to the operation.</param>
     public static TagBuilder Create(
         LogSeverity level,
         ViewContext viewContext,
@@ -35,8 +40,8 @@ internal static class LogLevelBadge
                 ["src"] = versionedPath,
                 ["alt"] = "",
                 ["width"] = "16",
-                ["height"] = "16"
-            }
+                ["height"] = "16",
+            },
         };
 
         TagBuilder badge = new("span");
@@ -49,10 +54,12 @@ internal static class LogLevelBadge
     /// <summary>
     /// Visible pill text. The level value itself stays the Serilog name.
     /// </summary>
+    /// <returns>The result of display name.</returns>
+    /// <param name="level">The level supplied to the operation.</param>
     public static string DisplayName(LogSeverity level) => level switch
     {
         LogSeverity.Information => "Info",
-        _ => level.ToString()
+        _ => level.ToString(),
     };
 
     private static string BadgeClass(LogSeverity level) => $"log-level-{level.ToString().ToLowerInvariant()}";

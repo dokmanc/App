@@ -3,8 +3,14 @@ using Microsoft.Extensions.Logging;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests logger extensions behavior.
+/// </summary>
 public class LoggerExtensionsTests
 {
+    /// <summary>
+    /// Verifies that <c>LogHere</c> fills template holes and records caller.
+    /// </summary>
     [Fact]
     public void LogHere_FillsTemplateHolesAndRecordsCaller()
     {
@@ -18,6 +24,10 @@ public class LoggerExtensionsTests
         Assert.True(int.Parse(ScopeValue(logger, "CallerLine")!) > 0);
     }
 
+    /// <summary>
+    /// Verifies that <c>LogHere</c> names the async method that called it.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task LogHere_NamesTheAsyncMethodThatCalledIt()
     {
@@ -29,6 +39,9 @@ public class LoggerExtensionsTests
         Assert.Equal(nameof(LogFromAsync), ScopeValue(logger, "CallerMethod"));
     }
 
+    /// <summary>
+    /// Verifies that plain message has no holes.
+    /// </summary>
     [Fact]
     public void LogHere_PlainMessageHasNoHoles()
     {

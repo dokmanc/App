@@ -6,15 +6,21 @@ using App.Web.Validation;
 
 namespace App.Tests.Rates;
 
+/// <summary>
+/// Tests rate form model behavior.
+/// </summary>
 public class RateFormModelTests
 {
+    /// <summary>
+    /// Verifies that populates original and current values.
+    /// </summary>
     [Fact]
     public void FromSnapshot_PopulatesOriginalAndCurrentValues()
     {
         DateOnly effectDate = new(2026, 1, 10);
         DateOnly cancelDate = new(2026, 2, 10);
         Rate rate = new("Alpha", 12.50m, effectDate, cancelDate);
-        RateSnapshot snapshot = new (rate, RateVersion.Stamp(new DateTimeOffset(2026, 1, 15, 8, 0, 0, TimeSpan.Zero)));
+        RateSnapshot snapshot = new(rate, RateVersion.Stamp(new DateTimeOffset(2026, 1, 15, 8, 0, 0, TimeSpan.Zero)));
 
         RateFormModel model = RateFormModel.FromSnapshot(snapshot);
 
@@ -28,6 +34,9 @@ public class RateFormModelTests
         Assert.Equal(snapshot.Version, model.LoadedVersion);
     }
 
+    /// <summary>
+    /// Verifies that <c>ToRate</c> trims name and uses sentinel value for never cancels.
+    /// </summary>
     [Fact]
     public void ToRate_TrimsNameAndUsesSentinelValueForNeverCancels()
     {
@@ -36,7 +45,7 @@ public class RateFormModelTests
             Name = "  Alpha  ",
             Amount = 12.50m,
             EffectiveDate = new DateOnly(2026, 1, 10),
-            CancelDate = null
+            CancelDate = null,
         };
 
         Rate rate = model.ToRate();
@@ -47,6 +56,9 @@ public class RateFormModelTests
         Assert.Equal(RateRules.NeverCancels, rate.CancelDate);
     }
 
+    /// <summary>
+    /// Verifies that <c>Validate</c> rejects rename and amount precision errors.
+    /// </summary>
     [Fact]
     public void Validate_RejectsRenameAndAmountPrecisionErrors()
     {
@@ -58,7 +70,7 @@ public class RateFormModelTests
             Name = "Beta",
             Amount = 12.345m,
             EffectiveDate = effectiveDate,
-            CancelDate = new DateOnly(2026, 1, 9)
+            CancelDate = new DateOnly(2026, 1, 9),
         };
 
         List<ValidationResult> results = [.. model.Validate(new ValidationContext(model))];
@@ -71,25 +83,31 @@ public class RateFormModelTests
             result.ErrorMessage == "Amount cannot have more than 2 decimal places.");
     }
 
+    /// <summary>
+    /// Verifies that <c>RateCancelDateAttribute</c> rejects cancel date before effective date.
+    /// </summary>
     [Fact]
     public void RateCancelDateAttribute_RejectsCancelDateBeforeEffectiveDate()
     {
         RateFormModel model = new()
         {
             EffectiveDate = new DateOnly(2026, 1, 10),
-            CancelDate = new DateOnly(2026, 1, 9)
+            CancelDate = new DateOnly(2026, 1, 9),
         };
         RateCancelDateAttribute attribute = new(nameof(RateFormModel.EffectiveDate));
 
         ValidationResult? result = attribute.GetValidationResult(model.CancelDate, new ValidationContext(model)
         {
-            MemberName = nameof(RateFormModel.CancelDate)
+            MemberName = nameof(RateFormModel.CancelDate),
         });
 
         Assert.NotNull(result);
         Assert.Equal(RateRules.CancelAfterEffectiveMessage, result.ErrorMessage);
     }
 
+    /// <summary>
+    /// Verifies that from snapshot maps values and key.
+    /// </summary>
     [Fact]
     public void RateDeleteFormModel_FromSnapshot_MapsValuesAndKey()
     {
@@ -110,10 +128,13 @@ public class RateFormModelTests
         Assert.Equal(rate.Key, model.Key);
     }
 
+    /// <summary>
+    /// Verifies that factory methods expose status and failure values.
+    /// </summary>
     [Fact]
     public void RateListResult_FactoryMethods_ExposeStatusAndFailureValues()
     {
-        IReadOnlyList<Rate> rates = [new ("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10))];
+        IReadOnlyList<Rate> rates = [new("Alpha", 10m, new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 10))];
 
         RateListResult fromRates = RateListResult.From(rates);
         RateListResult failed = RateListResult.Failed("Broken");
@@ -124,6 +145,9 @@ public class RateFormModelTests
         Assert.Empty(failed.Rates);
     }
 
+    /// <summary>
+    /// Verifies that factory methods describe conflict and invalid states.
+    /// </summary>
     [Fact]
     public void RateSaveResult_FactoryMethods_DescribeConflictAndInvalidStates()
     {

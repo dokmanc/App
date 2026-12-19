@@ -9,7 +9,7 @@ public static class CallerFile
     /// <summary>
     /// Converts an absolute source path to a repository-relative path when possible.
     /// </summary>
-    /// <param name="absoluteFullPath">The full absolute path parameter.</param>
+    /// <param name="absoluteFullPath">The absolute full path supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static string Relativize(string? absoluteFullPath)
     {

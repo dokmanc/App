@@ -4,8 +4,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests log file retention behavior.
+/// </summary>
 public class LogFileRetentionTests
 {
+    /// <summary>
+    /// Verifies that deletes oldest files until under limit and keeps newest.
+    /// </summary>
     [Fact]
     public void TrimToBudget_DeletesOldestFilesUntilUnderLimitAndKeepsNewest()
     {
@@ -34,6 +40,9 @@ public class LogFileRetentionTests
         }
     }
 
+    /// <summary>
+    /// Verifies that <c>TrimToBudget</c> ignores invalid or unparsable files.
+    /// </summary>
     [Fact]
     public void TrimToBudget_IgnoresInvalidOrUnparsableFiles()
     {

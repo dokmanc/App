@@ -9,11 +9,10 @@ namespace App.Application.Logs;
 /// </summary>
 public sealed class LogViewerService : ILogViewerService
 {
-    private readonly ILogReader logReader;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="LogViewerService"/> class.
     /// </summary>
+    /// <param name="logReader">The log reader supplied to the operation.</param>
     public LogViewerService(ILogReader logReader)
     {
         this.logReader = logReader;
@@ -28,6 +27,14 @@ public sealed class LogViewerService : ILogViewerService
     /// <summary>
     /// Retrieves log entries and applies severity, scope, and text filters.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="fileName">Name of the file to read or process.</param>
+    /// <param name="level">The level supplied to the operation.</param>
+    /// <param name="requestId">The request id supplied to the operation.</param>
+    /// <param name="sessionId">The session id supplied to the operation.</param>
+    /// <param name="q">The q supplied to the operation.</param>
+    /// <param name="extraFilters">The extra filters supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IReadOnlyList<LogEntryDto>> GetLogsAsync(
         string fileName,
         string? level,
@@ -108,10 +115,12 @@ public sealed class LogViewerService : ILogViewerService
             .ToList();
     }
 
+    private readonly ILogReader logReader;
+
     /// <summary>
     /// Evaluates whether an entry contains the requested free-text term.
     /// </summary>
-    /// <param name="entry">The entry parameter.</param>
+    /// <param name="entry">The entry supplied to the operation.</param>
     /// <param name="q">Free-text query term used for message search.</param>
     /// <returns>The value produced by this evaluation.</returns>
     private static bool Matches(LogEntryDto entry, string q) =>
@@ -171,7 +180,7 @@ public sealed class LogViewerService : ILogViewerService
     /// Attempts to get minimum rank and reports success without throwing for expected miss paths.
     /// </summary>
     /// <param name="level">Requested severity level filter.</param>
-    /// <param name="rank">The rank parameter.</param>
+    /// <param name="rank">The rank supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool TryGetMinimumRank(string? level, out int rank)
     {

@@ -5,7 +5,13 @@ namespace App.Infrastructure.Data;
 /// </summary>
 public static class DatabaseProviders
 {
+    /// <summary>
+    /// The oracle.
+    /// </summary>
     public const string Oracle = "Oracle";
 
+    /// <summary>
+    /// The sql client.
+    /// </summary>
     public const string SqlClient = "SqlClient";
 }

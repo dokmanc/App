@@ -1,12 +1,18 @@
 using System.Text;
 using System.Text.Json;
-using Microsoft.VisualBasic.FileIO;
 using App.Application.Logging.Flatten;
+using Microsoft.VisualBasic.FileIO;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests json flattener behavior.
+/// </summary>
 public class JsonFlattenerTests
 {
+    /// <summary>
+    /// Verifies <c>FlattenWalksNestedObjectsToDottedLeaves</c> behavior.
+    /// </summary>
     [Fact]
     public void FlattenWalksNestedObjectsToDottedLeaves()
     {
@@ -28,6 +34,9 @@ public class JsonFlattenerTests
         Assert.Equal(2, leaves.Count);
     }
 
+    /// <summary>
+    /// Verifies <c>FlattenUsesACustomSeparatorAndColumnMap</c> behavior.
+    /// </summary>
     [Fact]
     public void FlattenUsesACustomSeparatorAndColumnMap()
     {
@@ -46,7 +55,7 @@ public class JsonFlattenerTests
         JsonFlattenOptions options = new()
         {
             Separator = "_",
-            ColumnNames = new Dictionary<string, string> { ["a_b_c"] = "C" }
+            ColumnNames = new Dictionary<string, string> { ["a_b_c"] = "C" },
         };
 
         Dictionary<string, string> leaves = JsonFlattener.Flatten(document.RootElement, options);
@@ -56,6 +65,9 @@ public class JsonFlattenerTests
         Assert.False(leaves.ContainsKey("a_b_c"));
     }
 
+    /// <summary>
+    /// Verifies <c>FlattenIndexesArrayLeaves</c> behavior.
+    /// </summary>
     [Fact]
     public void FlattenIndexesArrayLeaves()
     {
@@ -79,6 +91,10 @@ public class JsonFlattenerTests
         Assert.Equal("b", leaves["items.1.name"]);
     }
 
+    /// <summary>
+    /// Verifies <c>ExportWritesTheResponseWithoutSynchronousIo</c> behavior.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task ExportWritesTheResponseWithoutSynchronousIo()
     {
@@ -90,6 +106,10 @@ public class JsonFlattenerTests
         Assert.Contains("Level", Encoding.UTF8.GetString(destination.ToArray()), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Verifies <c>ExportWritesTheUnionHeaderAndEscapesCellsForExcel</c> behavior.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task ExportWritesTheUnionHeaderAndEscapesCellsForExcel()
     {

@@ -2,8 +2,16 @@ using Xunit.Runners;
 
 namespace App.Tests;
 
+/// <summary>
+/// Represents a program.
+/// </summary>
 public static class Program
 {
+    /// <summary>
+    /// Runs the application.
+    /// </summary>
+    /// <param name="args">The args supplied to the operation.</param>
+    /// <returns>The result of main.</returns>
     public static int Main(string[] args)
     {
         string assemblyPath = typeof(Program).Assembly.Location;

@@ -6,10 +6,33 @@ namespace App.Application.Logging;
 /// </summary>
 public enum LogSeverity
 {
+    /// <summary>
+    /// The verbose option.
+    /// </summary>
     Verbose = 0,
+
+    /// <summary>
+    /// The debug option.
+    /// </summary>
     Debug = 1,
+
+    /// <summary>
+    /// The information option.
+    /// </summary>
     Information = 2,
+
+    /// <summary>
+    /// The warning option.
+    /// </summary>
     Warning = 3,
+
+    /// <summary>
+    /// The error option.
+    /// </summary>
     Error = 4,
-    Fatal = 5
+
+    /// <summary>
+    /// The fatal option.
+    /// </summary>
+    Fatal = 5,
 }

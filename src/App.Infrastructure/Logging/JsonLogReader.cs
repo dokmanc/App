@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using App.Application.Abstractions;
 using App.Application.Logging;
 using App.Application.Logging.Flatten;
+using Microsoft.Extensions.Options;
 
 namespace App.Infrastructure.Logging;
 
@@ -12,33 +12,10 @@ namespace App.Infrastructure.Logging;
 /// </summary>
 public sealed class JsonLogReader : ILogReader
 {
-    private readonly LogFileOptions options;
-
-    private static readonly HashSet<string> claimedProperties = new(StringComparer.Ordinal)
-    {
-        "SourceContext",
-        "Commit",
-        "Database",
-        "Sql",
-        "ElapsedSeconds",
-        "Parameters",
-        "CallerMethod",
-        "CallerFile",
-        "CallerLine",
-        "SessionId",
-        "ConnectionId",
-        "RequestId",
-        "TraceId",
-        "SpanId",
-        "ActionId",
-        "ActionName",
-        "RequestPath",
-        "State"
-    };
-
     /// <summary>
     /// Initializes a new instance of the <see cref="JsonLogReader"/> class.
     /// </summary>
+    /// <param name="options">The options supplied to the operation.</param>
     public JsonLogReader(IOptions<LogFileOptions> options)
     {
         this.options = options.Value;
@@ -47,6 +24,7 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Lists parseable log files and returns metadata used by the log viewer.
     /// </summary>
+    /// <returns>The files result.</returns>
     public IReadOnlyList<LogFileDto> ListFiles()
     {
         if (!Directory.Exists(this.options.Directory))
@@ -82,6 +60,9 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Reads log entries from a file and maps them into application DTOs.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="fileName">Name of the file to read or process.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IReadOnlyList<LogEntryDto>> ReadAsync(string fileName, CancellationToken cancellationToken = default)
     {
         fileName = Path.GetFileName(fileName);
@@ -100,7 +81,7 @@ public sealed class JsonLogReader : ILogReader
             FileMode.Open,
             FileAccess.Read,
             FileShare.ReadWrite);
-            
+
         using StreamReader reader = new(stream);
 
         while (true)
@@ -142,11 +123,35 @@ public sealed class JsonLogReader : ILogReader
         return entries;
     }
 
+    private static readonly HashSet<string> claimedProperties = new(StringComparer.Ordinal)
+    {
+        "SourceContext",
+        "Commit",
+        "Database",
+        "Sql",
+        "ElapsedSeconds",
+        "Parameters",
+        "CallerMethod",
+        "CallerFile",
+        "CallerLine",
+        "SessionId",
+        "ConnectionId",
+        "RequestId",
+        "TraceId",
+        "SpanId",
+        "ActionId",
+        "ActionName",
+        "RequestPath",
+        "State",
+    };
+
+    private readonly LogFileOptions options;
+
     /// <summary>
     /// Attempts to map and reports success without throwing for expected miss paths.
     /// </summary>
-    /// <param name="root">The root parameter.</param>
-    /// <param name="entry">The entry parameter.</param>
+    /// <param name="root">The root supplied to the operation.</param>
+    /// <param name="entry">The entry supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool TryMap(JsonElement root, out LogEntryDto entry)
     {
@@ -210,7 +215,7 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Copies Serilog properties the page does not name into a short-name dictionary.
     /// </summary>
-    private static IReadOnlyDictionary<string, string> ReadExtras(JsonElement properties)
+    private static SortedDictionary<string, string> ReadExtras(JsonElement properties)
     {
         SortedDictionary<string, string> extras = new(StringComparer.Ordinal);
 
@@ -247,8 +252,8 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Attempts to read timestamp and reports success without throwing for expected miss paths.
     /// </summary>
-    /// <param name="root">The root parameter.</param>
-    /// <param name="timestamp">The timestamp parameter.</param>
+    /// <param name="root">The root supplied to the operation.</param>
+    /// <param name="timestamp">The timestamp supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool TryReadTimestamp(JsonElement root, out DateTimeOffset timestamp)
     {
@@ -266,8 +271,8 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Reads string from the configured source.
     /// </summary>
-    /// <param name="owner">The owner parameter.</param>
-    /// <param name="name">The name parameter.</param>
+    /// <param name="owner">The owner supplied to the operation.</param>
+    /// <param name="name">Name of the item.</param>
     /// <returns>The value produced by the operation.</returns>
     private static string? ReadString(JsonElement owner, string name)
     {
@@ -282,7 +287,7 @@ public sealed class JsonLogReader : ILogReader
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",
             JsonValueKind.Number or JsonValueKind.Object or JsonValueKind.Array => value.GetRawText(),
-            _ => null
+            _ => null,
         };
 
         return string.IsNullOrWhiteSpace(text) ? null : text;
@@ -291,8 +296,8 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Reads double from the configured source.
     /// </summary>
-    /// <param name="owner">The owner parameter.</param>
-    /// <param name="name">The name parameter.</param>
+    /// <param name="owner">The owner supplied to the operation.</param>
+    /// <param name="name">Name of the item.</param>
     /// <returns>The value produced by the operation.</returns>
     private static double? ReadDouble(JsonElement owner, string name)
     {
@@ -314,8 +319,8 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Reads int 32 from the configured source.
     /// </summary>
-    /// <param name="owner">The owner parameter.</param>
-    /// <param name="name">The name parameter.</param>
+    /// <param name="owner">The owner supplied to the operation.</param>
+    /// <param name="name">Name of the item.</param>
     /// <returns>The value produced by the operation.</returns>
     private static int? ReadInt32(JsonElement owner, string name)
     {
@@ -337,8 +342,8 @@ public sealed class JsonLogReader : ILogReader
     /// <summary>
     /// Attempts to get property and reports success without throwing for expected miss paths.
     /// </summary>
-    /// <param name="owner">The owner parameter.</param>
-    /// <param name="name">The name parameter.</param>
+    /// <param name="owner">The owner supplied to the operation.</param>
+    /// <param name="name">Name of the item.</param>
     /// <param name="value">Input value to evaluate or transform.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool TryGetProperty(JsonElement owner, string name, out JsonElement value)

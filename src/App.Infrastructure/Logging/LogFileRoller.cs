@@ -1,5 +1,5 @@
-using Microsoft.Extensions.Logging;
 using App.Application.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace App.Infrastructure.Logging;
 
@@ -8,19 +8,12 @@ namespace App.Infrastructure.Logging;
 /// </summary>
 public sealed class LogFileRoller
 {
-    private readonly string directory;
-    private readonly long maxFileBytes;
-    private readonly long maxFolderBytes;
-    private readonly ILogger logger;
-    private readonly Lock gate = new();
-    private string? currentFileName;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="LogFileRoller"/> class.
     /// </summary>
     /// <param name="directory">Directory path used for file enumeration or writes.</param>
-    /// <param name="maxFileKb">The max file kb parameter.</param>
-    /// <param name="maxFolderKb">The max folder kb parameter.</param>
+    /// <param name="maxFileKb">The max file kb supplied to the operation.</param>
+    /// <param name="maxFolderKb">The max folder kb supplied to the operation.</param>
     /// <param name="logger">Logger used to emit diagnostic events.</param>
     public LogFileRoller(string directory, long maxFileKb, long maxFolderKb, ILogger logger)
     {
@@ -36,7 +29,7 @@ public sealed class LogFileRoller
     /// <summary>
     /// Resolves the log file name for the given local event time, creating a new file if necessary.
     /// </summary>
-    /// <param name="eventLocal">The event local parameter.</param>
+    /// <param name="eventLocal">The event local supplied to the operation.</param>
     /// <returns>The resolved log file name.</returns>
     /// <exception cref="ArgumentException">Thrown if the provided DateTime is not local.</exception>
     public string ResolveKey(DateTime eventLocal)
@@ -59,6 +52,13 @@ public sealed class LogFileRoller
             return this.currentFileName;
         }
     }
+
+    private readonly string directory;
+    private readonly long maxFileBytes;
+    private readonly long maxFolderBytes;
+    private readonly ILogger logger;
+    private readonly Lock gate = new();
+    private string? currentFileName;
 
     /// <summary>
     /// Finds the most recent log file that can be resumed/is under the maximum file size. Returns null if none is
@@ -103,11 +103,11 @@ public sealed class LogFileRoller
     /// Creates a new log file name for the given local event time. If a file with the same timestamp already exists, it
     /// will increment the sequence number until it finds a name that is under the maximum file size.
     /// </summary>
-    /// <param name="eventLocal">The event local parameter.</param>
+    /// <param name="eventLocal">The event local supplied to the operation.</param>
     /// <returns>The name of the new log file.</returns>
     private string CreateNewFileName(DateTime eventLocal)
     {
-        DateTime created = new (
+        DateTime created = new(
             eventLocal.Year,
             eventLocal.Month,
             eventLocal.Day,

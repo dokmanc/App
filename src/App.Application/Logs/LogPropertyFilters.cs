@@ -7,44 +7,32 @@ namespace App.Application.Logs;
 /// </summary>
 public static class LogPropertyFilters
 {
-    private static readonly Definition connectionId = new("connectionId", "ConnectionId");
-    private static readonly Definition requestId = new("requestId", "RequestId");
-    private static readonly Definition traceId = new("traceId", "TraceId");
-    private static readonly Definition spanId = new("spanId", "SpanId");
-    private static readonly Definition sessionId = new("sessionId", "SessionId");
-    private static readonly Definition actionId = new("actionId", "ActionId");
-    private static readonly Definition actionName = new("actionName", "ActionName");
-    private static readonly Definition requestPath = new("requestPath", "RequestPath");
-
-    private static readonly HashSet<string> nonFilterableExtras = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>
+    /// Initializes static members of the <see cref="LogPropertyFilters"/> class.
+    /// </summary>
+    static LogPropertyFilters()
     {
-        "elapsedMs"
-    };
+        Scope = [sessionId, connectionId, requestId, traceId, spanId];
+        Route = [actionId, actionName, requestPath];
+        All = [traceId, spanId, connectionId, actionId, actionName, requestPath];
+    }
 
-    /// <summary>The browser session, then one connection, then the request, its trace, and its span.</summary>
-    public static IReadOnlyList<Definition> Scope { get; } = [sessionId, connectionId, requestId, traceId, spanId];
+    /// <summary>Gets the browser session, then one connection, then the request, its trace, and its span.</summary>
+    public static IReadOnlyList<Definition> Scope { get; }
 
-    /// <summary>The page that handled the request.</summary>
-    public static IReadOnlyList<Definition> Route { get; } = [actionId, actionName, requestPath];
+    /// <summary>Gets the page that handled the request.</summary>
+    public static IReadOnlyList<Definition> Route { get; }
 
     /// <summary>
-    /// Named query dimensions the log viewer applies beyond session and request id.
+    /// Gets named query dimensions the log viewer applies beyond session and request id.
     /// </summary>
-    public static IReadOnlyList<Definition> All { get; } =
-    [
-        traceId,
-        spanId,
-        connectionId,
-        actionId,
-        actionName,
-        requestPath
-    ];
+    public static IReadOnlyList<Definition> All { get; }
 
     /// <summary>
     /// Returns the value associated with a filter definition for the given log entry.
     /// </summary>
-    /// <param name="entry">The entry parameter.</param>
-    /// <param name="field">The field parameter.</param>
+    /// <param name="entry">The entry supplied to the operation.</param>
+    /// <param name="field">The field supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static string? Value(LogEntryDto entry, Definition field) => field.QueryName switch
     {
@@ -56,14 +44,14 @@ public static class LogPropertyFilters
         "actionId" => entry.Route.ActionId,
         "actionName" => entry.Route.ActionName,
         "requestPath" => entry.Route.RequestPath,
-        _ => null
+        _ => null,
     };
 
     /// <summary>
     /// Evaluates whether any.
     /// </summary>
-    /// <param name="entry">The entry parameter.</param>
-    /// <param name="fields">The fields parameter.</param>
+    /// <param name="entry">The entry supplied to the operation.</param>
+    /// <param name="fields">The fields supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static bool HasAny(LogEntryDto entry, IReadOnlyList<Definition> fields)
     {
@@ -81,7 +69,7 @@ public static class LogPropertyFilters
     /// <summary>
     /// Resolves a user-facing label for a filter key.
     /// </summary>
-    /// <param name="extraKey">The extra key parameter.</param>
+    /// <param name="extraKey">The extra key supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static string DisplayName(string extraKey)
     {
@@ -104,4 +92,25 @@ public static class LogPropertyFilters
     /// </returns>
     public static bool IsFilterableExtra(string key) =>
         !nonFilterableExtras.Contains(DisplayName(key));
+
+    private static readonly Definition connectionId = new("connectionId", "ConnectionId");
+
+    private static readonly Definition requestId = new("requestId", "RequestId");
+
+    private static readonly Definition traceId = new("traceId", "TraceId");
+
+    private static readonly Definition spanId = new("spanId", "SpanId");
+
+    private static readonly Definition sessionId = new("sessionId", "SessionId");
+
+    private static readonly Definition actionId = new("actionId", "ActionId");
+
+    private static readonly Definition actionName = new("actionName", "ActionName");
+
+    private static readonly Definition requestPath = new("requestPath", "RequestPath");
+
+    private static readonly HashSet<string> nonFilterableExtras = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "elapsedMs",
+    };
 }

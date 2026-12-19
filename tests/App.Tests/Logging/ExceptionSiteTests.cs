@@ -3,8 +3,14 @@ using App.Application.Logging;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests exception site behavior.
+/// </summary>
 public class ExceptionSiteTests
 {
+    /// <summary>
+    /// Verifies <c>PointsAtTheThrowRatherThanTheCatch</c> behavior.
+    /// </summary>
     [Fact]
     public void PointsAtTheThrowRatherThanTheCatch()
     {
@@ -18,6 +24,10 @@ public class ExceptionSiteTests
         Assert.True(line > 0);
     }
 
+    /// <summary>
+    /// Verifies <c>PointsAtTheAsyncMethodThatThrew</c> behavior.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task PointsAtTheAsyncMethodThatThrew()
     {

@@ -11,7 +11,14 @@ namespace App.Web.Pages;
 [IgnoreAntiforgeryToken]
 public class ErrorModel : PageModel
 {
-    private readonly ILogger<ErrorModel> logger;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ErrorModel"/> class.
+    /// </summary>
+    /// <param name="logger">The logger supplied to the operation.</param>
+    public ErrorModel(ILogger<ErrorModel> logger)
+    {
+        this.logger = logger;
+    }
 
     /// <summary>
     /// Gets or sets the request identifier used for correlation or filtering.
@@ -24,14 +31,6 @@ public class ErrorModel : PageModel
     public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ErrorModel"/> class.
-    /// </summary>
-    public ErrorModel(ILogger<ErrorModel> logger)
-    {
-        this.logger = logger;
-    }
-
-    /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
     public void OnGet()
@@ -39,4 +38,6 @@ public class ErrorModel : PageModel
         RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
         this.logger.LogError("Unhandled request error. RequestId: {RequestId}", RequestId);
     }
+
+    private readonly ILogger<ErrorModel> logger;
 }

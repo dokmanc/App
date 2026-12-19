@@ -2,8 +2,14 @@ using App.Application.Logging;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests log file names behavior.
+/// </summary>
 public class LogFileNamesTests
 {
+    /// <summary>
+    /// Verifies <c>CreateOmitsSequenceWhenItIsZero</c> behavior.
+    /// </summary>
     [Fact]
     public void CreateOmitsSequenceWhenItIsZero()
     {
@@ -14,6 +20,9 @@ public class LogFileNamesTests
         Assert.Equal("20261010-1739.log.json", fileName);
     }
 
+    /// <summary>
+    /// Verifies <c>CreateAppendsAThreeDigitSequence</c> behavior.
+    /// </summary>
     [Fact]
     public void CreateAppendsAThreeDigitSequence()
     {
@@ -24,6 +33,9 @@ public class LogFileNamesTests
         Assert.Equal("20261010-1739-7.log.json", fileName);
     }
 
+    /// <summary>
+    /// Verifies <c>TryParseReadsAStampedName</c> behavior.
+    /// </summary>
     [Fact]
     public void TryParseReadsAStampedName()
     {
@@ -35,6 +47,9 @@ public class LogFileNamesTests
         Assert.Equal("20261010-1739.log.json", stamp.FileName);
     }
 
+    /// <summary>
+    /// Verifies <c>TryParseReadsASequence</c> behavior.
+    /// </summary>
     [Fact]
     public void TryParseReadsASequence()
     {
@@ -45,6 +60,9 @@ public class LogFileNamesTests
         Assert.Equal(new DateTime(2026, 10, 10, 17, 39, 0), stamp.CreatedLocal);
     }
 
+    /// <summary>
+    /// Verifies <c>CreateThenTryParseRoundTripsTheMinuteAndSequence</c> behavior.
+    /// </summary>
     [Fact]
     public void CreateThenTryParseRoundTripsTheMinuteAndSequence()
     {
@@ -58,6 +76,10 @@ public class LogFileNamesTests
         Assert.Equal(7, stamp.Sequence);
     }
 
+    /// <summary>
+    /// Verifies <c>TryParseRejectsNamesThatAreNotLogFiles</c> behavior.
+    /// </summary>
+    /// <param name="fileName">Name of the file to read or process.</param>
     [Theory]
     [InlineData(null)]
     [InlineData("")]

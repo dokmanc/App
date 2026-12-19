@@ -1,8 +1,8 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using App.Application.Abstractions;
 using App.Infrastructure.Data;
 using App.Infrastructure.Logging;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Infrastructure;
 
@@ -14,11 +14,12 @@ public static class DependencyInjection
     /// <summary>
     /// Adds infrastructure.
     /// </summary>
-    /// <param name="services">The services parameter.</param>
-    /// <param name="configuration">The configuration parameter.</param>
+    /// <param name="services">The services supplied to the operation.</param>
+    /// <param name="configuration">The configuration supplied to the operation.</param>
     /// <param name="contentRootPath">Application content root path used to resolve relative files.</param>
     /// <returns>The value produced by the operation.</returns>
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services,
+    public static IServiceCollection AddInfrastructure(
+                                                       this IServiceCollection services,
                                                        IConfiguration configuration,
                                                        string contentRootPath)
     {
@@ -47,7 +48,7 @@ public static class DependencyInjection
 
         services.AddScoped<IHealthRepository, HealthRepository>();
         services.AddScoped<IRateRepository, RateRepository>();
-        
+
         services.AddSingleton<ILogReader, JsonLogReader>();
 
         return services;

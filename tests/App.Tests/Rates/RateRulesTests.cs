@@ -2,8 +2,14 @@ using App.Domain;
 
 namespace App.Tests.Rates;
 
+/// <summary>
+/// Tests rate rules behavior.
+/// </summary>
 public class RateRulesTests
 {
+    /// <summary>
+    /// Verifies that <c>IsSameName</c> uses trimmed ordinal comparison.
+    /// </summary>
     [Fact]
     public void IsSameName_UsesTrimmedOrdinalComparison()
     {
@@ -13,6 +19,9 @@ public class RateRulesTests
         Assert.False(RateRules.IsSameName(null, "Alpha"));
     }
 
+    /// <summary>
+    /// Verifies that <c>IsEffectiveDateAllowed</c> rejects sentinel value.
+    /// </summary>
     [Fact]
     public void IsEffectiveDateAllowed_RejectsSentinelValue()
     {
@@ -20,6 +29,9 @@ public class RateRulesTests
         Assert.False(RateRules.IsEffectiveDateAllowed(RateRules.NeverCancels));
     }
 
+    /// <summary>
+    /// Verifies that <c>IsCancelWithinHorizon</c> allows never cancels and restricts future date.
+    /// </summary>
     [Fact]
     public void IsCancelWithinHorizon_AllowsNeverCancelsAndRestrictsFutureDate()
     {
@@ -30,6 +42,9 @@ public class RateRulesTests
         Assert.False(RateRules.IsCancelWithinHorizon(today.AddYears(20).AddDays(1), today));
     }
 
+    /// <summary>
+    /// Verifies that <c>Validate</c> reports effective date and order violations.
+    /// </summary>
     [Fact]
     public void Validate_ReportsEffectiveDateAndOrderViolations()
     {
@@ -49,6 +64,9 @@ public class RateRulesTests
         Assert.DoesNotContain(violations, v => v.Message == RateRules.CancelHorizonMessage);
     }
 
+    /// <summary>
+    /// Verifies that <c>MaxCancelDate</c> uses twenty year window and iso formatting.
+    /// </summary>
     [Fact]
     public void MaxCancelDate_UsesTwentyYearWindowAndIsoFormatting()
     {

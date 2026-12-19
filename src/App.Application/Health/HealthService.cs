@@ -1,7 +1,7 @@
-using Microsoft.Extensions.Logging;
 using App.Application.Abstractions;
-using App.Domain;
 using App.Application.Logging;
+using App.Domain;
+using Microsoft.Extensions.Logging;
 
 namespace App.Application.Health;
 
@@ -10,12 +10,11 @@ namespace App.Application.Health;
 /// </summary>
 public sealed class HealthService : IHealthService
 {
-    private readonly IHealthRepository repository;
-    private readonly ILogger<HealthService> logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="HealthService"/> class.
     /// </summary>
+    /// <param name="repository">The repository supplied to the operation.</param>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public HealthService(IHealthRepository repository, ILogger<HealthService> logger)
     {
         this.repository = repository;
@@ -26,12 +25,14 @@ public sealed class HealthService : IHealthService
     /// <summary>
     /// Retrieves health status for each configured database store.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IReadOnlyList<DatabaseHealth>> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         try
-        {            
-            logger.LogHere("Getting Health status");
-            return await this.repository.CheckAllAsync(cancellationToken);            
+        {
+            this.logger.LogHere("Getting Health status");
+            return await this.repository.CheckAllAsync(cancellationToken);
         }
         catch (Exception ex)
         {
@@ -43,8 +44,11 @@ public sealed class HealthService : IHealthService
                     Provider: string.Empty,
                     IsReachable: false,
                     CheckedAt: DateTimeOffset.UtcNow,
-                    Message: ex.Message)
+                    Message: ex.Message),
             ];
         }
     }
+
+    private readonly IHealthRepository repository;
+    private readonly ILogger<HealthService> logger;
 }

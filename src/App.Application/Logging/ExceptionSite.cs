@@ -8,20 +8,17 @@ namespace App.Application.Logging;
 /// Reads the throw site from an exception stack so a log entry can link to the
 /// same file and line the SQL traces use.
 /// </summary>
-public static class ExceptionSite
+public static partial class ExceptionSite
 {
-    private static readonly Regex asyncStateMachineMethod =
-        new("^<(.+)>d__", RegexOptions.Compiled);                                               // {NOTE} unfiled/976GqpZLQb9HW9jkU2WaTb.md {EDIT} {DELETE}
-
     /// <summary>
     /// Reads the throw site from <paramref name="exception"/> into
     /// <paramref name="methodName"/>, <paramref name="file"/>, and <paramref name="line"/>,
     /// and returns whether a site with a file and line was found.
     /// </summary>
     /// <param name="exception">Exception associated with the operation, when available.</param>
-    /// <param name="methodName">The method parameter.</param>
-    /// <param name="file">The file parameter.</param>
-    /// <param name="line">The line parameter.</param>
+    /// <param name="methodName">The method name supplied to the operation.</param>
+    /// <param name="file">The file supplied to the operation.</param>
+    /// <param name="line">The line supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static bool TryCapture(Exception exception, out string methodName, out string file, out int line)
     {
@@ -34,9 +31,11 @@ public static class ExceptionSite
         StackFrame? fallbackStackFrame = null;
         MethodBase? fallbackMethod = null;
 
-        for (Exception? currentException = exception;
+        // {NOTE} unfiled/gKBuxiCxDWWg8KNTPZ7u65.md {EDIT} {DELETE}
+        for (
+             Exception? currentException = exception;
              currentException is not null;
-             currentException = currentException.InnerException) // {NOTE} unfiled/gKBuxiCxDWWg8KNTPZ7u65.md {EDIT} {DELETE}
+             currentException = currentException.InnerException)
         {
             StackTrace stackTrace = new(currentException, fNeedFileInfo: true);
 
@@ -86,13 +85,17 @@ public static class ExceptionSite
         methodName = MethodName(fallbackMethod);
         file = CallerFile.Relativize(fallbackStackFrame.GetFileName());
         line = fallbackStackFrame.GetFileLineNumber();
-        return line > 0; 
+        return line > 0;
     }
+
+    // {NOTE} unfiled/976GqpZLQb9HW9jkU2WaTb.md {EDIT} {DELETE}
+    [GeneratedRegex("^<(.+)>d__")]
+    private static partial Regex AsyncStateMachineMethod();
 
     /// <summary>
     /// Evaluates whether <paramref name="fullPath"/> contains the case-insensitive string "\src\".
     /// </summary>
-    /// <param name="fullPath">The full path parameter.</param>
+    /// <param name="fullPath">The full path supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool IsApplicationSource(string fullPath)
     {
@@ -103,7 +106,7 @@ public static class ExceptionSite
     /// <summary>
     /// Builds a stable method name for logging from reflection metadata.
     /// </summary>
-    /// <param name="method">The method parameter.</param>
+    /// <param name="method">The method supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static string MethodName(MethodBase method)
     {
@@ -115,7 +118,7 @@ public static class ExceptionSite
 
             if (declaringType is not null)
             {
-                Match match = asyncStateMachineMethod.Match(declaringType.Name);
+                Match match = AsyncStateMachineMethod().Match(declaringType.Name);
 
                 if (match.Success)
                 {

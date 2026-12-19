@@ -18,5 +18,5 @@ public enum SplunkHealthStatus
     /// <summary>
     /// Splunk logging is turned off, or the collector reported that HEC is disabled.
     /// </summary>
-    Disabled
+    Disabled,
 }

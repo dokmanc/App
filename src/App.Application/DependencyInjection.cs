@@ -1,8 +1,8 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using App.Application.Health;
 using App.Application.Logs;
 using App.Application.Rates;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace App.Application;
 
@@ -14,7 +14,7 @@ public static class DependencyInjection
     /// <summary>
     /// Adds application.
     /// </summary>
-    /// <param name="services">The services parameter.</param>
+    /// <param name="services">The services supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {

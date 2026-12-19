@@ -10,6 +10,9 @@ internal static class ReaderExtensions
     /// <summary>
     /// Gets a string column, or null when the database value is null.
     /// </summary>
+    /// <returns>The string result.</returns>
+    /// <param name="reader">The reader supplied to the operation.</param>
+    /// <param name="column">The column supplied to the operation.</param>
     public static string? GetString(this DbDataReader reader, string column)
     {
         int ordinal = reader.GetOrdinal(column);
@@ -19,6 +22,10 @@ internal static class ReaderExtensions
     /// <summary>
     /// Gets a value column, or null when the database value is null.
     /// </summary>
+    /// <returns>The  result.</returns>
+    /// <typeparam name="T">The type used for t.</typeparam>
+    /// <param name="reader">The reader supplied to the operation.</param>
+    /// <param name="column">The column supplied to the operation.</param>
     public static T? Get<T>(this DbDataReader reader, string column)
         where T : struct
     {

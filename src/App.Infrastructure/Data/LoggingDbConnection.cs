@@ -10,22 +10,28 @@ namespace App.Infrastructure.Data;
 /// </summary>
 internal sealed class LoggingDbConnection : DbConnection
 {
-    private readonly DbConnection dbConnection;
-
-    private readonly ILogger logger;
-
-    private readonly Action<DbCommand>? configureCommand;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LoggingDbConnection"/> class.
+    /// </summary>
+    /// <param name="dbConnection">The db connection supplied to the operation.</param>
+    /// <param name="storeName">The store name supplied to the operation.</param>
+    /// <param name="logger">The logger supplied to the operation.</param>
+    /// <param name="configureCommand">The configure command supplied to the operation.</param>
+    public LoggingDbConnection(
+        DbConnection dbConnection,
+        string storeName,
+        ILogger logger,
+        Action<DbCommand>? configureCommand = null)
+    {
+        this.dbConnection = dbConnection;
+        this.StoreName = storeName;
+        this.logger = logger;
+        this.configureCommand = configureCommand;
+    }
 
     /// <summary>
-    /// Gets the database key from the Databases section, such as Fds or Safer.
+    /// Gets or sets the connection string.
     /// </summary>
-    internal string StoreName { get; }
-
-    /// <summary>
-    /// Gets the inner DbConnection used by this component.
-    /// </summary>
-    internal DbConnection DbConnection => this.dbConnection;
-
     [AllowNull]
     public override string ConnectionString
     {
@@ -54,24 +60,9 @@ internal sealed class LoggingDbConnection : DbConnection
     public override ConnectionState State => this.dbConnection.State;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="LoggingDbConnection"/> class.
-    /// </summary>
-    public LoggingDbConnection(
-        DbConnection dbConnection,
-        string storeName,
-        ILogger logger,
-        Action<DbCommand>? configureCommand = null)
-    {
-        this.dbConnection = dbConnection;
-        this.StoreName = storeName;
-        this.logger = logger;
-        this.configureCommand = configureCommand;
-    }
-
-    /// <summary>
     /// Changes the current database on the underlying connection.
     /// </summary>
-    /// <param name="databaseName">The database name parameter.</param>
+    /// <param name="databaseName">The database name supplied to the operation.</param>
     public override void ChangeDatabase(string databaseName) => this.dbConnection.ChangeDatabase(databaseName);
 
     /// <summary>
@@ -108,15 +99,25 @@ internal sealed class LoggingDbConnection : DbConnection
     }
 
     /// <summary>
+    /// Gets the database key from the Databases section, such as Fds or Safer.
+    /// </summary>
+    internal string StoreName { get; }
+
+    /// <summary>
+    /// Gets the inner DbConnection used by this component.
+    /// </summary>
+    internal DbConnection DbConnection => this.dbConnection;
+
+    /// <summary>
     /// Begins a transaction on the underlying connection.
     /// </summary>
-    /// <param name="isolationLevel">The isolation level parameter.</param>
+    /// <param name="isolationLevel">The isolation level supplied to the operation.</param>
     /// <returns>The value produced by this evaluation.</returns>
     protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) =>
         this.dbConnection.BeginTransaction(isolationLevel);
 
     /// <summary>
-    /// Creates db command.
+    /// Creates a command for the underlying connection.
     /// </summary>
     /// <returns>The value produced by the operation.</returns>
     protected override DbCommand CreateDbCommand()
@@ -129,7 +130,7 @@ internal sealed class LoggingDbConnection : DbConnection
     /// <summary>
     /// Disposes the wrapped resource and releases associated logging state.
     /// </summary>
-    /// <param name="disposing">The disposing parameter.</param>
+    /// <param name="disposing">The disposing supplied to the operation.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -139,4 +140,10 @@ internal sealed class LoggingDbConnection : DbConnection
 
         base.Dispose(disposing);
     }
+
+    private readonly DbConnection dbConnection;
+
+    private readonly ILogger logger;
+
+    private readonly Action<DbCommand>? configureCommand;
 }

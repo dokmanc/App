@@ -1,29 +1,31 @@
-﻿using System.Data;
-using System.Data.Common;
+﻿using System.Data.Common;
 using System.Runtime.CompilerServices;
 
 namespace App.Infrastructure.Data;
 
 /// <summary>
-/// Adds a named, typed parameter to a command. A null value is sent as a database null.
+/// Executes commands while recording the log message and caller for that run.
 /// </summary>
+/// <remarks>
+/// The execute methods receive compiler-supplied caller information through
+/// <see cref="CallerMemberNameAttribute"/>, <see cref="CallerFilePathAttribute"/>,
+/// and <see cref="CallerLineNumberAttribute"/>. Call sites leave those arguments unset.
+/// </remarks>
 internal static class CommandExtensions
 {
     /// <summary>
-    /// Adds one bound parameter to <paramref name="command"/>.
-    /// </summary>
-    public static void AddParameter(this DbCommand command, string name, object? value, DbType type)
-    {
-        DbParameter parameter = command.CreateParameter();
-        parameter.ParameterName = name;
-        parameter.DbType = type;
-        parameter.Value = value ?? DBNull.Value;
-        command.Parameters.Add(parameter);
-    }
-
-    /// <summary>
     /// Executes a non-query command and records <paramref name="message"/> on that command.
     /// </summary>
+    /// <param name="command">The <see cref="DbCommand"/> to execute.</param>
+    /// <param name="message">The text stored with the SQL trace for this run.</param>
+    /// <param name="cancellationToken">The token that cancels the execute.</param>
+    /// <param name="redact">
+    /// Parameter names whose values are omitted from the SQL trace.
+    /// </param>
+    /// <param name="callerMethod">The compiler-supplied calling method name.</param>
+    /// <param name="callerFile">The compiler-supplied calling file path.</param>
+    /// <param name="callerLine">The compiler-supplied calling line number.</param>
+    /// <returns>The affected-row count returned by the database.</returns>
     public static Task<int> ExecuteNonQueryAsync(
         this DbCommand command,
         string message,
@@ -47,6 +49,16 @@ internal static class CommandExtensions
     /// <summary>
     /// Executes a scalar command and records <paramref name="message"/> on that command.
     /// </summary>
+    /// <param name="command">The <see cref="DbCommand"/> to execute.</param>
+    /// <param name="message">The text stored with the SQL trace for this run.</param>
+    /// <param name="cancellationToken">The token that cancels the execute.</param>
+    /// <param name="redact">
+    /// Parameter names whose values are omitted from the SQL trace.
+    /// </param>
+    /// <param name="callerMethod">The compiler-supplied calling method name.</param>
+    /// <param name="callerFile">The compiler-supplied calling file path.</param>
+    /// <param name="callerLine">The compiler-supplied calling line number.</param>
+    /// <returns>The scalar value returned by the database.</returns>
     public static Task<object?> ExecuteScalarAsync(
         this DbCommand command,
         string message,
@@ -70,6 +82,16 @@ internal static class CommandExtensions
     /// <summary>
     /// Executes a reader command and records <paramref name="message"/> on that command.
     /// </summary>
+    /// <param name="command">The <see cref="DbCommand"/> to execute.</param>
+    /// <param name="message">The text stored with the SQL trace for this run.</param>
+    /// <param name="cancellationToken">The token that cancels the execute.</param>
+    /// <param name="redact">
+    /// Parameter names whose values are omitted from the SQL trace.
+    /// </param>
+    /// <param name="callerMethod">The compiler-supplied calling method name.</param>
+    /// <param name="callerFile">The compiler-supplied calling file path.</param>
+    /// <param name="callerLine">The compiler-supplied calling line number.</param>
+    /// <returns>An open data reader for consuming command results.</returns>
     public static Task<DbDataReader> ExecuteReaderAsync(
         this DbCommand command,
         string message,

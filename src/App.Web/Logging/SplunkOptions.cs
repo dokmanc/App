@@ -5,10 +5,13 @@ namespace App.Web.Logging;
 /// </summary>
 public sealed class SplunkOptions
 {
+    /// <summary>
+    /// Gets the section name for the Splunk options.
+    /// </summary>
     public const string SectionName = "Splunk";
 
     /// <summary>
-    /// Gets or sets whether the app posts log events to the HTTP Event Collector.
+    /// Gets or sets a value indicating whether gets or sets whether the app posts log events to the HTTP Event Collector.
     /// </summary>
     public bool Enabled { get; set; }
 

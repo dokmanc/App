@@ -1,9 +1,9 @@
+using App.Infrastructure.Logging;
 using Serilog.Core;
 using Serilog.Debugging;
 using Serilog.Events;
 using Serilog.Formatting;
 using Serilog.Parsing;
-using App.Infrastructure.Logging;
 
 namespace App.Web.Logging;
 
@@ -12,26 +12,6 @@ namespace App.Web.Logging;
 /// </summary>
 internal static class SplunkFailureLog
 {
-    private static readonly TimeSpan repeatWindow = TimeSpan.FromMinutes(1);
-
-    private static readonly Lock gate = new();
-
-    private static readonly ITextFormatter formatter = new ExcludingLogPropertiesJsonFormatter([]);
-
-    private static readonly MessageTemplate template = new MessageTemplateParser().Parse("Splunk event collector failed: {FailureDetail}");
-
-    private static readonly Listener failureListener = new();
-
-    private static LogFileRoller? roller;
-
-    private static string? directory;
-
-    private static string? lastDetail;
-
-    private static DateTime lastWrittenUtc;
-
-    private static int writing;
-
     /// <summary>
     /// Gets the sink listener used by this component.
     /// </summary>
@@ -40,8 +20,8 @@ internal static class SplunkFailureLog
     /// <summary>
     /// Attaches log-file diagnostics to Splunk sink failure callbacks.
     /// </summary>
-    /// <param name="logFileRoller">The log file roller parameter.</param>
-    /// <param name="logDirectory">The log directory parameter.</param>
+    /// <param name="logFileRoller">The log file roller supplied to the operation.</param>
+    /// <param name="logDirectory">The log directory supplied to the operation.</param>
     public static void Attach(LogFileRoller logFileRoller, string logDirectory)
     {
         ArgumentNullException.ThrowIfNull(logFileRoller);
@@ -70,7 +50,7 @@ internal static class SplunkFailureLog
     /// <summary>
     /// Records a sink failure message and writes it to the fallback log path.
     /// </summary>
-    /// <param name="detail">The detail parameter.</param>
+    /// <param name="detail">The detail supplied to the operation.</param>
     /// <param name="exception">Exception associated with the operation, when available.</param>
     public static void Report(string detail, Exception? exception = null)
     {
@@ -80,7 +60,7 @@ internal static class SplunkFailureLog
     /// <summary>
     /// Writes a fallback log entry describing the sink failure.
     /// </summary>
-    /// <param name="detail">The detail parameter.</param>
+    /// <param name="detail">The detail supplied to the operation.</param>
     /// <param name="exception">Exception associated with the operation, when available.</param>
     internal static void Write(string detail, Exception? exception)
     {
@@ -127,10 +107,30 @@ internal static class SplunkFailureLog
         }
     }
 
+    private static readonly TimeSpan repeatWindow = TimeSpan.FromMinutes(1);
+
+    private static readonly Lock gate = new();
+
+    private static readonly ExcludingLogPropertiesJsonFormatter formatter = new([]);
+
+    private static readonly MessageTemplate template = new MessageTemplateParser().Parse("Splunk event collector failed: {FailureDetail}");
+
+    private static readonly Listener failureListener = new();
+
+    private static LogFileRoller? roller;
+
+    private static string? directory;
+
+    private static string? lastDetail;
+
+    private static DateTime lastWrittenUtc;
+
+    private static int writing;
+
     /// <summary>
     /// Writes a diagnostic warning through Serilog self-log when fallback logging fails.
     /// </summary>
-    /// <param name="message">The message parameter.</param>
+    /// <param name="message">The message supplied to the operation.</param>
     private static void WriteDiagnostic(string message)
     {
         string detail = message;

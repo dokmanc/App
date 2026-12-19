@@ -1,25 +1,29 @@
 <Project>
-  <PropertyGroup>
-    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
-    <SolutionBuildStampFile>$(MSBuildThisFileDirectory)artifacts\build-stamp.txt</SolutionBuildStampFile>
-    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <RestoreLockedMode>true</RestoreLockedMode>
-  </PropertyGroup>
+	<PropertyGroup>
+		<IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
+		<SolutionBuildStampFile>$(MSBuildThisFileDirectory)artifacts\build-stamp.txt</SolutionBuildStampFile>
+	</PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>embedded</DebugType>
-    <Optimize>false</Optimize>
-  </PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+		<DebugSymbols>true</DebugSymbols>
+		<DebugType>embedded</DebugType>
+		<Optimize>false</Optimize>
+	</PropertyGroup>
 
-  <Target Name="SetSourceRevisionIdFromGit"
-          BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo"
-          Condition="'$(SourceRevisionId)' == ''">
-    <Exec Command="git rev-parse HEAD"
-          ConsoleToMSBuild="true"
-          IgnoreExitCode="true"
-          StandardOutputImportance="Low">
-      <Output TaskParameter="ConsoleOutput" PropertyName="SourceRevisionId" />
-    </Exec>
-  </Target>
+	<ItemGroup>
+		<PackageReference Include="StyleCop.Analyzers"
+								Version="1.3.180"
+								PrivateAssets="all" />
+	</ItemGroup>
+
+	<Target Name="SetSourceRevisionIdFromGit"
+			BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo"
+			Condition="'$(SourceRevisionId)' == ''">
+		<Exec Command="git rev-parse HEAD"
+			  ConsoleToMSBuild="true"
+			  IgnoreExitCode="true"
+			  StandardOutputImportance="Low">
+			<Output TaskParameter="ConsoleOutput" PropertyName="SourceRevisionId" />
+		</Exec>
+	</Target>
 </Project>

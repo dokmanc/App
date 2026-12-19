@@ -7,11 +7,10 @@ namespace App.Web.Pages;
 /// </summary>
 public class PrivacyModel : PageModel
 {
-    private readonly ILogger<PrivacyModel> logger;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="PrivacyModel"/> class.
     /// </summary>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public PrivacyModel(ILogger<PrivacyModel> logger)
     {
         this.logger = logger;
@@ -35,8 +34,10 @@ public class PrivacyModel : PageModel
         }
         catch (Exception e)
         {
-            //log the exception here if needed
+            // log the exception here if needed
             this.logger.LogError(e, "An error occurred while processing the request.");
         }
     }
+
+    private readonly ILogger<PrivacyModel> logger;
 }

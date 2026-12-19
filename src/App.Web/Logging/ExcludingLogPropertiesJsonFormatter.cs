@@ -9,12 +9,10 @@ namespace App.Web.Logging;
 /// </summary>
 internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
 {
-    private readonly JsonFormatter inner = new(renderMessage: true);
-    private readonly HashSet<string> excludedPropertyNames;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ExcludingLogPropertiesJsonFormatter"/> class.
     /// </summary>
+    /// <param name="excludedPropertyNames">The excluded property names supplied to the operation.</param>
     public ExcludingLogPropertiesJsonFormatter(IEnumerable<string> excludedPropertyNames)
     {
         ArgumentNullException.ThrowIfNull(excludedPropertyNames);
@@ -24,8 +22,8 @@ internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
     /// <summary>
     /// Formats the input value for display output.
     /// </summary>
-    /// <param name="logEvent">The log event parameter.</param>
-    /// <param name="output">The output parameter.</param>
+    /// <param name="logEvent">The log event supplied to the operation.</param>
+    /// <param name="output">The output supplied to the operation.</param>
     public void Format(LogEvent logEvent, TextWriter output)
     {
         ArgumentNullException.ThrowIfNull(logEvent);
@@ -57,10 +55,13 @@ internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
         this.inner.Format(sanitizedEvent, output);
     }
 
+    private readonly JsonFormatter inner = new(renderMessage: true);
+    private readonly HashSet<string> excludedPropertyNames;
+
     /// <summary>
     /// Evaluates whether excluded property.
     /// </summary>
-    /// <param name="logEvent">The log event parameter.</param>
+    /// <param name="logEvent">The log event supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private bool HasExcludedProperty(LogEvent logEvent) =>
         logEvent.Properties.Keys.Any(name => this.excludedPropertyNames.Contains(name));
