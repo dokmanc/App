@@ -7,8 +7,15 @@ using Serilog.Parsing;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests json log reader behavior.
+/// </summary>
 public class JsonLogReaderTests
 {
+    /// <summary>
+    /// Verifies <c>ReadAsyncMapsJsonFormatterOutput</c> behavior.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task ReadAsyncMapsJsonFormatterOutput()
     {
@@ -105,6 +112,10 @@ public class JsonLogReaderTests
         }
     }
 
+    /// <summary>
+    /// Verifies <c>ReadAsyncReadsRootTraceAndSpan</c> behavior.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task ReadAsyncReadsRootTraceAndSpan()
     {

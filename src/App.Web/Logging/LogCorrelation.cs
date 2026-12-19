@@ -8,6 +8,9 @@ namespace App.Web.Logging;
 /// </summary>
 internal static class LogCorrelation
 {
+    /// <summary>
+    /// The session cookie name.
+    /// </summary>
     public const string SessionCookieName = ".App.SessionId";
 
     private static readonly TimeSpan sessionLifetime = TimeSpan.FromDays(31);
@@ -15,7 +18,7 @@ internal static class LogCorrelation
     /// <summary>
     /// Adds correlation identifiers to each request scope and logging context.
     /// </summary>
-    /// <param name="app">The app parameter.</param>
+    /// <param name="app">The app supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static IApplicationBuilder UseLogCorrelation(this IApplicationBuilder app)
     {
@@ -34,7 +37,7 @@ internal static class LogCorrelation
     /// <summary>
     /// Ensures a stable session identifier exists for the current request.
     /// </summary>
-    /// <param name="httpContext">The http context parameter.</param>
+    /// <param name="httpContext">The http context supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static string EnsureSessionId(HttpContext httpContext)
     {

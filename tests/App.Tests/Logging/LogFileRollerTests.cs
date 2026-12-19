@@ -3,8 +3,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests log file roller behavior.
+/// </summary>
 public class LogFileRollerTests
 {
+    /// <summary>
+    /// Verifies that resumes newest file that is still under budget.
+    /// </summary>
     [Fact]
     public void ResolveKey_ResumesNewestFileThatIsStillUnderBudget()
     {
@@ -32,6 +38,9 @@ public class LogFileRollerTests
         }
     }
 
+    /// <summary>
+    /// Verifies that <c>ResolveKey</c> creates a new sequence when current file is over budget.
+    /// </summary>
     [Fact]
     public void ResolveKey_CreatesANewSequenceWhenCurrentFileIsOverBudget()
     {

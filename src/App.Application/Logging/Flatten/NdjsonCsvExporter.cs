@@ -11,8 +11,8 @@ public static class NdjsonCsvExporter
     /// <summary>
     /// Exports newline-delimited JSON records to CSV using flattened columns.
     /// </summary>
-    /// <param name="source">The source parameter.</param>
-    /// <param name="destination">The destination parameter.</param>
+    /// <param name="source">The source supplied to the operation.</param>
+    /// <param name="destination">The destination supplied to the operation.</param>
     /// <param name="options">Options that control operation behavior.</param>
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that completes when the operation finishes.</returns>
@@ -204,8 +204,8 @@ public static class NdjsonCsvExporter
     /// <summary>
     /// Writes one CSV row using the configured column order.
     /// </summary>
-    /// <param name="writer">The writer parameter.</param>
-    /// <param name="cells">The cells parameter.</param>
+    /// <param name="writer">The writer supplied to the operation.</param>
+    /// <param name="cells">The cells supplied to the operation.</param>
     /// <param name="cancellationToken">Token used to cancel the operation.</param>
     /// <returns>A task that completes when the operation finishes.</returns>
     private static async Task WriteRowAsync(StreamWriter writer, IReadOnlyList<string> cells, CancellationToken cancellationToken)

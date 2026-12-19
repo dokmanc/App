@@ -8,6 +8,8 @@ public sealed class BuildInfo
     /// <summary>
     /// Initializes a new instance of the <see cref="BuildInfo"/> class.
     /// </summary>
+    /// <param name="commit">The commit supplied to the operation.</param>
+    /// <param name="lastBuildUtc">The last build utc supplied to the operation.</param>
     public BuildInfo(string? commit, DateTimeOffset? lastBuildUtc)
     {
         Commit = commit;

@@ -18,6 +18,9 @@ public sealed class HealthRepository : IHealthRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="HealthRepository"/> class.
     /// </summary>
+    /// <param name="factories">The factories supplied to the operation.</param>
+    /// <param name="sqlScriptReader">The sql script reader supplied to the operation.</param>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public HealthRepository(
         IReadOnlyList<IDbConnectionFactory> factories,
         ISqlScriptReader sqlScriptReader,
@@ -30,6 +33,8 @@ public sealed class HealthRepository : IHealthRepository
     /// <summary>
     /// Runs health probes against all configured database connections.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IReadOnlyList<DatabaseHealth>> CheckAllAsync(CancellationToken cancellationToken = default)
     {
         Task<DatabaseHealth>[] checks = this.factories

@@ -61,6 +61,10 @@ public class EditModel : PageModel
     /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="name">Name of the target item.</param>
+    /// <param name="effectiveDate">Date on which the rate takes effect.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IActionResult> OnGetAsync(
         string? name,
         DateOnly? effectiveDate,
@@ -88,6 +92,8 @@ public class EditModel : PageModel
     /// <summary>
     /// Handles HTTP POST requests for this page model.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
         if (!this.ModelState.IsValid)

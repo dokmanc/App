@@ -3,8 +3,14 @@ using Microsoft.AspNetCore.Html;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests sql highlight behavior.
+/// </summary>
 public class SqlHighlightTests
 {
+    /// <summary>
+    /// Verifies that <c>Format</c> marks a search hit inside a keyword and a table name.
+    /// </summary>
     [Fact]
     public void Format_MarksASearchHitInsideAKeywordAndATableName()
     {
@@ -16,6 +22,9 @@ public class SqlHighlightTests
             StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Verifies that <c>Format</c> marks a search hit that sits inside a keyword.
+    /// </summary>
     [Fact]
     public void Format_MarksASearchHitThatSitsInsideAKeyword()
     {

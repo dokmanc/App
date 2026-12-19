@@ -26,6 +26,8 @@ public sealed class RateRepository : IRateRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="RateRepository"/> class.
     /// </summary>
+    /// <param name="connectionFactory">The connection factory supplied to the operation.</param>
+    /// <param name="sqlScriptReader">The sql script reader supplied to the operation.</param>
     public RateRepository(
         [FromKeyedServices(DatabaseStores.Fds)] IDbConnectionFactory connectionFactory,
         ISqlScriptReader sqlScriptReader) // {NOTE} unfiled/mdU7c618iDv1uSYJCHTXon.md {EDIT} {DELETE}
@@ -37,6 +39,9 @@ public sealed class RateRepository : IRateRepository
     /// <summary>
     /// Lists rate snapshots for the configured store and optional filter.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="nameFilter">The name filter supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IReadOnlyList<Rate>> ListAsync(
         string? nameFilter,
         CancellationToken cancellationToken = default)
@@ -100,6 +105,9 @@ public sealed class RateRepository : IRateRepository
     /// <summary>
     /// Counts rows matching the specified rate key.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="key">Key identifying the target item.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default)
     {
         string sql = GetFdsScript(SqlScripts.RateCount);
@@ -119,6 +127,10 @@ public sealed class RateRepository : IRateRepository
     /// <summary>
     /// Inserts a new rate row and returns affected-row count.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="rate">Rate to process.</param>
+    /// <param name="version">The version supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<int> InsertAsync(
         Rate rate,
         RateVersion version,
@@ -148,6 +160,12 @@ public sealed class RateRepository : IRateRepository
     /// <summary>
     /// Updates a rate using optimistic-concurrency checks and validation rules.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="originalKey">The original key supplied to the operation.</param>
+    /// <param name="rate">Rate to process.</param>
+    /// <param name="expected">The expected supplied to the operation.</param>
+    /// <param name="next">The next supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<int> UpdateAsync(
         RateKey originalKey,
         Rate rate,
@@ -184,6 +202,10 @@ public sealed class RateRepository : IRateRepository
     /// <summary>
     /// Deletes a rate using optimistic-concurrency checks.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="key">Key identifying the target item.</param>
+    /// <param name="expected">The expected supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<int> DeleteAsync(
         RateKey key,
         RateVersion expected,
@@ -203,13 +225,6 @@ public sealed class RateRepository : IRateRepository
             "Execute SQL to Delete a Rate",
             cancellationToken);
     }
-
-    /// <summary>
-    /// Resolves SQL script text for the current store. Assumes the current store is FDS.
-    /// </summary>
-    /// <param name="name">The name parameter.</param>
-    /// <returns>The value produced by this evaluation.</returns>
-    private string GetFdsScript(string name) => this.sqlScriptReader.Read(DatabaseStores.Fds, name);
 
     // OracleDbType.Date keeps the date columns bound as Oracle DATE. Left to infer,
     // a DateTime binds as TIMESTAMP, which makes Oracle convert the column and
@@ -249,9 +264,16 @@ public sealed class RateRepository : IRateRepository
         };
 
     /// <summary>
-    /// Converts the current value into datetime.
+    /// Converts a date to a date and time at midnight.
     /// </summary>
-    /// <param name="date">The date parameter.</param>
-    /// <returns>The value produced by this evaluation.</returns>
+    /// <param name="date">The date to convert.</param>
+    /// <returns>The date at midnight.</returns>
     private static DateTime ToDateTime(DateOnly date) => date.ToDateTime(TimeOnly.MinValue);
+
+    /// <summary>
+    /// Resolves SQL script text for the current store. Assumes the current store is FDS.
+    /// </summary>
+    /// <param name="name">Name of the item.</param>
+    /// <returns>The value produced by this evaluation.</returns>
+    private string GetFdsScript(string name) => this.sqlScriptReader.Read(DatabaseStores.Fds, name);
 }

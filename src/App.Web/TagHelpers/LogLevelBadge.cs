@@ -18,6 +18,11 @@ internal static class LogLevelBadge
     /// <summary>
     /// Creates the pill for a level, including its versioned icon.
     /// </summary>
+    /// <returns>The result of create.</returns>
+    /// <param name="level">The level supplied to the operation.</param>
+    /// <param name="viewContext">The view context supplied to the operation.</param>
+    /// <param name="urlHelperFactory">The url helper factory supplied to the operation.</param>
+    /// <param name="fileVersionProvider">The file version provider supplied to the operation.</param>
     public static TagBuilder Create(
         LogSeverity level,
         ViewContext viewContext,
@@ -49,6 +54,8 @@ internal static class LogLevelBadge
     /// <summary>
     /// Visible pill text. The level value itself stays the Serilog name.
     /// </summary>
+    /// <returns>The result of display name.</returns>
+    /// <param name="level">The level supplied to the operation.</param>
     public static string DisplayName(LogSeverity level) => level switch
     {
         LogSeverity.Information => "Info",

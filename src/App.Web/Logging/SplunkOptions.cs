@@ -11,7 +11,7 @@ public sealed class SplunkOptions
     public const string SectionName = "Splunk";
 
     /// <summary>
-    /// Gets or sets whether the app posts log events to the HTTP Event Collector.
+    /// Gets or sets a value indicating whether gets or sets whether the app posts log events to the HTTP Event Collector.
     /// </summary>
     public bool Enabled { get; set; }
 

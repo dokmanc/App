@@ -37,6 +37,9 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <summary>
     /// Initializes a new instance of the <see cref="LoggingDbCommand"/> class.
     /// </summary>
+    /// <param name="dbCommand">The db command supplied to the operation.</param>
+    /// <param name="owner">The owner supplied to the operation.</param>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public LoggingDbCommand(DbCommand dbCommand, LoggingDbConnection owner, ILogger logger)
     {
         this.dbCommand = dbCommand;
@@ -44,6 +47,9 @@ internal sealed class LoggingDbCommand : DbCommand
         this.logger = logger;
     }
 
+    /// <summary>
+    /// Gets or sets the command text.
+    /// </summary>
     [AllowNull]
     public override string CommandText
     {
@@ -51,30 +57,45 @@ internal sealed class LoggingDbCommand : DbCommand
         set => this.dbCommand.CommandText = value;
     }
 
+    /// <summary>
+    /// Gets or sets the command timeout.
+    /// </summary>
     public override int CommandTimeout
     {
         get => this.dbCommand.CommandTimeout;
         set => this.dbCommand.CommandTimeout = value;
     }
 
+    /// <summary>
+    /// Gets or sets the command type.
+    /// </summary>
     public override CommandType CommandType
     {
         get => this.dbCommand.CommandType;
         set => this.dbCommand.CommandType = value;
     }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether design time visible.
+    /// </summary>
     public override bool DesignTimeVisible
     {
         get => this.dbCommand.DesignTimeVisible;
         set => this.dbCommand.DesignTimeVisible = value;
     }
 
+    /// <summary>
+    /// Gets or sets the updated row source.
+    /// </summary>
     public override UpdateRowSource UpdatedRowSource
     {
         get => this.dbCommand.UpdatedRowSource;
         set => this.dbCommand.UpdatedRowSource = value;
     }
 
+    /// <summary>
+    /// Gets or sets the db connection.
+    /// </summary>
     protected override DbConnection? DbConnection
     {
         get => this.dbCommand.Connection;
@@ -86,6 +107,9 @@ internal sealed class LoggingDbCommand : DbCommand
     /// </summary>
     protected override DbParameterCollection DbParameterCollection => this.dbCommand.Parameters;
 
+    /// <summary>
+    /// Gets or sets the db transaction.
+    /// </summary>
     protected override DbTransaction? DbTransaction
     {
         get => this.dbCommand.Transaction;
@@ -135,6 +159,11 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <summary>
     /// Stores the log message, omitted parameter names, and repository execute line for the next execute on this command.
     /// </summary>
+    /// <param name="message">The message supplied to the operation.</param>
+    /// <param name="redact">The redact supplied to the operation.</param>
+    /// <param name="method">The method supplied to the operation.</param>
+    /// <param name="file">The file supplied to the operation.</param>
+    /// <param name="line">The line supplied to the operation.</param>
     internal void SetLog(
         string? message,
         IEnumerable<string>? redact,
@@ -172,6 +201,9 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <summary>
     /// Executes a reader command asynchronously and captures SQL timing and caller metadata when enabled.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="behavior">The behavior supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     protected override Task<DbDataReader> ExecuteDbDataReaderAsync(
         CommandBehavior behavior,
         CancellationToken cancellationToken) =>
@@ -186,7 +218,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <summary>
     /// Disposes the wrapped resource and releases associated logging state.
     /// </summary>
-    /// <param name="disposing">The disposing parameter.</param>
+    /// <param name="disposing">The disposing supplied to the operation.</param>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
@@ -195,90 +227,6 @@ internal sealed class LoggingDbCommand : DbCommand
         }
 
         base.Dispose(disposing);
-    }
-
-    /// <summary>
-    /// Performs the supplied command delegate and records SQL timing when trace logging is enabled.
-    /// </summary>
-    /// <typeparam name="T">The result type returned by the delegate.</typeparam>
-    /// <param name="execute">The execute parameter.</param>
-    /// <returns>The delegate result.</returns>
-    private T ExecuteLogged<T>(Func<T> execute)
-    {
-        if (!this.logger.IsEnabled(LogLevel.Trace))
-        {
-            return execute();
-        }
-
-        // Capture before the call so the timer starts after we have the frame,
-        // and so async continuations cannot change what we attribute the SQL to.
-        CallerInfo traceCallerInfo = this.caller ?? CaptureCaller();
-        Stopwatch stopwatch = Stopwatch.StartNew();
-
-        try
-        {
-            return execute();
-        }
-        finally
-        {
-            stopwatch.Stop();
-            WriteTraceLog(stopwatch.ElapsedMilliseconds, traceCallerInfo);
-        }
-    }
-
-    /// <summary>
-    /// Performs the supplied asynchronous command delegate and records SQL timing when trace logging is enabled.
-    /// </summary>
-    /// <typeparam name="T">The result type returned by the delegate.</typeparam>
-    /// <param name="execute">The execute parameter.</param>
-    /// <returns>A task that produces the delegate result.</returns>
-    private async Task<T> ExecuteLoggedAsync<T>(Func<Task<T>> execute)
-    {
-        if (!this.logger.IsEnabled(LogLevel.Trace))
-        {
-            return await execute();
-        }
-
-        CallerInfo traceCallerInfo = this.caller ?? CaptureCaller();
-        Stopwatch stopwatch = Stopwatch.StartNew();
-
-        try
-        {
-            return await execute();
-        }
-        finally
-        {
-            stopwatch.Stop();
-            WriteTraceLog(stopwatch.ElapsedMilliseconds, traceCallerInfo);
-        }
-    }
-
-    /// <summary>
-    /// Writes structured SQL trace data including elapsed time and caller context.
-    /// </summary>
-    /// <param name="elapsedMs">The elapsed ms parameter.</param>
-    /// <param name="traceCallerInfo">The caller recorded with this trace entry.</param>
-    private void WriteTraceLog(long elapsedMs, CallerInfo traceCallerInfo)
-    {
-        double elapsedSeconds = elapsedMs / 1000.00;
-
-        using (LogContext.PushProperty("Database", this.owner.StoreName))
-        using (LogContext.PushProperty("Sql", this.CommandText))
-        using (LogContext.PushProperty("Parameters", FormatParameters()))
-        using (LogContext.PushProperty("ElapsedSeconds", elapsedSeconds))
-        using (LogContext.PushProperty("CallerMethod", traceCallerInfo.Method))
-        using (LogContext.PushProperty("CallerFile", traceCallerInfo.File))
-        using (LogContext.PushProperty("CallerLine", traceCallerInfo.Line))
-        {
-            string effectiveDescription = this.description ?? "Executed SQL";
-
-            this.logger.Log(
-                LogLevel.Trace,
-                default,
-                effectiveDescription,
-                null,
-                static (state, _) => state);
-        }
     }
 
     /// <summary>
@@ -311,7 +259,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <summary>
     /// Evaluates whether skipped.
     /// </summary>
-    /// <param name="method">The method parameter.</param>
+    /// <param name="method">The method supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool IsSkipped(MethodBase method)
     {
@@ -340,7 +288,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <summary>
     /// Evaluates whether logging infrastructure.
     /// </summary>
-    /// <param name="type">The type parameter.</param>
+    /// <param name="type">The type supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool IsLoggingInfrastructure(Type type)
     {
@@ -360,7 +308,7 @@ internal sealed class LoggingDbCommand : DbCommand
     /// <summary>
     /// Retrieves caller method name for the current request context.
     /// </summary>
-    /// <param name="method">The method parameter.</param>
+    /// <param name="method">The method supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static string GetCallerMethodName(MethodBase method)
     {
@@ -386,6 +334,139 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
+    /// Normalizes a parameter name for JSON serialization.
+    /// </summary>
+    /// <param name="parameterName">The parameter name supplied to the operation.</param>
+    /// <returns>The value produced by the operation.</returns>
+    private static string JsonName(string? parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(parameterName))
+        {
+            return "?";
+        }
+
+        return parameterName[0] is ':' or '@'
+            ? parameterName[1..]
+            : parameterName;
+    }
+
+    private static HashSet<string>? RedactedNames(IEnumerable<string>? redact)
+    {
+        if (redact is null)
+        {
+            return null;
+        }
+
+        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string name in redact)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                names.Add(ParameterName(name));
+            }
+        }
+
+        return names;
+    }
+
+    private static string ParameterName(string? parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(parameterName))
+        {
+            return string.Empty;
+        }
+
+        return parameterName[0] is ':' or '@'
+            ? parameterName[1..]
+            : parameterName;
+    }
+
+    /// <summary>
+    /// Performs the supplied command delegate and records SQL timing when trace logging is enabled.
+    /// </summary>
+    /// <typeparam name="T">The result type returned by the delegate.</typeparam>
+    /// <param name="execute">The execute supplied to the operation.</param>
+    /// <returns>The result of execute logged.</returns>
+    private T ExecuteLogged<T>(Func<T> execute)
+    {
+        if (!this.logger.IsEnabled(LogLevel.Trace))
+        {
+            return execute();
+        }
+
+        // Capture before the call so the timer starts after we have the frame,
+        // and so async continuations cannot change what we attribute the SQL to.
+        CallerInfo traceCallerInfo = this.caller ?? CaptureCaller();
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        try
+        {
+            return execute();
+        }
+        finally
+        {
+            stopwatch.Stop();
+            WriteTraceLog(stopwatch.ElapsedMilliseconds, traceCallerInfo);
+        }
+    }
+
+    /// <summary>
+    /// Performs the supplied asynchronous command delegate and records SQL timing when trace logging is enabled.
+    /// </summary>
+    /// <typeparam name="T">The result type returned by the delegate.</typeparam>
+    /// <param name="execute">The execute supplied to the operation.</param>
+    /// <returns>A task that produces the delegate result.</returns>
+    private async Task<T> ExecuteLoggedAsync<T>(Func<Task<T>> execute)
+    {
+        if (!this.logger.IsEnabled(LogLevel.Trace))
+        {
+            return await execute();
+        }
+
+        CallerInfo traceCallerInfo = this.caller ?? CaptureCaller();
+        Stopwatch stopwatch = Stopwatch.StartNew();
+
+        try
+        {
+            return await execute();
+        }
+        finally
+        {
+            stopwatch.Stop();
+            WriteTraceLog(stopwatch.ElapsedMilliseconds, traceCallerInfo);
+        }
+    }
+
+    /// <summary>
+    /// Writes structured SQL trace data including elapsed time and caller context.
+    /// </summary>
+    /// <param name="elapsedMs">The elapsed ms supplied to the operation.</param>
+    /// <param name="traceCallerInfo">The caller recorded with this trace entry.</param>
+    private void WriteTraceLog(long elapsedMs, CallerInfo traceCallerInfo)
+    {
+        double elapsedSeconds = elapsedMs / 1000.00;
+
+        using (LogContext.PushProperty("Database", this.owner.StoreName))
+        using (LogContext.PushProperty("Sql", this.CommandText))
+        using (LogContext.PushProperty("Parameters", FormatParameters()))
+        using (LogContext.PushProperty("ElapsedSeconds", elapsedSeconds))
+        using (LogContext.PushProperty("CallerMethod", traceCallerInfo.Method))
+        using (LogContext.PushProperty("CallerFile", traceCallerInfo.File))
+        using (LogContext.PushProperty("CallerLine", traceCallerInfo.Line))
+        {
+            string effectiveDescription = this.description ?? "Executed SQL";
+
+            this.logger.Log(
+                LogLevel.Trace,
+                default,
+                effectiveDescription,
+                null,
+                static (state, _) => state);
+        }
+    }
+
+    /// <summary>
     /// Formats parameters.
     /// </summary>
     /// <returns>The value produced by the operation.</returns>
@@ -407,26 +488,9 @@ internal sealed class LoggingDbCommand : DbCommand
     }
 
     /// <summary>
-    /// Normalizes a parameter name for JSON serialization.
-    /// </summary>
-    /// <param name="parameterName">The parameter name parameter.</param>
-    /// <returns>The value produced by the operation.</returns>
-    private static string JsonName(string? parameterName)
-    {
-        if (string.IsNullOrWhiteSpace(parameterName))
-        {
-            return "?";
-        }
-
-        return parameterName[0] is ':' or '@'
-            ? parameterName[1..]
-            : parameterName;
-    }
-
-    /// <summary>
     /// Converts a database parameter value into a JSON-safe representation.
     /// </summary>
-    /// <param name="parameter">The parameter parameter.</param>
+    /// <param name="parameter">The parameter supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private object? JsonValue(IDataParameter parameter)
     {
@@ -460,37 +524,5 @@ internal sealed class LoggingDbCommand : DbCommand
     private bool IsRedacted(string? parameterName)
     {
         return this.redacted is not null && this.redacted.Contains(ParameterName(parameterName));
-    }
-
-    private static HashSet<string>? RedactedNames(IEnumerable<string>? redact)
-    {
-        if (redact is null)
-        {
-            return null;
-        }
-
-        HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
-
-        foreach (string name in redact)
-        {
-            if (!string.IsNullOrWhiteSpace(name))
-            {
-                names.Add(ParameterName(name));
-            }
-        }
-
-        return names;
-    }
-
-    private static string ParameterName(string? parameterName)
-    {
-        if (string.IsNullOrWhiteSpace(parameterName))
-        {
-            return string.Empty;
-        }
-
-        return parameterName[0] is ':' or '@'
-            ? parameterName[1..]
-            : parameterName;
     }
 }

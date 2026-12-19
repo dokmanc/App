@@ -6,8 +6,15 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace App.Tests.Rates;
 
+/// <summary>
+/// Tests rate service behavior.
+/// </summary>
 public class RateServiceTests
 {
+    /// <summary>
+    /// Verifies that <c>GetRatesAsync</c> returns repository page and trims filter.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task GetRatesAsync_ReturnsRepositoryPageAndTrimsFilter()
     {
@@ -26,6 +33,10 @@ public class RateServiceTests
         Assert.Null(result.Error);
     }
 
+    /// <summary>
+    /// Verifies that <c>GetRateAsync</c> returns snapshot from repository.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task GetRateAsync_ReturnsSnapshotFromRepository()
     {
@@ -40,6 +51,10 @@ public class RateServiceTests
         Assert.Equal(snapshot, result);
     }
 
+    /// <summary>
+    /// Verifies that <c>GetRateAsync</c> returns null when repository throws.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task GetRateAsync_ReturnsNullWhenRepositoryThrows()
     {
@@ -51,6 +66,10 @@ public class RateServiceTests
         Assert.Null(result);
     }
 
+    /// <summary>
+    /// Verifies that <c>CreateAsync</c> rejects invalid business rules before writing.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CreateAsync_RejectsInvalidBusinessRulesBeforeWriting()
     {
@@ -67,6 +86,10 @@ public class RateServiceTests
         Assert.Equal(0, repository.InsertCalls);
     }
 
+    /// <summary>
+    /// Verifies that <c>CreateAsync</c> rejects duplicate keys.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CreateAsync_RejectsDuplicateKeys()
     {
@@ -83,6 +106,10 @@ public class RateServiceTests
         Assert.Equal(0, repository.InsertCalls);
     }
 
+    /// <summary>
+    /// Verifies that inserts when rate is valid.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CreateAsync_InsertsWhenRateIsValid()
     {
@@ -98,6 +125,10 @@ public class RateServiceTests
         Assert.True(repository.InsertedVersion!.HasValue);
     }
 
+    /// <summary>
+    /// Verifies that <c>UpdateAsync</c> rejects renaming an existing rate.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task UpdateAsync_RejectsRenamingAnExistingRate()
     {
@@ -116,6 +147,10 @@ public class RateServiceTests
         Assert.Equal(0, repository.UpdateCalls);
     }
 
+    /// <summary>
+    /// Verifies that <c>UpdateAsync</c> reports conflict when no rows were updated.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task UpdateAsync_ReportsConflictWhenNoRowsWereUpdated()
     {
@@ -132,6 +167,10 @@ public class RateServiceTests
         Assert.Equal("This rate was changed by someone else since you opened it. Your changes were not saved.", result.Error);
     }
 
+    /// <summary>
+    /// Verifies that <c>DeleteAsync</c> reports missing when row is already gone.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task DeleteAsync_ReportsMissingWhenRowIsAlreadyGone()
     {
@@ -146,6 +185,10 @@ public class RateServiceTests
         Assert.Equal("This rate had already been deleted by someone else.", result.Error);
     }
 
+    /// <summary>
+    /// Verifies that <c>DeleteAsync</c> reports failure when repository throws.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task DeleteAsync_ReportsFailureWhenRepositoryThrows()
     {
@@ -160,6 +203,9 @@ public class RateServiceTests
         Assert.Equal("The rate could not be deleted. See the Logs page for details.", result.Error);
     }
 
+    /// <summary>
+    /// Verifies that round trips token and timestamp.
+    /// </summary>
     [Fact]
     public void RateVersion_RoundTripsTokenAndTimestamp()
     {

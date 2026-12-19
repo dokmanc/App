@@ -14,7 +14,7 @@ public sealed class RateFormModel : IValidatableObject
     private const string MinAmount = "-99999999999999999.99";
     private const string MaxAmount = "99999999999999999.99";
 
-    /// <summary>Key of the row being edited. Empty for a new rate.</summary>
+    /// <summary>Gets or sets key of the row being edited. Empty for a new rate.</summary>
     public string? OriginalName { get; set; }
 
     /// <summary>
@@ -23,21 +23,21 @@ public sealed class RateFormModel : IValidatableObject
     public DateOnly? OriginalEffectiveDate { get; set; }
 
     /// <summary>
-    /// Version the row carried when this form loaded, posted back so the save
+    /// Gets or sets version the row carried when this form loaded, posted back so the save
     /// can be refused if the row has moved on since.
     /// </summary>
     public string? Version { get; set; }
 
-    /// <summary>Another session saved the row, so the save was refused.</summary>
+    /// <summary>Gets or sets a value indicating whether another session saved the row, so the save was refused.</summary>
     public bool Conflict { get; set; }
 
-    /// <summary>The row is gone, so there is nothing left to save.</summary>
+    /// <summary>Gets or sets a value indicating whether the row is gone, so there is nothing left to save.</summary>
     public bool Missing { get; set; }
 
-    /// <summary>Message for the stale alert, supplied by the service.</summary>
+    /// <summary>Gets or sets message for the stale alert, supplied by the service.</summary>
     public string? StaleMessage { get; set; }
 
-    /// <summary>Where the alert's reload link points.</summary>
+    /// <summary>Gets or sets where the alert's reload link points.</summary>
     public string? ReloadUrl { get; set; }
 
     /// <summary>
@@ -99,8 +99,31 @@ public sealed class RateFormModel : IValidatableObject
             : new RateKey(this.OriginalName, this.OriginalEffectiveDate.Value);
 
     /// <summary>
+    /// Creates a form model from a persisted rate snapshot.
+    /// </summary>
+    /// <param name="snapshot">The snapshot supplied to the operation.</param>
+    /// <returns>The value produced by the operation.</returns>
+    public static RateFormModel FromSnapshot(RateSnapshot snapshot)
+    {
+        Rate rate = snapshot.Rate;
+
+        return new RateFormModel
+        {
+            OriginalName = rate.Name,
+            OriginalEffectiveDate = rate.EffectiveDate,
+            Version = snapshot.Version.ToToken(),
+            Name = rate.Name,
+            Amount = rate.Amount,
+            EffectiveDate = rate.EffectiveDate,
+            CancelDate = rate.NeverCancels ? null : rate.CancelDate,
+        };
+    }
+
+    /// <summary>
     /// Validates input and returns any business-rule violations.
     /// </summary>
+    /// <returns>The result of validate.</returns>
+    /// <param name="validationContext">The validation context supplied to the operation.</param>
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (this.EffectiveDate is { } effectiveDate && !RateRules.IsEffectiveDateAllowed(effectiveDate))
@@ -127,30 +150,10 @@ public sealed class RateFormModel : IValidatableObject
     }
 
     /// <summary>A blank cancel date is stored as the never-cancels sentinel.</summary>
+    /// <returns>The result of to rate.</returns>
     public Rate ToRate() => new(
         this.Name?.Trim() ?? string.Empty,
         this.Amount ?? 0m,
         this.EffectiveDate ?? default,
         this.CancelDate ?? RateRules.NeverCancels);
-
-    /// <summary>
-    /// Creates a form model from a persisted rate snapshot.
-    /// </summary>
-    /// <param name="snapshot">The snapshot parameter.</param>
-    /// <returns>The value produced by the operation.</returns>
-    public static RateFormModel FromSnapshot(RateSnapshot snapshot)
-    {
-        Rate rate = snapshot.Rate;
-
-        return new RateFormModel
-        {
-            OriginalName = rate.Name,
-            OriginalEffectiveDate = rate.EffectiveDate,
-            Version = snapshot.Version.ToToken(),
-            Name = rate.Name,
-            Amount = rate.Amount,
-            EffectiveDate = rate.EffectiveDate,
-            CancelDate = rate.NeverCancels ? null : rate.CancelDate,
-        };
-    }
 }

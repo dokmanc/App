@@ -39,7 +39,7 @@ public class IndexModel : PageModel
     public string? Search { get; set; }
 
     /// <summary>
-    /// Scroll offset of the page container, round-tripped so the list keeps its
+    /// Gets or sets scroll offset of the page container, round-tripped so the list keeps its
     /// place after a create, edit or delete post.
     /// </summary>
     [BindProperty(SupportsGet = true)]
@@ -51,7 +51,7 @@ public class IndexModel : PageModel
     [BindProperty]
     public RateFormModel Form { get; set; } = new();
 
-    /// <summary>Confirmation state for the delete dialog.</summary>
+    /// <summary>Gets confirmation state for the delete dialog.</summary>
     public RateDeleteFormModel DeleteForm { get; private set; } = new();
 
     /// <summary>
@@ -61,24 +61,24 @@ public class IndexModel : PageModel
     public string? StatusMessage { get; set; }
 
     /// <summary>
-    /// Gets or sets the rates used by this index page model used for page input and rendering state.
+    /// Gets the rates used by this index page model used for page input and rendering state.
     /// </summary>
     public IReadOnlyList<Rate> Rates { get; private set; } = [];
 
     /// <summary>
-    /// Gets or sets the load error used for page input and rendering state.
+    /// Gets the load error used for page input and rendering state.
     /// </summary>
     public string? LoadError { get; private set; }
 
     /// <summary>
-    /// Gets or sets the delete error used for page input and rendering state.
+    /// Gets the delete error used for page input and rendering state.
     /// </summary>
     public string? DeleteError { get; private set; }
 
-    /// <summary>True when the form posted back with errors and must reopen.</summary>
+    /// <summary>Gets a value indicating whether true when the form posted back with errors and must reopen.</summary>
     public bool ShowForm { get; private set; }
 
-    /// <summary>True when the delete dialog must reopen to report a stale row.</summary>
+    /// <summary>Gets a value indicating whether true when the delete dialog must reopen to report a stale row.</summary>
     public bool ShowDelete { get; private set; }
 
     /// <summary>
@@ -95,6 +95,10 @@ public class IndexModel : PageModel
     /// Fields for the dialog, read from the database rather than from the row
     /// the user clicked, so an edit always starts from current values.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="name">Name of the target item.</param>
+    /// <param name="effectiveDate">Date on which the rate takes effect.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IActionResult> OnGetFormAsync(
         string? name,
         DateOnly? effectiveDate,
@@ -118,6 +122,10 @@ public class IndexModel : PageModel
     /// Confirmation for the delete dialog, read fresh so the user sees current
     /// values and the post carries the version they saw.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="name">Name of the target item.</param>
+    /// <param name="effectiveDate">Date on which the rate takes effect.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IActionResult> OnGetDeleteFormAsync(
         string? name,
         DateOnly? effectiveDate,
@@ -142,6 +150,8 @@ public class IndexModel : PageModel
     /// <summary>
     /// Handles HTTP POST requests for this page model.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken cancellationToken)
     {
         if (!this.ModelState.IsValid)
@@ -186,6 +196,11 @@ public class IndexModel : PageModel
     /// <summary>
     /// Handles HTTP POST requests for this page model.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="name">Name of the target item.</param>
+    /// <param name="effectiveDate">Date on which the rate takes effect.</param>
+    /// <param name="version">The version supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IActionResult> OnPostDeleteAsync(
         string? name,
         DateOnly? effectiveDate,
@@ -255,7 +270,7 @@ public class IndexModel : PageModel
     /// <summary>
     /// Returns the rate form partial with the supplied model and status values.
     /// </summary>
-    /// <param name="form">The form parameter.</param>
+    /// <param name="form">The form supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private PartialViewResult FormPartial(RateFormModel form)
     {
@@ -302,7 +317,7 @@ public class IndexModel : PageModel
     /// <summary>
     /// Adds errors.
     /// </summary>
-    /// <param name="result">The result parameter.</param>
+    /// <param name="result">The result supplied to the operation.</param>
     private void AddErrors(RateSaveResult result)
     {
         foreach (RateRuleViolation violation in result.Violations)

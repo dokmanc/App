@@ -3,8 +3,14 @@ using Microsoft.AspNetCore.Html;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests search highlight behavior.
+/// </summary>
 public class SearchHighlightTests
 {
+    /// <summary>
+    /// Verifies that <c>Format</c> encodes when the term is blank.
+    /// </summary>
     [Fact]
     public void Format_EncodesWhenTheTermIsBlank()
     {
@@ -13,6 +19,9 @@ public class SearchHighlightTests
         Assert.Equal("&lt;ready&gt;", ToHtml(html));
     }
 
+    /// <summary>
+    /// Verifies that <c>Format</c> marks each occurrence without changing case.
+    /// </summary>
     [Fact]
     public void Format_MarksEachOccurrenceWithoutChangingCase()
     {
@@ -23,6 +32,9 @@ public class SearchHighlightTests
             ToHtml(html));
     }
 
+    /// <summary>
+    /// Verifies that <c>Format</c> encodes markup inside a match.
+    /// </summary>
     [Fact]
     public void Format_EncodesMarkupInsideAMatch()
     {

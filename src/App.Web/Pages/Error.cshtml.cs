@@ -16,6 +16,7 @@ public class ErrorModel : PageModel
     /// <summary>
     /// Initializes a new instance of the <see cref="ErrorModel"/> class.
     /// </summary>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public ErrorModel(ILogger<ErrorModel> logger)
     {
         this.logger = logger;

@@ -22,6 +22,7 @@ public sealed class FileSqlScriptReader : ISqlScriptReader
     /// <summary>
     /// Initializes a new instance of the <see cref="FileSqlScriptReader"/> class.
     /// </summary>
+    /// <param name="options">The options supplied to the operation.</param>
     public FileSqlScriptReader(IOptions<SqlFileOptions> options)
     {
         this.sqlFileOptions = options.Value;

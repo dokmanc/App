@@ -11,6 +11,10 @@ namespace App.Web.TagHelpers
     public class AlertTagHelper : TagHelper
     {
         // public string? Message { get; set; }
+
+        /// <summary>
+        /// Gets or sets the type.
+        /// </summary>
         public AlertType Type { get; set; }
 
         /// <summary>

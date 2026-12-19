@@ -14,8 +14,8 @@ public static class DependencyInjection
     /// <summary>
     /// Adds infrastructure.
     /// </summary>
-    /// <param name="services">The services parameter.</param>
-    /// <param name="configuration">The configuration parameter.</param>
+    /// <param name="services">The services supplied to the operation.</param>
+    /// <param name="configuration">The configuration supplied to the operation.</param>
     /// <param name="contentRootPath">Application content root path used to resolve relative files.</param>
     /// <returns>The value produced by the operation.</returns>
     public static IServiceCollection AddInfrastructure(

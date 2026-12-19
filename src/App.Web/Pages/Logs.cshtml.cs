@@ -16,6 +16,11 @@ namespace App.Web.Pages;
 /// </summary>
 public class LogsModel : PageModel
 {
+    /// <summary>
+    /// Query-string prefix for one Other Properties filter. The remainder of the key is the property name.
+    /// </summary>
+    public const string ExtraPropertyPrefix = "extra.";
+
     private readonly ILogViewerService logViewerService;
 
     private readonly string? repositoryRoot;
@@ -29,13 +34,11 @@ public class LogsModel : PageModel
     private readonly List<KeyValuePair<string, string>> extraProperties = [];
 
     /// <summary>
-    /// Query-string prefix for one Other Properties filter. The remainder of the key is the property name.
-    /// </summary>
-    public const string ExtraPropertyPrefix = "extra.";
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="LogsModel"/> class.
     /// </summary>
+    /// <param name="logViewerService">The log viewer service supplied to the operation.</param>
+    /// <param name="logFileOptions">The log file options supplied to the operation.</param>
+    /// <param name="splunkOptions">The splunk options supplied to the operation.</param>
     public LogsModel(
         ILogViewerService logViewerService,
         IOptions<LogFileOptions> logFileOptions,
@@ -132,6 +135,9 @@ public class LogsModel : PageModel
     /// </summary>
     public IReadOnlyList<KeyValuePair<string, string>> ExtraProperties => this.extraProperties;
 
+    /// <summary>
+    /// Gets the active filters.
+    /// </summary>
     public IReadOnlyList<ActiveLogFilter> ActiveFilters
     {
         get
@@ -168,12 +174,12 @@ public class LogsModel : PageModel
     public string? Q { get; set; }
 
     /// <summary>
-    /// Gets or sets the <see cref="LogFiles"/> used by this logs page model used for page input and rendering state.
+    /// Gets the <see cref="LogFiles"/> used by this logs page model used for page input and rendering state.
     /// </summary>
     public IReadOnlyList<LogFileDto> LogFiles { get; private set; } = [];
 
     /// <summary>
-    /// Gets or sets the entries used by this logs page model used for page input and rendering state.
+    /// Gets the entries used by this logs page model used for page input and rendering state.
     /// </summary>
     public IReadOnlyList<LogEntryDto> Entries { get; private set; } = [];
 
@@ -231,6 +237,9 @@ public class LogsModel : PageModel
     /// <summary>
     /// Builds log-route values while overriding a single key.
     /// </summary>
+    /// <returns>The result of log route with.</returns>
+    /// <param name="key">Key identifying the target item.</param>
+    /// <param name="value">Value to process.</param>
     public Dictionary<string, string> LogRouteWith(string key, string? value)
     {
         Dictionary<string, string?> values = CurrentRouteValues();
@@ -281,6 +290,9 @@ public class LogsModel : PageModel
     /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="logFile">The log file supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IActionResult> OnGetDownloadCsv(string? logFile, CancellationToken cancellationToken)
     {
         string? fileName = Path.GetFileName(logFile);
@@ -309,7 +321,7 @@ public class LogsModel : PageModel
     /// <summary>
     /// Builds a source-link URL for the log entry caller location when possible.
     /// </summary>
-    /// <param name="entry">The entry parameter.</param>
+    /// <param name="entry">The entry supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public string? SourceUrl(LogEntryDto entry)
     {
@@ -363,7 +375,7 @@ public class LogsModel : PageModel
     /// <summary>
     /// Formats kilobytes.
     /// </summary>
-    /// <param name="kilobytes">The kilobytes parameter.</param>
+    /// <param name="kilobytes">The kilobytes supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static string FormatKilobytes(long kilobytes)
     {
@@ -375,6 +387,39 @@ public class LogsModel : PageModel
         }
 
         return $"{kilobytes} KB";
+    }
+
+    /// <summary>
+    /// Adds active filter.
+    /// </summary>
+    /// <param name="filters">The filters supplied to the operation.</param>
+    /// <param name="label">The label supplied to the operation.</param>
+    /// <param name="value">Input value to evaluate or transform.</param>
+    /// <param name="queryName">The query name supplied to the operation.</param>
+    private static void AddActiveFilter(List<ActiveLogFilter> filters, string label, string? value, string queryName)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            filters.Add(new ActiveLogFilter(label, value, queryName));
+        }
+    }
+
+    /// <summary>
+    /// Creates a copy of route values excluding blank entries.
+    /// </summary>
+    private static Dictionary<string, string> WithoutBlanks(Dictionary<string, string?> values)
+    {
+        Dictionary<string, string> route = new(StringComparer.Ordinal);
+
+        foreach (KeyValuePair<string, string?> pair in values)
+        {
+            if (pair.Value is { } value && !string.IsNullOrWhiteSpace(value))
+            {
+                route[pair.Key] = value;
+            }
+        }
+
+        return route;
     }
 
     /// <summary>
@@ -484,37 +529,4 @@ public class LogsModel : PageModel
         "requestPath" => this.RequestPath,
         _ => null,
     };
-
-    /// <summary>
-    /// Adds active filter.
-    /// </summary>
-    /// <param name="filters">The filters parameter.</param>
-    /// <param name="label">The label parameter.</param>
-    /// <param name="value">Input value to evaluate or transform.</param>
-    /// <param name="queryName">The query name parameter.</param>
-    private static void AddActiveFilter(List<ActiveLogFilter> filters, string label, string? value, string queryName)
-    {
-        if (!string.IsNullOrWhiteSpace(value))
-        {
-            filters.Add(new ActiveLogFilter(label, value, queryName));
-        }
-    }
-
-    /// <summary>
-    /// Creates a copy of route values excluding blank entries.
-    /// </summary>
-    private static Dictionary<string, string> WithoutBlanks(Dictionary<string, string?> values)
-    {
-        Dictionary<string, string> route = new(StringComparer.Ordinal);
-
-        foreach (KeyValuePair<string, string?> pair in values)
-        {
-            if (pair.Value is { } value && !string.IsNullOrWhiteSpace(value))
-            {
-                route[pair.Key] = value;
-            }
-        }
-
-        return route;
-    }
 }

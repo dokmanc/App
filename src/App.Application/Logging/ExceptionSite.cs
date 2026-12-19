@@ -19,9 +19,9 @@ public static class ExceptionSite
     /// and returns whether a site with a file and line was found.
     /// </summary>
     /// <param name="exception">Exception associated with the operation, when available.</param>
-    /// <param name="methodName">The method parameter.</param>
-    /// <param name="file">The file parameter.</param>
-    /// <param name="line">The line parameter.</param>
+    /// <param name="methodName">The method name supplied to the operation.</param>
+    /// <param name="file">The file supplied to the operation.</param>
+    /// <param name="line">The line supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static bool TryCapture(Exception exception, out string methodName, out string file, out int line)
     {
@@ -34,10 +34,11 @@ public static class ExceptionSite
         StackFrame? fallbackStackFrame = null;
         MethodBase? fallbackMethod = null;
 
+        // {NOTE} unfiled/gKBuxiCxDWWg8KNTPZ7u65.md {EDIT} {DELETE}
         for (
              Exception? currentException = exception;
              currentException is not null;
-             currentException = currentException.InnerException) // {NOTE} unfiled/gKBuxiCxDWWg8KNTPZ7u65.md {EDIT} {DELETE}
+             currentException = currentException.InnerException)
         {
             StackTrace stackTrace = new(currentException, fNeedFileInfo: true);
 
@@ -93,7 +94,7 @@ public static class ExceptionSite
     /// <summary>
     /// Evaluates whether <paramref name="fullPath"/> contains the case-insensitive string "\src\".
     /// </summary>
-    /// <param name="fullPath">The full path parameter.</param>
+    /// <param name="fullPath">The full path supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool IsApplicationSource(string fullPath)
     {
@@ -104,7 +105,7 @@ public static class ExceptionSite
     /// <summary>
     /// Builds a stable method name for logging from reflection metadata.
     /// </summary>
-    /// <param name="method">The method parameter.</param>
+    /// <param name="method">The method supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static string MethodName(MethodBase method)
     {

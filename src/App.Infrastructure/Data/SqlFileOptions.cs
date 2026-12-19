@@ -5,6 +5,9 @@ namespace App.Infrastructure.Data;
 /// </summary>
 public sealed class SqlFileOptions
 {
+    /// <summary>
+    /// The section name.
+    /// </summary>
     public const string SectionName = "SqlFiles";
 
     /// <summary>

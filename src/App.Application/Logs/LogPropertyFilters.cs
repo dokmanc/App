@@ -21,14 +21,14 @@ public static class LogPropertyFilters
         "elapsedMs",
     };
 
-    /// <summary>The browser session, then one connection, then the request, its trace, and its span.</summary>
+    /// <summary>Gets the browser session, then one connection, then the request, its trace, and its span.</summary>
     public static IReadOnlyList<Definition> Scope { get; } = [sessionId, connectionId, requestId, traceId, spanId];
 
-    /// <summary>The page that handled the request.</summary>
+    /// <summary>Gets the page that handled the request.</summary>
     public static IReadOnlyList<Definition> Route { get; } = [actionId, actionName, requestPath];
 
     /// <summary>
-    /// Named query dimensions the log viewer applies beyond session and request id.
+    /// Gets named query dimensions the log viewer applies beyond session and request id.
     /// </summary>
     public static IReadOnlyList<Definition> All { get; } =
     [
@@ -43,8 +43,8 @@ public static class LogPropertyFilters
     /// <summary>
     /// Returns the value associated with a filter definition for the given log entry.
     /// </summary>
-    /// <param name="entry">The entry parameter.</param>
-    /// <param name="field">The field parameter.</param>
+    /// <param name="entry">The entry supplied to the operation.</param>
+    /// <param name="field">The field supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static string? Value(LogEntryDto entry, Definition field) => field.QueryName switch
     {
@@ -62,8 +62,8 @@ public static class LogPropertyFilters
     /// <summary>
     /// Evaluates whether any.
     /// </summary>
-    /// <param name="entry">The entry parameter.</param>
-    /// <param name="fields">The fields parameter.</param>
+    /// <param name="entry">The entry supplied to the operation.</param>
+    /// <param name="fields">The fields supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static bool HasAny(LogEntryDto entry, IReadOnlyList<Definition> fields)
     {
@@ -81,7 +81,7 @@ public static class LogPropertyFilters
     /// <summary>
     /// Resolves a user-facing label for a filter key.
     /// </summary>
-    /// <param name="extraKey">The extra key parameter.</param>
+    /// <param name="extraKey">The extra key supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     public static string DisplayName(string extraKey)
     {

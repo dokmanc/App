@@ -4,8 +4,15 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace App.Tests.Health;
 
+/// <summary>
+/// Tests health service behavior.
+/// </summary>
 public class HealthServiceTests
 {
+    /// <summary>
+    /// Verifies that <c>GetStatusAsync</c> returns repository results.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task GetStatusAsync_ReturnsRepositoryResults()
     {
@@ -19,6 +26,10 @@ public class HealthServiceTests
         Assert.Equal(expected, single);
     }
 
+    /// <summary>
+    /// Verifies that <c>GetStatusAsync</c> returns fallback entry when repository throws.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task GetStatusAsync_ReturnsFallbackEntryWhenRepositoryThrows()
     {

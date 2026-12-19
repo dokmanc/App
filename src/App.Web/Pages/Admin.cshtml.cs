@@ -28,6 +28,11 @@ public class AdminModel : PageModel
     /// <summary>
     /// Initializes a new instance of the <see cref="AdminModel"/> class.
     /// </summary>
+    /// <param name="levelSwitch">The level switch supplied to the operation.</param>
+    /// <param name="buildInfo">The build info supplied to the operation.</param>
+    /// <param name="logFileOptions">The log file options supplied to the operation.</param>
+    /// <param name="healthService">The health service supplied to the operation.</param>
+    /// <param name="splunkHealthCheck">The splunk health check supplied to the operation.</param>
     public AdminModel(
         LoggingLevelSwitch levelSwitch,
         BuildInfo buildInfo,
@@ -66,6 +71,9 @@ public class AdminModel : PageModel
     /// </summary>
     public DateTimeOffset? LastBuildUtc => this.buildInfo.LastBuildUtc;
 
+    /// <summary>
+    /// Gets the commit url.
+    /// </summary>
     public string? CommitUrl
     {
         get
@@ -93,7 +101,7 @@ public class AdminModel : PageModel
     public IReadOnlyList<DatabaseHealth> HealthChecks { get; private set; } = [];
 
     /// <summary>
-    /// Gets whether every configured database store responded.
+    /// Gets a value indicating whether every configured database store responded.
     /// </summary>
     public bool AllReachable => this.HealthChecks.Count > 0 && this.HealthChecks.All(health => health.IsReachable);
 
@@ -126,6 +134,8 @@ public class AdminModel : PageModel
     /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         this.Level = this.levelSwitch.MinimumLevel.ToString();
@@ -136,6 +146,7 @@ public class AdminModel : PageModel
     /// Handles HTTP POST requests for this page model.
     /// </summary>
     /// <returns>The value produced by the operation.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
         if (!LoggingLevelControl.TryParse(this.Level, out LogEventLevel parsed))
@@ -182,6 +193,7 @@ public class AdminModel : PageModel
     /// <summary>
     /// Loads database and Splunk health for the control panel.
     /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     private async Task LoadHealthAsync(CancellationToken cancellationToken)
     {
         this.HealthChecks = await this.healthService.GetStatusAsync(cancellationToken);

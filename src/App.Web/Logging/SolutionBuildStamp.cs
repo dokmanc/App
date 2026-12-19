@@ -7,6 +7,9 @@ namespace App.Web.Logging;
 /// </summary>
 internal static class SolutionBuildStamp
 {
+    /// <summary>
+    /// The file name.
+    /// </summary>
     public const string FileName = "build-stamp.txt";
 
     /// <summary>
@@ -45,7 +48,7 @@ internal static class SolutionBuildStamp
     /// Attempts to read and reports success without throwing for expected miss paths.
     /// </summary>
     /// <param name="path">Filesystem path to evaluate.</param>
-    /// <param name="stamp">The stamp parameter.</param>
+    /// <param name="stamp">The stamp supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static bool TryRead(string path, out DateTimeOffset? stamp)
     {

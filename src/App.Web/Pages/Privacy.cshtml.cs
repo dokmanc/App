@@ -12,6 +12,7 @@ public class PrivacyModel : PageModel
     /// <summary>
     /// Initializes a new instance of the <see cref="PrivacyModel"/> class.
     /// </summary>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public PrivacyModel(ILogger<PrivacyModel> logger)
     {
         this.logger = logger;

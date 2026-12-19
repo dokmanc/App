@@ -18,6 +18,9 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
     /// <summary>
     /// Initializes a new instance of the <see cref="OracleConnectionFactory"/> class.
     /// </summary>
+    /// <param name="storeName">The store name supplied to the operation.</param>
+    /// <param name="connectionString">The connection string supplied to the operation.</param>
+    /// <param name="loggerFactory">The logger factory supplied to the operation.</param>
     public OracleConnectionFactory(
         string storeName,
         string? connectionString,
@@ -41,6 +44,8 @@ public sealed class OracleConnectionFactory : IDbConnectionFactory
     /// <summary>
     /// Opens a database connection for the configured store.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<DbConnection> OpenConnectionAsync(CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(this.connectionString))

@@ -17,6 +17,7 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     /// <summary>
     /// Initializes a new instance of the <see cref="RateCancelDateAttribute"/> class.
     /// </summary>
+    /// <param name="effectiveDateProperty">The effective date property supplied to the operation.</param>
     public RateCancelDateAttribute(string effectiveDateProperty)
     {
         this.EffectiveDateProperty = effectiveDateProperty;
@@ -81,17 +82,6 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
     }
 
     /// <summary>
-    /// Reads the effective date property referenced by <see cref="EffectiveDateProperty"/>.
-    /// </summary>
-    /// <param name="validationContext">Validation context containing the current model instance.</param>
-    /// <returns>The effective date when available; otherwise, <see langword="null"/>.</returns>
-    private DateOnly? ReadEffectiveDate(ValidationContext validationContext)
-    {
-        PropertyInfo? property = validationContext.ObjectType.GetProperty(this.EffectiveDateProperty);
-        return property?.GetValue(validationContext.ObjectInstance) as DateOnly?;
-    }
-
-    /// <summary>
     /// Resolves the current local calendar date using the provided <see cref="TimeProvider"/> when available.
     /// </summary>
     /// <param name="timeProvider">Optional service object expected to be a <see cref="TimeProvider"/>.</param>
@@ -111,5 +101,16 @@ public sealed class RateCancelDateAttribute : ValidationAttribute, IClientModelV
         {
             context.Attributes.Add(key, value);
         }
+    }
+
+    /// <summary>
+    /// Reads the effective date property referenced by <see cref="EffectiveDateProperty"/>.
+    /// </summary>
+    /// <param name="validationContext">Validation context containing the current model instance.</param>
+    /// <returns>The effective date when available; otherwise, <see langword="null"/>.</returns>
+    private DateOnly? ReadEffectiveDate(ValidationContext validationContext)
+    {
+        PropertyInfo? property = validationContext.ObjectType.GetProperty(this.EffectiveDateProperty);
+        return property?.GetValue(validationContext.ObjectInstance) as DateOnly?;
     }
 }

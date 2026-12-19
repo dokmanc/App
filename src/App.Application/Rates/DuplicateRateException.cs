@@ -12,6 +12,8 @@ public sealed class DuplicateRateException : Exception
     /// <summary>
     /// Initializes a new instance of the <see cref="DuplicateRateException"/> class.
     /// </summary>
+    /// <param name="key">Key identifying the target item.</param>
+    /// <param name="innerException">The inner exception supplied to the operation.</param>
     public DuplicateRateException(RateKey key, Exception innerException)
         : base(
             $"Rate '{key.Name}' effective {RateRules.Format(key.EffectiveDate)} already exists.",

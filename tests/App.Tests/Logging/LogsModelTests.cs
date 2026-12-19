@@ -9,8 +9,15 @@ using Microsoft.Extensions.Options;
 
 namespace App.Tests.Logging;
 
+/// <summary>
+/// Tests logs model behavior.
+/// </summary>
 public class LogsModelTests
 {
+    /// <summary>
+    /// Verifies that <c>OnGetAsync</c> reads multiple extra property filters from the query.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task OnGetAsync_ReadsMultipleExtraPropertyFiltersFromTheQuery()
     {
@@ -31,6 +38,10 @@ public class LogsModelTests
         Assert.Equal(2, model.ExtraProperties.Count);
     }
 
+    /// <summary>
+    /// Verifies that log route preserves every extra property filter.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task OnGetAsync_LogRoutePreservesEveryExtraPropertyFilter()
     {
@@ -54,6 +65,10 @@ public class LogsModelTests
         Assert.Equal("abc12345", addingTrace[LogsModel.ExtraPropertyPrefix + "timerId"]);
     }
 
+    /// <summary>
+    /// Verifies that removing one extra property leaves the other.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task OnGetAsync_RemovingOneExtraPropertyLeavesTheOther()
     {

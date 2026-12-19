@@ -14,6 +14,9 @@ public static class LogFileRetention
     /// Call this once the host is built so the outcome can reach a log file,
     /// and again when a part rolls.
     /// </summary>
+    /// <param name="directory">The directory supplied to the operation.</param>
+    /// <param name="maxFolderBytes">The max folder bytes supplied to the operation.</param>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public static void TrimToBudget(string directory, long maxFolderBytes, ILogger logger)
     {
         if (!Directory.Exists(directory) || maxFolderBytes <= 0)
@@ -105,8 +108,8 @@ public static class LogFileRetention
     /// <summary>
     /// Sorts log files by oldest timestamp first, then by sequence number.
     /// </summary>
-    /// <param name="left">The left parameter.</param>
-    /// <param name="right">The right parameter.</param>
+    /// <param name="left">The left supplied to the operation.</param>
+    /// <param name="right">The right supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
     private static int CompareOldestFirst(LogFileSize left, LogFileSize right)
     {

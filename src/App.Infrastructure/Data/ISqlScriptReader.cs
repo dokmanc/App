@@ -1,5 +1,8 @@
 namespace App.Infrastructure.Data;
 
+/// <summary>
+/// Defines the contract for sql script reader.
+/// </summary>
 public interface ISqlScriptReader
 {
     /// <summary>

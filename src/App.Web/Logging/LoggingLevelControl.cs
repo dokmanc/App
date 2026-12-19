@@ -17,7 +17,7 @@ internal static class LoggingLevelControl
     /// <summary>
     /// Creates a logging level switch initialized from the application configuration.
     /// </summary>
-    /// <param name="configuration">The configuration parameter.</param>
+    /// <param name="configuration">The configuration supplied to the operation.</param>
     /// <returns>A LoggingLevelSwitch initialized with the configured logging level.</returns>
     public static LoggingLevelSwitch CreateSwitch(IConfiguration configuration)
     {
@@ -45,7 +45,7 @@ internal static class LoggingLevelControl
     /// <summary>
     /// Reads configured level from the configured source.
     /// </summary>
-    /// <param name="configuration">The configuration parameter.</param>
+    /// <param name="configuration">The configuration supplied to the operation.</param>
     /// <returns>The configured LogEventLevel or Information if the configuration is invalid.</returns>
     private static LogEventLevel ReadConfiguredLevel(IConfiguration configuration)
     {

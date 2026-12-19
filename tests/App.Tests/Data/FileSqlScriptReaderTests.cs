@@ -3,8 +3,14 @@ using Microsoft.Extensions.Options;
 
 namespace App.Tests.Data;
 
+/// <summary>
+/// Tests file sql script reader behavior.
+/// </summary>
 public class FileSqlScriptReaderTests
 {
+    /// <summary>
+    /// Verifies that loads script text from disk and caches it.
+    /// </summary>
     [Fact]
     public void Read_LoadsScriptTextFromDiskAndCachesIt()
     {
@@ -39,6 +45,9 @@ public class FileSqlScriptReaderTests
         }
     }
 
+    /// <summary>
+    /// Verifies that <c>Read</c> rejects invalid names.
+    /// </summary>
     [Fact]
     public void Read_RejectsInvalidNames()
     {
@@ -85,6 +94,9 @@ public class FileSqlScriptReaderTests
         }
     }
 
+    /// <summary>
+    /// Verifies that <c>Read</c> throws when script file is missing.
+    /// </summary>
     [Fact]
     public void Read_ThrowsWhenScriptFileIsMissing()
     {

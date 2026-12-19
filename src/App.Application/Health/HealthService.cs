@@ -16,6 +16,8 @@ public sealed class HealthService : IHealthService
     /// <summary>
     /// Initializes a new instance of the <see cref="HealthService"/> class.
     /// </summary>
+    /// <param name="repository">The repository supplied to the operation.</param>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public HealthService(IHealthRepository repository, ILogger<HealthService> logger)
     {
         this.repository = repository;
@@ -26,6 +28,8 @@ public sealed class HealthService : IHealthService
     /// <summary>
     /// Retrieves health status for each configured database store.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<IReadOnlyList<DatabaseHealth>> GetStatusAsync(CancellationToken cancellationToken = default)
     {
         try

@@ -35,6 +35,9 @@ public sealed class RateService : IRateService
     /// <summary>
     /// Initializes a new instance of the <see cref="RateService"/> class.
     /// </summary>
+    /// <param name="repository">The repository supplied to the operation.</param>
+    /// <param name="timeProvider">The time provider supplied to the operation.</param>
+    /// <param name="logger">The logger supplied to the operation.</param>
     public RateService(
         IRateRepository repository,
         TimeProvider timeProvider,
@@ -48,6 +51,9 @@ public sealed class RateService : IRateService
     /// <summary>
     /// Retrieves rates, applying optional name filtering and error handling.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="nameFilter">The name filter supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<RateListResult> GetRatesAsync(
         string? nameFilter,
         CancellationToken cancellationToken = default)
@@ -67,6 +73,9 @@ public sealed class RateService : IRateService
     /// <summary>
     /// Retrieves a single rate snapshot by key when it exists.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="key">Key identifying the target item.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<RateSnapshot?> GetRateAsync(
         RateKey key,
         CancellationToken cancellationToken = default)
@@ -85,6 +94,9 @@ public sealed class RateService : IRateService
     /// <summary>
     /// Creates a rate after normalization and business-rule validation.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="rate">Rate to process.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<RateSaveResult> CreateAsync(
         Rate rate,
         CancellationToken cancellationToken = default)
@@ -124,6 +136,11 @@ public sealed class RateService : IRateService
     /// <summary>
     /// Updates a rate using optimistic-concurrency checks and validation rules.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="originalKey">The original key supplied to the operation.</param>
+    /// <param name="rate">Rate to process.</param>
+    /// <param name="expected">The expected supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<RateSaveResult> UpdateAsync(
         RateKey originalKey,
         Rate rate,
@@ -187,6 +204,10 @@ public sealed class RateService : IRateService
     /// <summary>
     /// Deletes a rate using optimistic-concurrency checks.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="key">Key identifying the target item.</param>
+    /// <param name="expected">The expected supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
     public async Task<RateSaveResult> DeleteAsync(
         RateKey key,
         RateVersion expected,
@@ -213,6 +234,31 @@ public sealed class RateService : IRateService
             return RateSaveResult.Failed(DeleteFailed);
         }
     }
+
+    /// <summary>
+    /// Builds a duplicate-key validation result for the supplied rate.
+    /// </summary>
+    /// <param name="key">Domain key identifying the target record.</param>
+    /// <returns>The value produced by this evaluation.</returns>
+    private static RateSaveResult DuplicateKey(RateKey key) =>
+        RateSaveResult.Invalid(
+            RateFields.EffectiveDate,
+            $"Rate '{key.Name}' already has an effective date of {RateRules.Format(key.EffectiveDate)}.");
+
+    /// <summary>
+    /// Normalizes user-provided rate fields before validation and persistence.
+    /// </summary>
+    /// <param name="rate">Rate entity being validated or persisted.</param>
+    /// <returns>The value produced by this evaluation.</returns>
+    private static Rate Clean(Rate rate) => rate with { Name = rate.Name.Trim() };
+
+    /// <summary>
+    /// Normalizes optional text by trimming and collapsing empty values to null.
+    /// </summary>
+    /// <param name="value">Input value to evaluate or transform.</param>
+    /// <returns>The value produced by this evaluation.</returns>
+    private static string? Normalize(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>
     /// Validates input and returns any business-rule violations.
@@ -253,31 +299,6 @@ public sealed class RateService : IRateService
     /// </summary>
     /// <returns>The value produced by this evaluation.</returns>
     private RateVersion NextVersion() => RateVersion.Stamp(this.timeProvider.GetUtcNow());
-
-    /// <summary>
-    /// Builds a duplicate-key validation result for the supplied rate.
-    /// </summary>
-    /// <param name="key">Domain key identifying the target record.</param>
-    /// <returns>The value produced by this evaluation.</returns>
-    private static RateSaveResult DuplicateKey(RateKey key) =>
-        RateSaveResult.Invalid(
-            RateFields.EffectiveDate,
-            $"Rate '{key.Name}' already has an effective date of {RateRules.Format(key.EffectiveDate)}.");
-
-    /// <summary>
-    /// Normalizes user-provided rate fields before validation and persistence.
-    /// </summary>
-    /// <param name="rate">Rate entity being validated or persisted.</param>
-    /// <returns>The value produced by this evaluation.</returns>
-    private static Rate Clean(Rate rate) => rate with { Name = rate.Name.Trim() };
-
-    /// <summary>
-    /// Normalizes optional text by trimming and collapsing empty values to null.
-    /// </summary>
-    /// <param name="value">Input value to evaluate or transform.</param>
-    /// <returns>The value produced by this evaluation.</returns>
-    private static string? Normalize(string? value) =>
-        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>
     /// Returns today's local date from the configured <see cref="TimeProvider"/>.

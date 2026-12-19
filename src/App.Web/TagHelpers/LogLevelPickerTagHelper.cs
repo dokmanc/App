@@ -11,16 +11,21 @@ namespace App.Web.TagHelpers;
 /// Renders the log-level dropdown used by the Logs filter and the Control Panel.
 /// The posted value is the Serilog level name. The closed control shows that level's pill.
 /// </summary>
+/// <param name="fileVersionProvider">The file version provider supplied to the operation.</param>
+/// <param name="urlHelperFactory">The url helper factory supplied to the operation.</param>
 [HtmlTargetElement("log-level-picker", Attributes = "asp-for")]
 public sealed class LogLevelPickerTagHelper(
     IFileVersionProvider fileVersionProvider,
     IUrlHelperFactory urlHelperFactory)
     : TagHelper
 {
-    /// <summary>Model property that receives the chosen level name.</summary>
+    /// <summary>Gets or sets model property that receives the chosen level name.</summary>
     [HtmlAttributeName("asp-for")]
     public ModelExpression For { get; set; } = null!;
 
+    /// <summary>
+    /// Gets or sets the view context.
+    /// </summary>
     [ViewContext]
     [HtmlAttributeNotBound]
     public ViewContext ViewContext { get; set; } = null!;
@@ -28,6 +33,8 @@ public sealed class LogLevelPickerTagHelper(
     /// <summary>
     /// Replaces the tag with a dropdown of level pills. Radios carry the form field.
     /// </summary>
+    /// <param name="context">The context supplied to the operation.</param>
+    /// <param name="output">The output supplied to the operation.</param>
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         string name = this.ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(this.For.Name);

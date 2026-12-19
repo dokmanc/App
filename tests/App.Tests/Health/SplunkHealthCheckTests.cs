@@ -4,8 +4,15 @@ using App.Web.Logging;
 
 namespace App.Tests.Health;
 
+/// <summary>
+/// Tests splunk health check behavior.
+/// </summary>
 public class SplunkHealthCheckTests
 {
+    /// <summary>
+    /// Verifies <c>CheckAsync</c> behavior when disabled does not call splunk.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CheckAsync_WhenDisabled_DoesNotCallSplunk()
     {
@@ -19,6 +26,10 @@ public class SplunkHealthCheckTests
         Assert.Equal(0, handler.Calls);
     }
 
+    /// <summary>
+    /// Verifies <c>CheckAsync</c> behavior when enabled without credentials returns error.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CheckAsync_WhenEnabledWithoutCredentials_ReturnsError()
     {
@@ -32,6 +43,10 @@ public class SplunkHealthCheckTests
         Assert.Equal(0, handler.Calls);
     }
 
+    /// <summary>
+    /// Verifies <c>CheckAsync</c> behavior when collector is healthy returns working.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CheckAsync_WhenCollectorIsHealthy_ReturnsWorking()
     {
@@ -48,6 +63,10 @@ public class SplunkHealthCheckTests
         Assert.Equal("token", handler.LastRequest?.Headers.Authorization?.Parameter);
     }
 
+    /// <summary>
+    /// Verifies <c>CheckAsync</c> behavior when collector is disabled returns disabled.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CheckAsync_WhenCollectorIsDisabled_ReturnsDisabled()
     {
@@ -60,6 +79,10 @@ public class SplunkHealthCheckTests
         Assert.Equal("HEC is disabled", result.Message);
     }
 
+    /// <summary>
+    /// Verifies <c>CheckAsync</c> behavior when collector rejects the token returns error.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CheckAsync_WhenCollectorRejectsTheToken_ReturnsError()
     {
@@ -72,6 +95,10 @@ public class SplunkHealthCheckTests
         Assert.Equal("Invalid token", result.Message);
     }
 
+    /// <summary>
+    /// Verifies <c>CheckAsync</c> behavior when the host is unreachable returns error.
+    /// </summary>
+    /// <returns>A task that completes when the operation finishes.</returns>
     [Fact]
     public async Task CheckAsync_WhenTheHostIsUnreachable_ReturnsError()
     {

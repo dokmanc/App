@@ -7,7 +7,14 @@ namespace App.Application.Logging;
 /// </summary>
 public static class LogFileNames
 {
+    /// <summary>
+    /// The log file suffix.
+    /// </summary>
     public const string LogFileSuffix = ".log.json";
+
+    /// <summary>
+    /// The stamp format.
+    /// </summary>
     public const string StampFormat = "yyyyMMdd-HHmm";
 
     /// <summary>

@@ -24,6 +24,8 @@ public sealed class SplunkHealthCheck : ISplunkHealthCheck
     /// <summary>
     /// Initializes a new instance of the <see cref="SplunkHealthCheck"/> class.
     /// </summary>
+    /// <param name="options">The options supplied to the operation.</param>
+    /// <param name="httpClientFactory">The http client factory supplied to the operation.</param>
     public SplunkHealthCheck(IOptions<SplunkOptions> options, IHttpClientFactory httpClientFactory)
         : this(options.Value, httpClientFactory.CreateClient(HttpClientName))
     {
@@ -32,6 +34,8 @@ public sealed class SplunkHealthCheck : ISplunkHealthCheck
     /// <summary>
     /// Initializes a new instance of the <see cref="SplunkHealthCheck"/> class with an existing client.
     /// </summary>
+    /// <param name="options">The options supplied to the operation.</param>
+    /// <param name="httpClient">The http client supplied to the operation.</param>
     public SplunkHealthCheck(SplunkOptions options, HttpClient httpClient)
     {
         this.options = options;
@@ -90,6 +94,10 @@ public sealed class SplunkHealthCheck : ISplunkHealthCheck
     /// <summary>
     /// Maps a collector health response to working, disabled, or error.
     /// </summary>
+    /// <returns>The result of nterpret.</returns>
+    /// <param name="statusCode">The status code supplied to the operation.</param>
+    /// <param name="body">The body supplied to the operation.</param>
+    /// <param name="checkedAt">The checked at supplied to the operation.</param>
     internal static SplunkHealth Interpret(HttpStatusCode statusCode, string body, DateTimeOffset checkedAt)
     {
         if (TryReadHec(body, out int code, out string text))

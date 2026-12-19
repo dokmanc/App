@@ -11,6 +11,14 @@ internal static class CommandExtensions
     /// <summary>
     /// Executes a non-query command and records <paramref name="message"/> on that command.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="command">The command supplied to the operation.</param>
+    /// <param name="message">The message supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <param name="redact">The redact supplied to the operation.</param>
+    /// <param name="callerMethod">The caller method supplied to the operation.</param>
+    /// <param name="callerFile">The caller file supplied to the operation.</param>
+    /// <param name="callerLine">The caller line supplied to the operation.</param>
     public static Task<int> ExecuteNonQueryAsync(
         this DbCommand command,
         string message,
@@ -34,6 +42,14 @@ internal static class CommandExtensions
     /// <summary>
     /// Executes a scalar command and records <paramref name="message"/> on that command.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="command">The command supplied to the operation.</param>
+    /// <param name="message">The message supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <param name="redact">The redact supplied to the operation.</param>
+    /// <param name="callerMethod">The caller method supplied to the operation.</param>
+    /// <param name="callerFile">The caller file supplied to the operation.</param>
+    /// <param name="callerLine">The caller line supplied to the operation.</param>
     public static Task<object?> ExecuteScalarAsync(
         this DbCommand command,
         string message,
@@ -57,6 +73,14 @@ internal static class CommandExtensions
     /// <summary>
     /// Executes a reader command and records <paramref name="message"/> on that command.
     /// </summary>
+    /// <returns>A task representing the asynchronous operation and its result.</returns>
+    /// <param name="command">The command supplied to the operation.</param>
+    /// <param name="message">The message supplied to the operation.</param>
+    /// <param name="cancellationToken">Token used to cancel the operation.</param>
+    /// <param name="redact">The redact supplied to the operation.</param>
+    /// <param name="callerMethod">The caller method supplied to the operation.</param>
+    /// <param name="callerFile">The caller file supplied to the operation.</param>
+    /// <param name="callerLine">The caller line supplied to the operation.</param>
     public static Task<DbDataReader> ExecuteReaderAsync(
         this DbCommand command,
         string message,
