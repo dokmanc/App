@@ -40,11 +40,6 @@ dotnet_diagnostic.IDE0003.severity = none
 # Allow camelCase for private static readonly fields.
 dotnet_diagnostic.SA1311.severity = none
 
-[*.cshtml.cs]
-# Razor Page models use the PageNameModel convention.
-dotnet_diagnostic.SA1649.severity = none
-
-
 [*.{cs,cshtml}]
 # See https://www.jetbrains.com/help/resharper/EditorConfig_Index.html
 # Private static fields use camelCase, with no underscore prefix.
@@ -69,4 +64,4 @@ dotnet_diagnostic.IDE0008.severity = warning
 dotnet_diagnostic.SA1633.severity = none
 
 # SA1122: Allow empty string literals instead of requiring string.Empty
-dotnet_diagnostic.SA1122.severity = none 
+dotnet_diagnostic.SA1122.severity = none

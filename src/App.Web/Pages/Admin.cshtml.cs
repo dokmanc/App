@@ -15,17 +15,17 @@ namespace App.Web.Pages;
 /// <summary>
 /// Handles administrative settings, build metadata, and application health.
 /// </summary>
-public class AdminModel : PageModel
+public class Admin : PageModel
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="AdminModel"/> class.
+    /// Initializes a new instance of the <see cref="Admin"/> class.
     /// </summary>
     /// <param name="levelSwitch">The level switch supplied to the operation.</param>
     /// <param name="buildInfo">The build info supplied to the operation.</param>
     /// <param name="logFileOptions">The log file options supplied to the operation.</param>
     /// <param name="healthService">The health service supplied to the operation.</param>
     /// <param name="splunkHealthCheck">The splunk health check supplied to the operation.</param>
-    public AdminModel(
+    public Admin(
         LoggingLevelSwitch levelSwitch,
         BuildInfo buildInfo,
         IOptions<LogFileOptions> logFileOptions,
