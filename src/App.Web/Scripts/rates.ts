@@ -1,6 +1,16 @@
 const fnIsAmount = (target: EventTarget | null): target is HTMLInputElement =>
     target instanceof HTMLInputElement && target.dataset.rateField === "amount";                                        // {NOTE} unfiled/bBTM9RxscQSn35fB1gizSk.md {EDIT} {DELETE}
 
+type BootstrapWindow = Window & {
+    bootstrap?: {
+        Modal?: {
+            getOrCreateInstance(element: HTMLElement): {
+                show(): void;
+            };
+        };
+    };
+};
+
 document.addEventListener("keydown", (event) => {
     if (!fnIsAmount(event.target)) {
         return;
@@ -437,7 +447,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (editModal.dataset.rateOpen === "true") {
-            const modal = (window as unknown as { bootstrap?: any }).bootstrap?.Modal;
+            const modal = (window as BootstrapWindow).bootstrap?.Modal;
             modal?.getOrCreateInstance(editModal).show();
         }
     }
@@ -477,7 +487,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (deleteModal.dataset.rateOpen === "true") {
-            const modal = (window as unknown as { bootstrap?: any }).bootstrap?.Modal;
+            const modal = (window as BootstrapWindow).bootstrap?.Modal;
             modal?.getOrCreateInstance(deleteModal).show();
         }
     }

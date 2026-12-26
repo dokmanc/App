@@ -55,6 +55,9 @@
         "tests/App.Tests/bin/Debug/net11.0"
     ],
     "dotnet-test-explorer.testProjectPath": "tests/App.Tests/App.Tests.csproj",
+    "eslint.validate": [
+        "typescript"
+    ],
     "files.associations": {
         "*.mdc": "markdown"
     },

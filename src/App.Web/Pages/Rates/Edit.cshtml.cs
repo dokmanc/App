@@ -20,7 +20,7 @@ public class Edit : PageModel
     /// The <see cref="IRateService"/> that loads and saves rates.
     /// </param>
     /// <param name="logger">
-    /// The <see cref="ILogger{EditModel}"/> that receives timing entries.
+    /// The <see cref="ILogger{Edit}"/> that receives timing entries.
     /// </param>
     public Edit(IRateService rateService, ILogger<Edit> logger)
     {
