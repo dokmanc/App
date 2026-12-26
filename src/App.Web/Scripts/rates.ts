@@ -1,15 +1,8 @@
+import { parse, valid } from "./unobtrusive-validation.js";
+import "./rate-validation.js";
+
 const fnIsAmount = (target: EventTarget | null): target is HTMLInputElement =>
     target instanceof HTMLInputElement && target.dataset.rateField === "amount";                                        // {NOTE} unfiled/bBTM9RxscQSn35fB1gizSk.md {EDIT} {DELETE}
-
-type BootstrapWindow = Window & {
-    bootstrap?: {
-        Modal?: {
-            getOrCreateInstance(element: HTMLElement): {
-                show(): void;
-            };
-        };
-    };
-};
 
 document.addEventListener("keydown", (event) => {
     if (!fnIsAmount(event.target)) {
@@ -89,11 +82,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const editModal = document.getElementById("rate-modal");
     const deleteModal = document.getElementById("rate-delete-modal");
     const pageContainer = document.getElementById("page-container");
-
-    const validation = (): { parse(root?: ParentNode): void; valid(form: HTMLFormElement): boolean } | undefined =>
-        (window as unknown as {
-            unobtrusiveValidation?: { parse(root?: ParentNode): void; valid(form: HTMLFormElement): boolean };
-        }).unobtrusiveValidation;
 
     const fnTrigger = (event: Event): HTMLElement | null => {
         if (!('relatedTarget' in event)) return null;
@@ -255,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             form.addEventListener("submit", (event) => {
 
-                if (validation() && !validation()!.valid(form)) {
+                if (!valid(form)) {
                     event.preventDefault();
                     return;
                 }
@@ -399,7 +387,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // Validation attributes come with the swapped markup, so the
                 // validator has to be rebuilt against the new inputs.
                 if (form instanceof HTMLFormElement) {
-                    validation()?.parse(form);
+                    parse(form);
                 }
 
                 fnUpdateFullPageLink();
@@ -447,8 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (editModal.dataset.rateOpen === "true") {
-            const modal = (window as BootstrapWindow).bootstrap?.Modal;
-            modal?.getOrCreateInstance(editModal).show();
+            bootstrap.Modal.getOrCreateInstance(editModal).show();
         }
     }
 
@@ -487,8 +474,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (deleteModal.dataset.rateOpen === "true") {
-            const modal = (window as BootstrapWindow).bootstrap?.Modal;
-            modal?.getOrCreateInstance(deleteModal).show();
+            bootstrap.Modal.getOrCreateInstance(deleteModal).show();
         }
     }
 

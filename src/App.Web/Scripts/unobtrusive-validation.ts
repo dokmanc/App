@@ -240,8 +240,7 @@ const parse = (root: ParentNode = document): void => {
     });
 };
 
-const api: UnobtrusiveValidation = { addMethod, parse, valid };
-
-(window as unknown as { unobtrusiveValidation: UnobtrusiveValidation }).unobtrusiveValidation = api;
+export { addMethod, parse, valid };
+export type { MessageMethod, RuleMethod, UnobtrusiveValidation, ValidationParams };
 
 document.addEventListener("DOMContentLoaded", () => parse());
