@@ -55,15 +55,7 @@ public static class LogPropertyFilters
     /// <returns>The value produced by the operation.</returns>
     public static bool HasAny(LogEntryDto entry, IReadOnlyList<Definition> fields)
     {
-        foreach (Definition field in fields)
-        {
-            if (!string.IsNullOrWhiteSpace(Value(entry, field)))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return fields.Any(field => !string.IsNullOrWhiteSpace(Value(entry, field)));
     }
 
     /// <summary>

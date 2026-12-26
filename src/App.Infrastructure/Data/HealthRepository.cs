@@ -17,11 +17,9 @@ public sealed class HealthRepository : IHealthRepository
     /// </summary>
     /// <param name="factories">The factories supplied to the operation.</param>
     /// <param name="sqlScriptReader">The sql script reader supplied to the operation.</param>
-    /// <param name="logger">The logger supplied to the operation.</param>
     public HealthRepository(
         IReadOnlyList<IDbConnectionFactory> factories,
-        ISqlScriptReader sqlScriptReader,
-        ILogger<HealthRepository> logger)
+        ISqlScriptReader sqlScriptReader)
     {
         this.factories = factories;
         this.sqlScriptReader = sqlScriptReader;

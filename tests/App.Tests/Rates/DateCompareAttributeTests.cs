@@ -76,8 +76,8 @@ public class DateCompareAttributeTests
             CancelDate = new DateOnly(2026, 1, 10),
         };
         DateCompareAttribute attribute = new(
-            nameof(RateFormModel.EffectiveDate),
-            DateComparison.GreaterThanOrEqual);
+            DateComparison.GreaterThanOrEqual,
+            nameof(RateFormModel.EffectiveDate));
 
         ValidationResult? result = attribute.GetValidationResult(
             model.CancelDate,
@@ -92,8 +92,8 @@ public class DateCompareAttributeTests
     private static ValidationResult? Validate(RateFormModel model)
     {
         DateCompareAttribute attribute = new(
-            nameof(RateFormModel.EffectiveDate),
-            DateComparison.GreaterThan);
+            DateComparison.GreaterThan,
+            nameof(RateFormModel.EffectiveDate));
 
         return attribute.GetValidationResult(
             model.CancelDate,

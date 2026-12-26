@@ -79,8 +79,8 @@ public sealed class RateFormModel : IValidatableObject
     [DataType(DataType.Date)]
     [Display(Name = "Cancel date")]
     [DateCompare(
-        nameof(EffectiveDate),
         DateComparison.GreaterThan,
+        nameof(EffectiveDate),
         ErrorMessage = RateRules.CancelAfterEffectiveMessage)]
     [RateCancelDate]
     public DateOnly? CancelDate { get; set; }

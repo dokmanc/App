@@ -1,4 +1,6 @@
-﻿using System.Data.Common;
+﻿#pragma warning disable CA1068 // CancellationToken parameters must come last
+
+using System.Data.Common;
 using System.Runtime.CompilerServices;
 
 namespace App.Infrastructure.Data;
@@ -35,15 +37,9 @@ internal static class CommandExtensions
         [CallerFilePath] string? callerFile = null,
         [CallerLineNumber] int callerLine = 0)
     {
-        return Execute(
-            command,
-            message,
-            redact,
-            command.ExecuteNonQueryAsync,
-            cancellationToken,
-            callerMethod,
-            callerFile,
-            callerLine);
+        CallerInfo callerInfo = new(callerMethod, callerFile, callerLine);
+
+        return Execute(command, message, redact, command.ExecuteNonQueryAsync, cancellationToken, callerInfo);
     }
 
     /// <summary>
@@ -68,15 +64,9 @@ internal static class CommandExtensions
         [CallerFilePath] string? callerFile = null,
         [CallerLineNumber] int callerLine = 0)
     {
-        return Execute(
-            command,
-            message,
-            redact,
-            command.ExecuteScalarAsync,
-            cancellationToken,
-            callerMethod,
-            callerFile,
-            callerLine);
+        CallerInfo callerInfo = new(callerMethod, callerFile, callerLine);
+
+        return Execute(command, message, redact, command.ExecuteScalarAsync, cancellationToken, callerInfo);
     }
 
     /// <summary>
@@ -101,15 +91,9 @@ internal static class CommandExtensions
         [CallerFilePath] string? callerFile = null,
         [CallerLineNumber] int callerLine = 0)
     {
-        return Execute(
-            command,
-            message,
-            redact,
-            command.ExecuteReaderAsync,
-            cancellationToken,
-            callerMethod,
-            callerFile,
-            callerLine);
+        CallerInfo callerInfo = new(callerMethod, callerFile, callerLine);
+
+        return Execute(command, message, redact, command.ExecuteReaderAsync, cancellationToken, callerInfo);
     }
 
     private static async Task<T> Execute<T>(
@@ -118,12 +102,10 @@ internal static class CommandExtensions
         IEnumerable<string>? redact,
         Func<CancellationToken, Task<T>> execute,
         CancellationToken cancellationToken,
-        string? callerMethod,
-        string? callerFile,
-        int callerLine)
+        CallerInfo caller)
     {
         LoggingDbCommand? loggingDbCommand = command as LoggingDbCommand;
-        loggingDbCommand?.SetLog(message, redact, callerMethod, callerFile, callerLine);         // {NOTE} unfiled/936UECJz1PGDfDkS9kLyLi.md {EDIT} {DELETE}
+        loggingDbCommand?.SetLog(message, redact, caller.Method, caller.File, caller.Line);         // {NOTE} unfiled/936UECJz1PGDfDkS9kLyLi.md {EDIT} {DELETE}
 
         try
         {
@@ -134,4 +116,8 @@ internal static class CommandExtensions
             loggingDbCommand?.ClearLog();
         }
     }
+
+    private readonly record struct CallerInfo(string? Method, string? File, int Line);
 }
+
+#pragma warning restore CA1068

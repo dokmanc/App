@@ -49,8 +49,8 @@ try
             .Enrich.WithProperty("Commit", buildInfo.Commit ?? "")
             .WriteTo.Console(theme: AnsiConsoleTheme.Code)
             .WriteTo.Map(
-                keySelector: (LogEvent logEvent) => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
-                configure: (string fileName, LoggerSinkConfiguration loggerSinkConfiguration) =>
+                keySelector: logEvent => roller.ResolveKey(logEvent.Timestamp.LocalDateTime),
+                configure: (fileName, loggerSinkConfiguration) =>
                     loggerSinkConfiguration.File(
                         formatter: new ExcludingLogPropertiesJsonFormatter([]),
                         path: Path.Combine(logDirectory, fileName),

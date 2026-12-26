@@ -66,7 +66,10 @@ public static class LoggerExtensions
 
         using (logger.BeginScope(state))
         {
+            // Callers supply fixed message templates; this helper forwards them unchanged.
+#pragma warning disable CA2254
             logger.Log(LogLevel.Debug, exception, message, args);
+#pragma warning restore CA2254
         }
     }
 

@@ -2,6 +2,7 @@ aftermessage
 appsettings
 ASPNETCORE
 autofocus
+datecompare
 describedby
 ELAPSEDMS
 focusable
@@ -19,9 +20,12 @@ redisplays
 resharper
 Serilog
 sess
+stylecop
 stylesheet
+SYSLIB
 tabindex
 toggleable
+unfiled
 UseHsts
 valmsg
 Xunit

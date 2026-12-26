@@ -95,8 +95,8 @@ public class RateFormModelTests
             CancelDate = new DateOnly(2026, 1, 9),
         };
         DateCompareAttribute attribute = new(
-            nameof(RateFormModel.EffectiveDate),
-            DateComparison.GreaterThan)
+            DateComparison.GreaterThan,
+            nameof(RateFormModel.EffectiveDate))
         {
             ErrorMessage = RateRules.CancelAfterEffectiveMessage,
         };

@@ -38,7 +38,7 @@ internal sealed class CaptureLogger : ILogger
     {
         if (state is IEnumerable<KeyValuePair<string, object>> pairs)
         {
-            Scope.AddRange(pairs);
+            this.Scope.AddRange(pairs);
         }
 
         return NullScope.Instance;
@@ -67,9 +67,9 @@ internal sealed class CaptureLogger : ILogger
         Exception? exception,
         Func<TState, Exception?, string> formatter)
     {
-        EntryCount++;
+        this.EntryCount++;
         string text = formatter(state, exception);
-        Formatted = text;
-        Messages.Add(text);
+        this.Formatted = text;
+        this.Messages.Add(text);
     }
 }

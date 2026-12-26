@@ -8,23 +8,23 @@ namespace App.Web.Validation;
 /// Compares a date property with another date property on the same model and
 /// emits the matching unobtrusive client rule.
 /// </summary>
-[AttributeUsage(AttributeTargets.Property)]
+[AttributeUsage(AttributeTargets.Property)]                                                     // {NOTE} unfiled/ag4TDFbWX8QRGBmRdHBzqM.md {EDIT} {DELETE}
 public sealed class DateCompareAttribute : ValidationAttribute, IClientModelValidator
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="DateCompareAttribute"/> class.
     /// </summary>
-    /// <param name="otherProperty">
-    /// The other date property to compare with.
-    /// </param>
     /// <param name="comparison">
     /// The <see cref="DateComparison"/> the value must satisfy against
     /// <paramref name="otherProperty"/>.
     /// </param>
-    public DateCompareAttribute(string otherProperty, DateComparison comparison)
+    /// <param name="otherProperty">
+    /// The other date property to compare with.
+    /// </param>
+    public DateCompareAttribute(DateComparison comparison, string otherProperty)
     {
-        this.OtherProperty = otherProperty;
         this.Comparison = comparison;
+        this.OtherProperty = otherProperty;
     }
 
     /// <summary>
