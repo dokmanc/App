@@ -84,17 +84,22 @@ public class RateFormModelTests
     }
 
     /// <summary>
-    /// Verifies that <c>RateCancelDateAttribute</c> rejects cancel date before effective date.
+    /// Verifies that <c>DateCompareAttribute</c> rejects cancel date before effective date.
     /// </summary>
     [Fact]
-    public void RateCancelDateAttribute_RejectsCancelDateBeforeEffectiveDate()
+    public void DateCompareAttribute_RejectsCancelDateBeforeEffectiveDate()
     {
         RateFormModel model = new()
         {
             EffectiveDate = new DateOnly(2026, 1, 10),
             CancelDate = new DateOnly(2026, 1, 9),
         };
-        RateCancelDateAttribute attribute = new(nameof(RateFormModel.EffectiveDate));
+        DateCompareAttribute attribute = new(
+            nameof(RateFormModel.EffectiveDate),
+            DateComparison.GreaterThan)
+        {
+            ErrorMessage = RateRules.CancelAfterEffectiveMessage,
+        };
 
         ValidationResult? result = attribute.GetValidationResult(model.CancelDate, new ValidationContext(model)
         {
@@ -103,6 +108,29 @@ public class RateFormModelTests
 
         Assert.NotNull(result);
         Assert.Equal(RateRules.CancelAfterEffectiveMessage, result.ErrorMessage);
+    }
+
+    /// <summary>
+    /// Verifies that <c>RateCancelDateAttribute</c> rejects a cancel date beyond the horizon.
+    /// </summary>
+    [Fact]
+    public void RateCancelDateAttribute_RejectsCancelDateBeyondHorizon()
+    {
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+        RateFormModel model = new()
+        {
+            EffectiveDate = today,
+            CancelDate = RateRules.MaxCancelDate(today).AddDays(1),
+        };
+        RateCancelDateAttribute attribute = new();
+
+        ValidationResult? result = attribute.GetValidationResult(model.CancelDate, new ValidationContext(model)
+        {
+            MemberName = nameof(RateFormModel.CancelDate),
+        });
+
+        Assert.NotNull(result);
+        Assert.Equal(RateRules.CancelHorizonMessage, result.ErrorMessage);
     }
 
     /// <summary>
