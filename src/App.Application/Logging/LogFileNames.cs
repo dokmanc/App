@@ -121,15 +121,12 @@ public static class LogFileNames
 
         int sequence = 0;
 
-        if (parts.Length == 3)
-        {
-            if (parts[2].Length == 0 ||
+        if (parts.Length == 3 && (parts[2].Length == 0 ||
                 !parts[2].All(char.IsDigit) ||
                 !int.TryParse(parts[2], CultureInfo.InvariantCulture, out sequence) ||
-                sequence < 0)
-            {
-                return false;
-            }
+                sequence < 0))
+        {
+            return false;
         }
 
         stamp = new LogFileStamp(

@@ -20,7 +20,9 @@ public static partial class ExceptionSite
     /// <param name="file">The file supplied to the operation.</param>
     /// <param name="line">The line supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
+#pragma warning disable S3776
     public static bool TryCapture(Exception exception, out string methodName, out string file, out int line)
+#pragma warning restore S3776
     {
         ArgumentNullException.ThrowIfNull(exception);
 

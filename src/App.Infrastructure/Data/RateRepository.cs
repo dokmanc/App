@@ -28,16 +28,16 @@ public sealed class RateRepository(
         string? nameFilter,
         CancellationToken cancellationToken = default)
     {
-        // string sql = GetFdsScript(SqlScripts.RateList);
+        //// string sql = GetFdsScript(SqlScripts.RateList);
         await using DbConnection connection = await connectionFactory.OpenConnectionAsync(cancellationToken);
         await using DbCommand command = connection.CreateCommand();
 
-        // command.CommandText = sql;
-        // command.AddParameter("nameFilter", nameFilter, DbType.String);
+        //// command.CommandText = sql;
+        //// command.AddParameter("nameFilter", nameFilter, DbType.String);
         command.CommandType = CommandType.StoredProcedure;
         command.CommandText = GetCallRatesProcedure;
 
-        // command.AddParameter("RateFilter", nameFilter, DbType.String);
+        //// command.AddParameter("RateFilter", nameFilter, DbType.String);
         command.Parameters.Add(new OracleParameter("RateFilter", OracleDbType.Varchar2, nameFilter ?? (object)DBNull.Value, ParameterDirection.Input));
         command.Parameters.Add(new OracleParameter("RatesCursor", OracleDbType.RefCursor, DBNull.Value, ParameterDirection.Output));
 

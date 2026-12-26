@@ -23,7 +23,7 @@
 
 @if (Model.StatusMessage is not null)
 {
-    <div class="alert alert-success" role="status">@Model.StatusMessage</div>
+    <output class="alert alert-success">@Model.StatusMessage</output>
 }
 
 @if (Model.DeleteError is not null)
@@ -55,11 +55,11 @@
 }
 else if (Model.Rates.Count == 0)
 {
-    <div class="alert alert-info" role="status">
+    <output class="alert alert-info">
         @(string.IsNullOrWhiteSpace(Model.Search)
             ? "No rates have been added yet."
             : $"No rates match \"{Model.Search}\".")
-    </div>
+    </output>
 }
 else
 {
