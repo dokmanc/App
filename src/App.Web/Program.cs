@@ -6,9 +6,7 @@ using App.Infrastructure.Logging;
 using App.Web.Logging;
 using Microsoft.Extensions.Options;
 using Serilog;
-using Serilog.Configuration;
 using Serilog.Core;
-using Serilog.Events;
 using Serilog.Sinks.SystemConsole.Themes;
 
 Log.Logger = new LoggerConfiguration()

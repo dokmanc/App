@@ -1,6 +1,6 @@
-type ValidationParams = Record<string, string>;
+type ValidationParams = Record<string, string>;                                                                         // {NOTE} unfiled/wMNyZNCRfLf1yUeeA5AnRj.md {EDIT} {DELETE}
 
-type RuleMethod = (
+type RuleMethod = (                                                                                                     // {NOTE} unfiled/2hq2pZE4P8qxspkZWyh2MJ.md {EDIT} {DELETE}
     value: string,
     element: HTMLInputElement,
     params: ValidationParams) => boolean;
@@ -19,7 +19,7 @@ interface UnobtrusiveValidation {
     addMethod(name: string, method: RuleMethod, message?: MessageMethod): void;
     parse(root?: ParentNode): void;
     valid(form: HTMLFormElement): boolean;
-}
+}                                                                                                                       // {NOTE} unfiled/iRxYhniYpxqt4gceDocy6n.md {EDIT} {DELETE}
 
 const methods = new Map<string, { method: RuleMethod; message?: MessageMethod }>();
 const boundForms = new WeakSet<HTMLFormElement>();
@@ -81,7 +81,7 @@ const modelPrefix = (fieldName: string): string =>
     fieldName.substring(0, fieldName.lastIndexOf(".") + 1);
 
 const resolveName = (value: string, prefix: string): string =>
-    value.indexOf("*.") === 0 ? value.replace("*.", prefix) : value;
+    value.startsWith("*.") ? value.replace("*.", prefix) : value;
 
 const findField = (form: HTMLFormElement, name: string): HTMLInputElement | null =>
     form.querySelector<HTMLInputElement>(`[name="${CSS.escape(name)}"]`);

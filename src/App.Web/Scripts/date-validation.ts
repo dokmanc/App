@@ -14,7 +14,7 @@ const otherValue = (element: HTMLInputElement, otherName: string | undefined): s
     }
 
     const prefix = element.name.substring(0, element.name.lastIndexOf(".") + 1);
-    const name = otherName.indexOf("*.") === 0 ? otherName.replace("*.", prefix) : otherName;
+    const name = otherName.startsWith("*.") ? otherName.replace("*.", prefix) : otherName;
     return element.form.querySelector<HTMLInputElement>(`[name="${CSS.escape(name)}"]`)?.value ?? "";
 };
 
@@ -39,7 +39,7 @@ const matches = (value: string, other: string, comparison: string | undefined): 
 
 addMethod(
     rule,
-    (value, element, params) => {
+    (value: string, element: HTMLInputElement, params: Record<string, string>) => {
         const other = otherValue(element, params.other);
         return !isIsoDate(value) || !isIsoDate(other) || matches(value, other, params.comparison);
     });
