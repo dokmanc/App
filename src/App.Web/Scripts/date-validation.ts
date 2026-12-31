@@ -40,6 +40,6 @@ const matches = (value: string, other: string, comparison: string | undefined): 
 addMethod(
     rule,
     (value: string, element: HTMLInputElement, params: Record<string, string>) => {
-        const other = otherValue(element, params.other);
+        const other : string = otherValue(element, params.other);
         return !isIsoDate(value) || !isIsoDate(other) || matches(value, other, params.comparison);
     });

@@ -15,12 +15,6 @@ interface RuleDefinition {
     params: ValidationParams;
 }
 
-interface UnobtrusiveValidation {
-    addMethod(name: string, method: RuleMethod, message?: MessageMethod): void;
-    parse(root?: ParentNode): void;
-    valid(form: HTMLFormElement): boolean;
-}                                                                                                                       // {NOTE} unfiled/iRxYhniYpxqt4gceDocy6n.md {EDIT} {DELETE}
-
 const methods = new Map<string, { method: RuleMethod; message?: MessageMethod }>();
 const boundForms = new WeakSet<HTMLFormElement>();
 const boundInputs = new WeakSet<HTMLInputElement>();
@@ -37,7 +31,7 @@ addMethod("required", (value) => !isEmpty(value));
 addMethod("number", (value) =>
     isEmpty(value) || /^-?(?:\d+|\d{1,3}(?:,\d{3})+)?(?:\.\d+)?$/.test(value));
 
-addMethod("length", (value, _element, params) => {
+addMethod("length", (value, _element, params) => {                                                                      // {NOTE} unfiled/tRb2PHXdY8HBe6z6CCE4XZ.md {EDIT} {DELETE}
     if (isEmpty(value)) {
         return true;
     }
@@ -240,7 +234,7 @@ const parse = (root: ParentNode = document): void => {
     });
 };
 
-export { addMethod, parse, valid };
-export type { MessageMethod, RuleMethod, UnobtrusiveValidation, ValidationParams };
+export { addMethod, parse, valid };                                                                                     // {NOTE} unfiled/iRxYhniYpxqt4gceDocy6n.md {EDIT} {DELETE}
+export type { MessageMethod, RuleMethod, ValidationParams };
 
 document.addEventListener("DOMContentLoaded", () => parse());

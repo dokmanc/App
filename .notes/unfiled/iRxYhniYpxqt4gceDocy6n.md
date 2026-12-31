@@ -1,6 +1,6 @@
 # Explanation
 
-`UnobtrusiveValidation` describes the public client-validation API of this module. The file exports three functions that match these members: `addMethod`, `parse`, and `valid`.
+This module exports three functions: `addMethod`, `parse`, and `valid`.
 
 `addMethod` registers a named check. `name` matches a `data-val-*` rule such as `"required"` or `"datecompare"`. `method` is the `RuleMethod` that returns whether the field passes. The optional `message` is a `MessageMethod` that can build the error text from the rule parameters and the input. The implementation stores the pair in the `methods` map.
 

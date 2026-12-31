@@ -9,7 +9,9 @@ namespace App.Web.Validation;
 /// emits the matching unobtrusive client rule.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property)]                                                     // {NOTE} unfiled/ag4TDFbWX8QRGBmRdHBzqM.md {EDIT} {DELETE}
-public sealed class DateCompareAttribute : ValidationAttribute, IClientModelValidator
+public sealed class
+    DateCompareAttribute : ValidationAttribute,
+    IClientModelValidator                                                                               // {NOTE} unfiled/oH1bsEPY3CfX5gSVqrRins.md {EDIT} {DELETE}
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="DateCompareAttribute"/> class.
@@ -63,7 +65,7 @@ public sealed class DateCompareAttribute : ValidationAttribute, IClientModelVali
     /// The <see cref="ValidationContext"/> that provides model metadata.
     /// </param>
     /// <returns>
-    /// A validation error when the comparison fails; otherwise, <see cref="ValidationResult.Success"/>.
+    /// A validation error when there are two valid dates to compare and the comparison fails; otherwise, <see cref="ValidationResult.Success"/>.
     /// </returns>
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
@@ -103,7 +105,8 @@ public sealed class DateCompareAttribute : ValidationAttribute, IClientModelVali
     /// <param name="value">
     /// Attribute value to assign.
     /// </param>
-    private static void Add(ClientModelValidationContext context, string key, string value)
+    private static void
+        Add(ClientModelValidationContext context, string key, string value)                                                             // {NOTE} unfiled/mQf37JpzKq5oM2ekc9eFSL.md {EDIT} {DELETE}
     {
         if (!context.Attributes.ContainsKey(key))
         {

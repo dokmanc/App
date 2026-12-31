@@ -4,29 +4,14 @@ import "./rate-validation.js";
 const fnIsAmount = (target: EventTarget | null): target is HTMLInputElement =>
     target instanceof HTMLInputElement && target.dataset.rateField === "amount";                                        // {NOTE} unfiled/bBTM9RxscQSn35fB1gizSk.md {EDIT} {DELETE}
 
-document.addEventListener("keydown", (event) => {
-    if (!fnIsAmount(event.target)) {
-        return;
-    }
-
-    if (event.key === "e" || event.key === "E") {
-        event.preventDefault();
-    }
-});
-
+// Amount stays a text field so 12.50 can remain on screen. Inserts may keep a
+// leading minus, digits, and at most two digits after the decimal.
 document.addEventListener("beforeinput", (event) => {
     if (!fnIsAmount(event.target)) {
         return;
     }
 
-    // A paste can still carry an exponent. type=number would turn 1e2 into 100.
-    if (event.data && /e/i.test(event.data)) {                                                                          // {NOTE} unfiled/bHf7HgMCaCJFCqhTbRcogp.md {EDIT} {DELETE}
-        event.preventDefault();
-        return;
-    }
-
-    // Once the amount is shown as text, the number box is no longer rejecting letters.
-    if (!event.data || event.target.type === "number") {
+    if (!event.data) {
         return;
     }
 
@@ -34,13 +19,11 @@ document.addEventListener("beforeinput", (event) => {
     const end = event.target.selectionEnd ?? event.target.value.length;
     const next = event.target.value.slice(0, start) + event.data + event.target.value.slice(end);
 
-    if (!/^-?\d*(?:\.\d*)?$/.test(next)) {
+    if (!/^-?\d*(?:\.\d{0,2})?$/.test(next)) {                                                                          // {NOTE} unfiled/bHf7HgMCaCJFCqhTbRcogp.md {EDIT} {DELETE}
         event.preventDefault();
     }
 });
 
-// A number input drops trailing zeros, so 12.5 cannot stay on screen as 12.50.
-// The padded text is shown after the field is left, and the number box returns on entry.
 const fnTwoDecimalAmount = (text: string): string | null => {
     const match = /^(-?)(\d+)(?:\.(\d{0,2}))?$/.exec(text.trim());
 
@@ -61,7 +44,6 @@ const fnApplyAmountFormat = (amount: HTMLInputElement): void => {
         return;
     }
 
-    amount.type = "text";
     amount.value = formatted;
 };
 
