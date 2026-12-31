@@ -1,3 +1,7 @@
+/**
+ * Shared page behavior: auto-submit filters, log-level pickers, list scroll,
+ * scroll-to-top, local timestamps, navigation spinner, and empty date styling.
+ */
 document.addEventListener("DOMContentLoaded", () => {
     bindAutoSubmit();
     bindLogLevelPickers();
@@ -7,6 +11,10 @@ document.addEventListener("DOMContentLoaded", () => {
     bindNavigationSpinner();
 });
 
+/**
+ * Submits `data-auto-submit` forms when a control changes, and restores focus
+ * to the control that caused the reload.
+ */
 function bindAutoSubmit(): void {                                                                                           // {NOTE} unfiled/mJ5jXhWgHpsFQ8szdfHkpD.md {EDIT} {DELETE}
     const focusParam :string = "focus";
     const autoSubmitForms : NodeListOf<HTMLFormElement> = document.querySelectorAll<HTMLFormElement>("form[data-auto-submit]");
@@ -72,6 +80,9 @@ function bindAutoSubmit(): void {                                               
     });
 }
 
+/**
+ * Updates each log-level picker button and menu when a level is chosen.
+ */
 function bindLogLevelPickers(): void {
     document.querySelectorAll<HTMLButtonElement>(".log-level-picker").forEach((button) => {
         const menu = button.parentElement?.querySelector<HTMLElement>(".log-level-menu");
@@ -97,6 +108,10 @@ function bindLogLevelPickers(): void {
     });
 }
 
+/**
+ * Restores `#page-container` scroll from the query string and copies the
+ * current offset into `data-scroll-input` fields on submit.
+ */
 function bindPageScroll(): void {                                                                                           // {NOTE} unfiled/mEwP39LaoB381BQPWS56QA.md {EDIT} {DELETE}
     const container = document.getElementById("page-container");
 
@@ -119,6 +134,10 @@ function bindPageScroll(): void {                                               
     });
 }
 
+/**
+ * Shows the scroll-to-top button after the list scrolls past a threshold and
+ * returns the container to the top when the button is clicked.
+ */
 function bindScrollToTop(): void {                                                                                          // {NOTE} unfiled/oAVMtg9WXPzeYcBjNBANys.md {EDIT} {DELETE}
     const container = document.getElementById("page-container");
     const button = document.getElementById("scroll-to-top");
@@ -130,6 +149,9 @@ function bindScrollToTop(): void {                                              
     const threshold = 80;
     const prefersReducedMotion :boolean = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    /**
+     * Shows or hides the scroll-to-top button from the current scroll offset.
+     */
     const updateVisibility = () => {
 
         if (container.scrollTop > threshold) {
@@ -162,6 +184,10 @@ function bindScrollToTop(): void {                                              
     });
 }
 
+/**
+ * Shows a delayed spinner for in-page link clicks and form submits, and hides
+ * it when the page is restored from the back-forward cache.
+ */
 function bindNavigationSpinner(): void {
     document.addEventListener("click", (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -204,6 +230,11 @@ function bindNavigationSpinner(): void {
     });
 }
 
+/**
+ * Reports whether a link navigates the current page.
+ * @param link Anchor that was clicked.
+ * @returns `true` when the click should show the navigation spinner.
+ */
 function navigatesCurrentPage(link: HTMLAnchorElement): boolean {
     if (link.hasAttribute("download") || (link.target !== "" && link.target !== "_self")) {
         return false;
@@ -235,14 +266,22 @@ function navigatesCurrentPage(link: HTMLAnchorElement): boolean {
     return true;
 }
 
+/** Delay before the navigation spinner appears, in milliseconds. */
 const navigationSpinnerDelayMs = 300;
+/** Timer id for the pending navigation spinner. */
 let navigationSpinnerTimer = 0;
 
+/**
+ * Starts the navigation spinner after {@link navigationSpinnerDelayMs}.
+ */
 function scheduleNavigationSpinner(): void {
     window.clearTimeout(navigationSpinnerTimer);
     navigationSpinnerTimer = window.setTimeout(showNavigationSpinner, navigationSpinnerDelayMs);
 }
 
+/**
+ * Reveals the navigation spinner when it is present on the page.
+ */
 function showNavigationSpinner(): void {
     const spinner = document.getElementById("nav-spinner");
 
@@ -251,6 +290,9 @@ function showNavigationSpinner(): void {
     }
 }
 
+/**
+ * Cancels a pending spinner and hides it when it is visible.
+ */
 function hideNavigationSpinner(): void {
     window.clearTimeout(navigationSpinnerTimer);
     const spinner = document.getElementById("nav-spinner");
@@ -260,6 +302,9 @@ function hideNavigationSpinner(): void {
     }
 }
 
+/**
+ * Rewrites `time.local-time` stamps into the browser's local time zone.
+ */
 function bindLocalTimes(): void {
     document.querySelectorAll<HTMLTimeElement>("time.local-time").forEach((stamp) => {
         const instant = new Date(stamp.dateTime);
@@ -274,6 +319,11 @@ function bindLocalTimes(): void {
     });
 }
 
+/**
+ * Formats a timestamp with a 12-hour clock and milliseconds.
+ * @param instant Date to format.
+ * @returns Local timestamp text.
+ */
 function formatLocalMilliseconds(instant: Date): string {
     const hours24 = instant.getHours();
     const hours12 = hours24 % 12 || 12;
@@ -282,10 +332,21 @@ function formatLocalMilliseconds(instant: Date): string {
     return `${instant.getFullYear()}-${padTime(instant.getMonth() + 1)}-${padTime(instant.getDate())} ${padTime(hours12)}:${padTime(instant.getMinutes())}:${padTime(instant.getSeconds())}.${padTime(instant.getMilliseconds(), 3)} ${meridiem}`;
 }
 
+/**
+ * Formats a timestamp with a 24-hour clock and seconds.
+ * @param instant Date to format.
+ * @returns Local timestamp text.
+ */
 function formatLocalSeconds(instant: Date): string {
     return `${instant.getFullYear()}-${padTime(instant.getMonth() + 1)}-${padTime(instant.getDate())} ${padTime(instant.getHours())}:${padTime(instant.getMinutes())}:${padTime(instant.getSeconds())}`;
 }
 
+/**
+ * Pads a time component with leading zeros.
+ * @param value Number to pad.
+ * @param width Minimum digit count. Defaults to 2.
+ * @returns Zero-padded text.
+ */
 function padTime(value: number, width: number = 2): string {
     return String(value).padStart(width, "0");
 }

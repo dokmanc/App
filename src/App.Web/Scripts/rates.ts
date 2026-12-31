@@ -1,6 +1,15 @@
+/**
+ * Rates list and dialog behavior: amount filtering and padding, plus the edit
+ * and delete modals that load current values and post through fetch.
+ */
 import { parse, valid } from "./unobtrusive-validation.js";
 import "./rate-validation.js";
 
+/**
+ * Reports whether an event target is the rate amount input.
+ * @param target Event target to inspect.
+ * @returns `true` when the target is an amount `HTMLInputElement`.
+ */
 const fnIsAmount = (target: EventTarget | null): target is HTMLInputElement =>
     target instanceof HTMLInputElement && target.dataset.rateField === "amount";                                        // {NOTE} unfiled/bBTM9RxscQSn35fB1gizSk.md {EDIT} {DELETE}
 
@@ -24,6 +33,11 @@ document.addEventListener("beforeinput", (event) => {
     }
 });
 
+/**
+ * Pads a numeric amount to two decimal places.
+ * @param text Amount text to format.
+ * @returns Padded amount, or `null` when the text is not a valid amount.
+ */
 const fnTwoDecimalAmount = (text: string): string | null => {
     const match = /^(-?)(\d+)(?:\.(\d{0,2}))?$/.exec(text.trim());
 
@@ -37,6 +51,10 @@ const fnTwoDecimalAmount = (text: string): string | null => {
     return `${match[1]}${match[2]}.${fraction}`;
 };
 
+/**
+ * Writes a two-decimal amount into the field when the current text can be padded.
+ * @param amount Amount input to format.
+ */
 const fnApplyAmountFormat = (amount: HTMLInputElement): void => {
     const formatted = fnTwoDecimalAmount(amount.value);
 
@@ -47,6 +65,10 @@ const fnApplyAmountFormat = (amount: HTMLInputElement): void => {
     amount.value = formatted;
 };
 
+/**
+ * Pads every amount field under a root node.
+ * @param root Document or element that contains the amount inputs.
+ */
 const fnFormatAmounts = (root: ParentNode): void => {
     root.querySelectorAll<HTMLInputElement>("[data-rate-field='amount']").forEach(fnApplyAmountFormat);
 };
@@ -65,15 +87,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const deleteModal = document.getElementById("rate-delete-modal");
     const pageContainer = document.getElementById("page-container");
 
+    /**
+     * Reads the element that opened a Bootstrap modal.
+     * @param event Modal event that may carry `relatedTarget`.
+     * @returns Trigger element, or `null` when the server reopened the dialog.
+     */
     const fnTrigger = (event: Event): HTMLElement | null => {
         if (!('relatedTarget' in event)) return null;
         const related = event.relatedTarget;
         return related instanceof HTMLElement ? related : null;
     };
 
+    /**
+     * Reads the list container's current scroll offset.
+     * @returns Rounded `scrollTop` as a string, or `"0"` when the container is missing.
+     */
     const fnScrollOffset = (): string => String(Math.round(pageContainer?.scrollTop ?? 0));
 
+    /**
+     * Settings that distinguish the edit dialog from the delete dialog.
+     */
     interface DialogOptions {
+        /** Modal root element. */
         modal: HTMLElement;
         /** Wrapper the server re-renders, swapped as a unit. */
         bodySelector: string;
@@ -87,6 +122,8 @@ document.addEventListener("DOMContentLoaded", () => {
      * Both dialogs work the same way: they read current values from the server
      * when they open, swap that markup in, and post through fetch so a refused
      * write can redisplay without the dialog closing.
+     * @param options Dialog-specific selectors, messages, and post-swap work.
+     * @returns Load, field lookup, and action-button sync helpers for the dialog.
      */
     const fnCreateDialog = (options: DialogOptions) => {
 
@@ -98,10 +135,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let pending = false;
 
+        /**
+         * Finds a named field inside this dialog.
+         * @param name Value of `data-rate-field` or `data-rate-delete-field`.
+         * @returns Matching input, or `null` when none exists.
+         */
         const fnField = (name: string): HTMLInputElement | null =>
             modal.querySelector<HTMLInputElement>(`[data-rate-field="${name}"], [data-rate-delete-field="${name}"]`);
 
         // A row that is gone cannot be written, so the button follows the markup.
+        /**
+         * Enables or disables the dialog submit button from the current markup.
+         */
         const fnSyncAction = (): void => {
 
             if (!action) {
@@ -114,6 +159,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 : true;
         };
 
+        /**
+         * Replaces the dialog body with matching markup from a server response.
+         * @param html Response HTML that contains the replacement wrapper.
+         * @param selector Selector for the wrapper to swap in.
+         * @returns `true` when the body was replaced.
+         */
         const fnSwap = (html: string, selector: string): boolean => {
 
             const parsed = new DOMParser().parseFromString(html, "text/html");
@@ -129,6 +180,10 @@ document.addEventListener("DOMContentLoaded", () => {
             return true;
         };
 
+        /**
+         * Shows an error in the dialog body and disables submit.
+         * @param message Error text to display.
+         */
         const fnShowMessage = (message: string): void => {
 
             if (body) {
@@ -143,6 +198,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Current values come from the database, never from the table row, so a
         // stale list cannot seed the dialog.
+        /**
+         * Fetches current dialog markup for a rate, or for a new rate when both
+         * keys are empty.
+         * @param name Rate name, or an empty string for a new rate.
+         * @param effective Effective date, or an empty string for a new rate.
+         */
         const fnLoad = (name: string, effective: string): void => {
 
             if (body) {
@@ -197,6 +258,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
         };
 
+        /**
+         * Reloads the open dialog from the original or current rate keys.
+         */
         const fnReload = (): void => fnLoad(
             fnField("original-name")?.value ?? fnField("name")?.value ?? "",
             fnField("original-effective")?.value ?? fnField("effective")?.value ?? "");
@@ -217,6 +281,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (form instanceof HTMLFormElement) {
 
+            /**
+             * Builds the list URL that keeps the current filter and scroll offset.
+             * @returns Path and query string for the list the user is viewing.
+             */
             const fnListUrl = (): string => {
                 const current = new URL(window.location.href);
                 current.searchParams.set("scroll", fnScrollOffset());
@@ -297,9 +365,17 @@ document.addEventListener("DOMContentLoaded", () => {
         // The fields arrive after the dialog is shown, so focus waits for them.
         let focusAfterLoad = false;
 
+        /**
+         * Finds a named field in the edit dialog.
+         * @param name Value of `data-rate-field`.
+         * @returns Matching input, or `null` when none exists.
+         */
         const fnField = (name: string): HTMLInputElement | null =>
             editModal.querySelector<HTMLInputElement>(`[data-rate-field="${name}"]`);
 
+        /**
+         * Focuses the first editable field after the dialog markup is in place.
+         */
         const fnFocusFirstField = (): void => {
             const name = fnField("name");
 
@@ -323,6 +399,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // The modal focus trap runs when the dialog finishes opening and would
         // otherwise leave focus on the dialog itself.
+        /**
+         * Focuses the first field after the dialog is visible.
+         */
         const fnFocusWhenShown = (): void => {
             if (!editModal.classList.contains("show")) {
                 return;
@@ -333,6 +412,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Point the escape hatch at the same rate and back to this list view,
         // including the current scroll offset.
+        /**
+         * Updates the full-page edit link for the rate currently in the dialog.
+         */
         const fnUpdateFullPageLink = (): void => {
 
             if (!(fullPageLink instanceof HTMLAnchorElement)) {
@@ -464,6 +546,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // The full-page form has no dialog. A new rate starts in the name.
     // An existing rate cannot rename, so the amount is selected, as in the modal.
+    /**
+     * Finds a rate field that is not inside the edit dialog.
+     * @param fieldName Value of `data-rate-field`.
+     * @returns Matching input, or `null` when none exists.
+     */
     const fnStandaloneField = (fieldName: string): HTMLInputElement | null => {
         const fields = document.querySelectorAll<HTMLInputElement>(`[data-rate-field="${fieldName}"]`);
 
