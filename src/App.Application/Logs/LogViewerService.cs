@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using App.Application.Abstractions;
 using App.Application.Logging;
 
@@ -75,6 +76,19 @@ public sealed class LogViewerService : ILogViewerService
                 .ToList();
         }
 
+        entries = ApplyExtraFilters(entries, extraFilters);
+
+        return entries
+            .OrderByDescending(entry => entry.Timestamp)
+            .ToList();
+    }
+
+    private readonly ILogReader logReader;
+
+    private static IReadOnlyList<LogEntryDto> ApplyExtraFilters(
+        IReadOnlyList<LogEntryDto> entries,
+        IReadOnlyDictionary<string, string>? extraFilters)
+    {
         foreach (Definition definition in LogPropertyFilters.All)
         {
             if (extraFilters is null ||
@@ -110,12 +124,8 @@ public sealed class LogViewerService : ILogViewerService
             }
         }
 
-        return entries
-            .OrderByDescending(entry => entry.Timestamp)
-            .ToList();
+        return entries;
     }
-
-    private readonly ILogReader logReader;
 
     /// <summary>
     /// Evaluates whether an entry contains the requested free-text term.
@@ -163,18 +173,9 @@ public sealed class LogViewerService : ILogViewerService
     /// <returns>
     /// <see langword="true"/> when <paramref name="key"/> belongs to <see cref="LogPropertyFilters.All"/>.
     /// </returns>
-    private static bool IsNamedFilter(string key)
-    {
-        foreach (Definition definition in LogPropertyFilters.All)
-        {
-            if (string.Equals(definition.QueryName, key, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    private static bool IsNamedFilter(string key) =>
+        LogPropertyFilters.All.Any(definition =>
+            string.Equals(definition.QueryName, key, StringComparison.Ordinal));
 
     /// <summary>
     /// Attempts to get minimum rank and reports success without throwing for expected miss paths.

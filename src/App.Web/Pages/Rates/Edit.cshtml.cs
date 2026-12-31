@@ -11,18 +11,18 @@ namespace App.Web.Pages.Rates;
 /// so this is the escape hatch for when the form outgrows a dialog. It returns
 /// to the caller's URL, which carries the list filter and scroll offset.
 /// </summary>
-public class EditModel : PageModel
+public class Edit : PageModel
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="EditModel"/> class.
+    /// Initializes a new instance of the <see cref="Edit"/> class.
     /// </summary>
     /// <param name="rateService">
     /// The <see cref="IRateService"/> that loads and saves rates.
     /// </param>
     /// <param name="logger">
-    /// The <see cref="ILogger{EditModel}"/> that receives timing entries.
+    /// The <see cref="ILogger{Edit}"/> that receives timing entries.
     /// </param>
-    public EditModel(IRateService rateService, ILogger<EditModel> logger)
+    public Edit(IRateService rateService, ILogger<Edit> logger)
     {
         this.rateService = rateService;
         this.logger = logger;
@@ -150,7 +150,18 @@ public class EditModel : PageModel
 
     private readonly IRateService rateService;
 
-    private readonly ILogger<EditModel> logger;
+    private readonly ILogger<Edit> logger;
+
+    /// <summary>Form for a row that is no longer there: a message, and no fields.</summary>
+    private static RateFormModel MissingForm(RateKey key) => new()
+    {
+        OriginalName = key.Name,
+        OriginalEffectiveDate = key.EffectiveDate,
+        Missing = true,
+        StaleMessage =
+            $"Rate '{key.Name}' effective {RateRules.Format(key.EffectiveDate)} no longer exists. " +
+            "It may have been deleted by someone else.",
+    };
 
     /// <summary>
     /// Shows the rate form again with the posted values and any errors.
@@ -162,17 +173,6 @@ public class EditModel : PageModel
         timer.Stop();
         return Page();
     }
-
-    /// <summary>Form for a row that is no longer there: a message, and no fields.</summary>
-    private RateFormModel MissingForm(RateKey key) => new()
-    {
-        OriginalName = key.Name,
-        OriginalEffectiveDate = key.EffectiveDate,
-        Missing = true,
-        StaleMessage =
-            $"Rate '{key.Name}' effective {RateRules.Format(key.EffectiveDate)} no longer exists. " +
-            "It may have been deleted by someone else.",
-    };
 
     /// <summary>Reloads this page on current values, dropping the posted edits.</summary>
     private string? ReloadUrl() => this.Form.OriginalKey is { } key

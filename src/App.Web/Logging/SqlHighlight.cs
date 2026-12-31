@@ -42,12 +42,14 @@ public static partial class SqlHighlight
                 AppendSearch(builder, sql[last..match.Index], term);
             }
 
+#pragma warning disable S3358
             string cssClass =
                 match.Groups["comment"].Success ? "log-sql-comment" :
                 match.Groups["string"].Success ? "log-sql-string" :
                 match.Groups["param"].Success ? "log-sql-param" :
                 match.Groups["number"].Success ? "log-sql-number" :
                 "log-sql-keyword";
+#pragma warning restore S3358
 
             builder
                 .Append("<span class=\"")

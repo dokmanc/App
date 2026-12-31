@@ -7,6 +7,12 @@ trim_trailing_whitespace = true
 # Do not suggest primary constructors.
 dotnet_diagnostic.IDE0290.severity = none
 
+# Do not sweat the suggestion Collection initialization can be simplified
+dotnet_diagnostic.IDE0028.severity = none
+dotnet_diagnostic.IDE0305.severity = none
+dotnet_diagnostic.IDE0306.severity = none
+
+
 # Prefer concrete types when possible.
 dotnet_diagnostic.CA1859.severity = warning
 
@@ -18,6 +24,9 @@ stylecop.ordering.elementOrder = accessibility, kind, constant, static, readonly
 
 # SA1009: Allow alternate spacing around closing parentheses.
 dotnet_diagnostic.SA1009.severity = none
+
+# SA1025: Allow multiple spaces used to align end-of-line comments.
+dotnet_diagnostic.SA1025.severity = none
 
 # SA1111: Allow closing parentheses on a separate line.
 dotnet_diagnostic.SA1111.severity = none
@@ -40,10 +49,8 @@ dotnet_diagnostic.IDE0003.severity = none
 # Allow camelCase for private static readonly fields.
 dotnet_diagnostic.SA1311.severity = none
 
-[*.cshtml.cs]
-# Razor Page models use the PageNameModel convention.
-dotnet_diagnostic.SA1649.severity = none
-
+# CA1873: Avoid potentially expensive logging
+dotnet_diagnostic.CA1873.severity  = none
 
 [*.{cs,cshtml}]
 # See https://www.jetbrains.com/help/resharper/EditorConfig_Index.html
@@ -69,4 +76,4 @@ dotnet_diagnostic.IDE0008.severity = warning
 dotnet_diagnostic.SA1633.severity = none
 
 # SA1122: Allow empty string literals instead of requiring string.Empty
-dotnet_diagnostic.SA1122.severity = none 
+dotnet_diagnostic.SA1122.severity = none

@@ -14,7 +14,7 @@ namespace App.Web.Pages;
 /// <summary>
 /// Drives log browsing, filtering, and export actions for the operational logs page.
 /// </summary>
-public class LogsModel : PageModel
+public class Logs : PageModel
 {
     /// <summary>
     /// Query-string prefix for one Other Properties filter. The remainder of the key is the property name.
@@ -22,12 +22,12 @@ public class LogsModel : PageModel
     public const string ExtraPropertyPrefix = "extra.";
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="LogsModel"/> class.
+    /// Initializes a new instance of the <see cref="Logs"/> class.
     /// </summary>
     /// <param name="logViewerService">The log viewer service supplied to the operation.</param>
     /// <param name="logFileOptions">The log file options supplied to the operation.</param>
     /// <param name="splunkOptions">The splunk options supplied to the operation.</param>
-    public LogsModel(
+    public Logs(
         ILogViewerService logViewerService,
         IOptions<LogFileOptions> logFileOptions,
         IOptions<SplunkOptions> splunkOptions)
@@ -409,7 +409,7 @@ public class LogsModel : PageModel
     /// </summary>
     private static Dictionary<string, string> WithoutBlanks(Dictionary<string, string?> values)
     {
-        Dictionary<string, string> route = new(StringComparer.Ordinal);
+        Dictionary<string, string> route = [with(StringComparer.Ordinal)];
 
         foreach (KeyValuePair<string, string?> pair in values)
         {
@@ -427,7 +427,7 @@ public class LogsModel : PageModel
     /// </summary>
     private Dictionary<string, string> ExtraFilters()
     {
-        Dictionary<string, string> filters = new(StringComparer.Ordinal);
+        Dictionary<string, string> filters = [with(StringComparer.Ordinal)];
 
         foreach (Definition definition in LogPropertyFilters.All)
         {

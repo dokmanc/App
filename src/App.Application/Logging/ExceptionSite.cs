@@ -20,7 +20,9 @@ public static partial class ExceptionSite
     /// <param name="file">The file supplied to the operation.</param>
     /// <param name="line">The line supplied to the operation.</param>
     /// <returns>The value produced by the operation.</returns>
+#pragma warning disable S3776
     public static bool TryCapture(Exception exception, out string methodName, out string file, out int line)
+#pragma warning restore S3776
     {
         ArgumentNullException.ThrowIfNull(exception);
 
@@ -88,9 +90,8 @@ public static partial class ExceptionSite
         return line > 0;
     }
 
-    // {NOTE} unfiled/976GqpZLQb9HW9jkU2WaTb.md {EDIT} {DELETE}
     [GeneratedRegex("^<(.+)>d__")]
-    private static partial Regex AsyncStateMachineMethod();
+    private static partial Regex AsyncStateMachineMethod();                         // {NOTE} unfiled/976GqpZLQb9HW9jkU2WaTb.md {EDIT} {DELETE}
 
     /// <summary>
     /// Evaluates whether <paramref name="fullPath"/> contains the case-insensitive string "\src\".

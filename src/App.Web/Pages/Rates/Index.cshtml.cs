@@ -10,18 +10,18 @@ namespace App.Web.Pages.Rates;
 /// <summary>
 /// Handles list, create, update, and delete workflows for rate management in the Razor page UI.
 /// </summary>
-public class IndexModel : PageModel
+public class Index : PageModel
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="IndexModel"/> class.
+    /// Initializes a new instance of the <see cref="Index"/> class.
     /// </summary>
     /// <param name="rateService">
     /// The <see cref="IRateService"/> that loads and saves rates.
     /// </param>
     /// <param name="logger">
-    /// The <see cref="ILogger{IndexModel}"/> that receives timing entries.
+    /// The <see cref="ILogger{Index}"/> that receives timing entries.
     /// </param>
-    public IndexModel(IRateService rateService, ILogger<IndexModel> logger)
+    public Index(IRateService rateService, ILogger<Index> logger)
     {
         this.rateService = rateService;
         this.logger = logger;
@@ -258,7 +258,7 @@ public class IndexModel : PageModel
 
     private readonly IRateService rateService;
 
-    private readonly ILogger<IndexModel> logger;
+    private readonly ILogger<Index> logger;
 
     /// <summary>
     /// Redirects back to the rate list while preserving current query state.

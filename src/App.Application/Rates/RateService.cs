@@ -126,7 +126,7 @@ public sealed class RateService : IRateService
     {
         rate = Clean(rate);
 
-        List<RateRuleViolation> violations = new(this.Validate(rate));
+        List<RateRuleViolation> violations = [.. this.Validate(rate)];
 
         if (!RateRules.IsSameName(originalKey.Name, rate.Name))
         {

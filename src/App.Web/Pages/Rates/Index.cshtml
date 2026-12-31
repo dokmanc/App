@@ -1,6 +1,6 @@
 @page
 @using App.Domain
-@model App.Web.Pages.Rates.IndexModel
+@model App.Web.Pages.Rates.Index
 @{
     ViewData["Title"] = "Rates";
 }
@@ -23,7 +23,7 @@
 
 @if (Model.StatusMessage is not null)
 {
-    <div class="alert alert-success" role="status">@Model.StatusMessage</div>
+    <output class="alert alert-success">@Model.StatusMessage</output>
 }
 
 @if (Model.DeleteError is not null)
@@ -55,11 +55,11 @@
 }
 else if (Model.Rates.Count == 0)
 {
-    <div class="alert alert-info" role="status">
+    <output class="alert alert-info">
         @(string.IsNullOrWhiteSpace(Model.Search)
             ? "No rates have been added yet."
             : $"No rates match \"{Model.Search}\".")
-    </div>
+    </output>
 }
 else
 {
@@ -181,7 +181,5 @@ else
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/rate-validation.js" asp-append-version="true"></script>
-    <script src="~/js/rates.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/rates.js" asp-append-version="true"></script>
 }

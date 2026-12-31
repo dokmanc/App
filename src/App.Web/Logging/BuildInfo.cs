@@ -12,8 +12,8 @@ public sealed class BuildInfo
     /// <param name="lastBuildUtc">The last build utc supplied to the operation.</param>
     public BuildInfo(string? commit, DateTimeOffset? lastBuildUtc)
     {
-        Commit = commit;
-        LastBuildUtc = lastBuildUtc;
+        this.Commit = commit;
+        this.LastBuildUtc = lastBuildUtc;
     }
 
     /// <summary>

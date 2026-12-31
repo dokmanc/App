@@ -1,0 +1,3 @@
+## Explanation
+
+The class implements `IClientModelValidator`. When the input tag helper renders `asp-for="CancelDate"`, ASP.NET calls `AddValidation`. That method writes `data-val`, `data-val-datecompare`, `data-val-datecompare-other`, and `data-val-datecompare-comparison` into the attribute collection, and the tag helper copies those onto the <input>. `date-validation.ts` then reads them as the datecompare rule.

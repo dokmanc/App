@@ -13,6 +13,12 @@ public static class RateRules
     /// </summary>
     public const int MaxCancelYearsInFuture = 20;
 
+    /// <summary>
+    /// The cancel after effective message.
+    /// </summary>
+    public const string CancelAfterEffectiveMessage =
+        "Cancel date must be after the effective date.";
+
     /// <summary>Sentinel cancel date meaning the rate never cancels.</summary>
     public static readonly DateOnly NeverCancels = new(9999, 12, 31);
 
@@ -21,12 +27,6 @@ public static class RateRules
     /// </summary>
     public static readonly string EffectiveDateMessage =
         $"Effective date cannot be {Format(NeverCancels)}.";
-
-    /// <summary>
-    /// The cancel after effective message.
-    /// </summary>
-    public static readonly string CancelAfterEffectiveMessage =
-        "Cancel date must be after the effective date.";
 
     /// <summary>
     /// Gets the than.

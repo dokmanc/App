@@ -1,5 +1,6 @@
 <Project>
 	<PropertyGroup>
+		<AssemblyVersion>1.0.0.0</AssemblyVersion>
 		<IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
 		<SolutionBuildStampFile>$(MSBuildThisFileDirectory)artifacts\build-stamp.txt</SolutionBuildStampFile>
 	</PropertyGroup>

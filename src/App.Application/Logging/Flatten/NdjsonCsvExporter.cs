@@ -77,16 +77,7 @@ public static class NdjsonCsvExporter
             value = "\t" + value;
         }
 
-        bool mustQuote = false;
-
-        foreach (char ch in value)
-        {
-            if (ch is ',' or '"' or '\r' or '\n')
-            {
-                mustQuote = true;
-                break;
-            }
-        }
+        bool mustQuote = value.Any(ch => ch is ',' or '"' or '\r' or '\n');
 
         if (!mustQuote)
         {
@@ -138,13 +129,8 @@ public static class NdjsonCsvExporter
     {
         List<string> columns = new(names.Count);
 
-        foreach (string name in preferredOrder)
-        {
-            if (names.Remove(name))
-            {
-                columns.Add(name);
-            }
-        }
+        IEnumerable<string> preferredNames = preferredOrder.Where(names.Remove);
+        columns.AddRange(preferredNames);
 
         List<string> rest = new(names);
         rest.Sort(StringComparer.Ordinal);
@@ -222,6 +208,6 @@ public static class NdjsonCsvExporter
             await writer.WriteAsync(Escape(cells[i]).AsMemory(), cancellationToken);
         }
 
-        await writer.WriteLineAsync();
+        await writer.WriteLineAsync(CancellationToken.None);
     }
 }

@@ -1,7 +1,7 @@
 @page
 @using App.Application.Logging
 @using App.Application.Logs
-@model LogsModel
+@model Logs
 @{
     ViewData["Title"] = "Logs";
     ViewData["FullWidth"] = true;
@@ -44,7 +44,7 @@
     <input type="hidden" asp-for="RequestPath" />
     @foreach (KeyValuePair<string, string> extra in Model.ExtraProperties)
     {
-        <input type="hidden" name="@(LogsModel.ExtraPropertyPrefix + extra.Key)" value="@extra.Value" />
+        <input type="hidden" name="@(Logs.ExtraPropertyPrefix + extra.Key)" value="@extra.Value" />
     }
 
     @if (!string.IsNullOrWhiteSpace(Model.LogFile))
@@ -313,6 +313,6 @@ else
 }
 
 @section Scripts {
-    <script src="~/js/logs.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/logs.js" asp-append-version="true"></script>
 }
 

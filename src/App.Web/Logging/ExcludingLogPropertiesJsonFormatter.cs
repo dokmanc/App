@@ -37,6 +37,7 @@ internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
 
         List<LogEventProperty> filteredProperties = new(logEvent.Properties.Count);
 
+#pragma warning disable S3267
         foreach (KeyValuePair<string, LogEventPropertyValue> property in logEvent.Properties)
         {
             if (!this.excludedPropertyNames.Contains(property.Key))
@@ -44,6 +45,7 @@ internal sealed class ExcludingLogPropertiesJsonFormatter : ITextFormatter
                 filteredProperties.Add(new LogEventProperty(property.Key, property.Value));
             }
         }
+#pragma warning restore S3267
 
         LogEvent sanitizedEvent = new(
             logEvent.Timestamp,

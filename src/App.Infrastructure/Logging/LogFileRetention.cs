@@ -24,6 +24,31 @@ public static class LogFileRetention
             return;
         }
 
+        List<LogFileSize> files = CollectLogFiles(directory, logger);
+
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        files.Sort(CompareOldestFirst);
+
+        long total = files.Sum(file => file.Length);
+        (int deleted, int failed) = DeleteOldestFiles(files, total, maxFolderBytes, logger);
+
+        if (deleted > 0 || failed > 0)
+        {
+            logger.LogInformation(
+                "Log retention deleted {DeletedCount} file(s) from {LogDirectory} to fit {MaxFolderBytes} bytes; {FailedCount} could not be deleted.",
+                deleted,
+                directory,
+                maxFolderBytes,
+                failed);
+        }
+    }
+
+    private static List<LogFileSize> CollectLogFiles(string directory, ILogger logger)
+    {
         List<LogFileSize> files = new(16);
 
         foreach (string path in Directory.EnumerateFiles(directory, "*" + LogFileNames.LogFileSuffix))
@@ -35,38 +60,41 @@ public static class LogFileRetention
                 continue;
             }
 
-            long length;
-
-            try
+            if (!TryGetFileLength(path, name, logger, out long length))
             {
-                length = new FileInfo(path).Length;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                logger.LogWarning(ex, "Could not read size of log file {LogFile}.", name);
                 continue;
             }
 
             files.Add(new LogFileSize(path, name, length, stamp.CreatedLocal, stamp.Sequence));
         }
 
-        if (files.Count == 0)
+        return files;
+    }
+
+    private static bool TryGetFileLength(string path, string name, ILogger logger, out long length)
+    {
+        try
         {
-            return;
+            length = new FileInfo(path).Length;
+            return true;
         }
-
-        files.Sort(CompareOldestFirst);
-
-        string keepName = files[^1].FileName;
-        long total = 0L;
-
-        foreach (LogFileSize file in files)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            total += file.Length;
+            length = 0L;
+            logger.LogWarning(ex, "Could not read size of log file {LogFile}.", name);
+            return false;
         }
+    }
 
+    private static (int Deleted, int Failed) DeleteOldestFiles(
+        List<LogFileSize> files,
+        long total,
+        long maxFolderBytes,
+        ILogger logger)
+    {
         int deleted = 0;
         int failed = 0;
+        string keepName = files[^1].FileName;
 
         foreach (LogFileSize file in files)
         {
@@ -94,15 +122,7 @@ public static class LogFileRetention
             }
         }
 
-        if (deleted > 0 || failed > 0)
-        {
-            logger.LogInformation(
-                "Log retention deleted {DeletedCount} file(s) from {LogDirectory} to fit {MaxFolderBytes} bytes; {FailedCount} could not be deleted.",
-                deleted,
-                directory,
-                maxFolderBytes,
-                failed);
-        }
+        return (deleted, failed);
     }
 
     /// <summary>

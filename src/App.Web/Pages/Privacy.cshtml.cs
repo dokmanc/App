@@ -5,13 +5,13 @@ namespace App.Web.Pages;
 /// <summary>
 /// Serves the privacy page and provides a simple post action for exception logging verification.
 /// </summary>
-public class PrivacyModel : PageModel
+public class Privacy : PageModel
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="PrivacyModel"/> class.
+    /// Initializes a new instance of the <see cref="Privacy"/> class.
     /// </summary>
     /// <param name="logger">The logger supplied to the operation.</param>
-    public PrivacyModel(ILogger<PrivacyModel> logger)
+    public Privacy(ILogger<Privacy> logger)
     {
         this.logger = logger;
     }
@@ -39,5 +39,5 @@ public class PrivacyModel : PageModel
         }
     }
 
-    private readonly ILogger<PrivacyModel> logger;
+    private readonly ILogger<Privacy> logger;
 }

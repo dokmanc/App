@@ -3,6 +3,7 @@
     "target": "ES2025",
     "lib": ["ES2025", "DOM"],
     "module": "ES2020",
+    "moduleResolution": "bundler",
     "strict": true,
     "noEmitOnError": true,
     "sourceMap": true,

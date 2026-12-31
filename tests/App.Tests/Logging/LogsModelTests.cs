@@ -23,7 +23,7 @@ public class LogsModelTests
     {
         CapturingLogViewerService service = new();
 
-        LogsModel model = CreateModel(
+        Logs model = CreateModel(
             service,
             "?logFile=test.log.json&level=Verbose&extra.message=Updating%20the%20rate&extra.timerId=abc12345");
 
@@ -47,7 +47,7 @@ public class LogsModelTests
     {
         CapturingLogViewerService service = new();
 
-        LogsModel model = CreateModel(
+        Logs model = CreateModel(
             service,
             "?extra.message=Updating%20the%20rate&extra.timerId=abc12345");
 
@@ -56,13 +56,13 @@ public class LogsModelTests
         Dictionary<string, string> route = model.LogRouteWith("requestId", "req-9");
 
         Assert.Equal("req-9", route["requestId"]);
-        Assert.Equal("Updating the rate", route[LogsModel.ExtraPropertyPrefix + "message"]);
-        Assert.Equal("abc12345", route[LogsModel.ExtraPropertyPrefix + "timerId"]);
+        Assert.Equal("Updating the rate", route[Logs.ExtraPropertyPrefix + "message"]);
+        Assert.Equal("abc12345", route[Logs.ExtraPropertyPrefix + "timerId"]);
 
         Dictionary<string, string> addingTrace = model.LogRouteWithProperty("message", "Updating the rate");
 
-        Assert.Equal("Updating the rate", addingTrace[LogsModel.ExtraPropertyPrefix + "message"]);
-        Assert.Equal("abc12345", addingTrace[LogsModel.ExtraPropertyPrefix + "timerId"]);
+        Assert.Equal("Updating the rate", addingTrace[Logs.ExtraPropertyPrefix + "message"]);
+        Assert.Equal("abc12345", addingTrace[Logs.ExtraPropertyPrefix + "timerId"]);
     }
 
     /// <summary>
@@ -74,18 +74,18 @@ public class LogsModelTests
     {
         CapturingLogViewerService service = new();
 
-        LogsModel model = CreateModel(
+        Logs model = CreateModel(
             service,
             "?extra.message=Updating%20the%20rate&extra.timerId=abc12345");
 
         await model.OnGetAsync(CancellationToken.None);
-        Dictionary<string, string> route = model.LogRouteWith(LogsModel.ExtraPropertyPrefix + "message", null);
+        Dictionary<string, string> route = model.LogRouteWith(Logs.ExtraPropertyPrefix + "message", null);
 
-        Assert.False(route.ContainsKey(LogsModel.ExtraPropertyPrefix + "message"));
-        Assert.Equal("abc12345", route[LogsModel.ExtraPropertyPrefix + "timerId"]);
+        Assert.False(route.ContainsKey(Logs.ExtraPropertyPrefix + "message"));
+        Assert.Equal("abc12345", route[Logs.ExtraPropertyPrefix + "timerId"]);
     }
 
-    private static LogsModel CreateModel(CapturingLogViewerService service, string queryString)
+    private static Logs CreateModel(CapturingLogViewerService service, string queryString)
     {
         DefaultHttpContext httpContext = new()
         {
@@ -101,7 +101,7 @@ public class LogsModelTests
                 new RouteData(),
                 new PageActionDescriptor()));
 
-        LogsModel model = new(
+        Logs model = new(
             service,
             new LogFileOptionsStub(new LogFileOptions
             {

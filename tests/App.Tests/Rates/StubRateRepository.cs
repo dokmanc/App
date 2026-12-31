@@ -86,8 +86,8 @@ internal sealed class StubRateRepository : IRateRepository
     /// <returns>A task representing the asynchronous operation and its result.</returns>
     public Task<IReadOnlyList<Rate>> ListAsync(string? nameFilter, CancellationToken cancellationToken = default)
     {
-        LastNameFilter = nameFilter;
-        return Task.FromResult(Rates);
+        this.LastNameFilter = nameFilter;
+        return Task.FromResult(this.Rates);
     }
 
     /// <summary>
@@ -98,12 +98,12 @@ internal sealed class StubRateRepository : IRateRepository
     /// <returns>A task representing the asynchronous operation and its result.</returns>
     public Task<RateSnapshot?> FindAsync(RateKey key, CancellationToken cancellationToken = default)
     {
-        if (ThrowOnFind)
+        if (this.ThrowOnFind)
         {
             throw new InvalidOperationException("find failed");
         }
 
-        return Task.FromResult(FindResult ?? Snapshot);
+        return Task.FromResult(this.FindResult ?? this.Snapshot);
     }
 
     /// <summary>
@@ -114,7 +114,7 @@ internal sealed class StubRateRepository : IRateRepository
     /// <returns>A task representing the asynchronous operation and its result.</returns>
     public Task<int> CountAsync(RateKey key, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(CountResult);
+        return Task.FromResult(this.CountResult);
     }
 
     /// <summary>
@@ -126,10 +126,10 @@ internal sealed class StubRateRepository : IRateRepository
     /// <returns>A task representing the asynchronous operation and its result.</returns>
     public Task<int> InsertAsync(Rate rate, RateVersion version, CancellationToken cancellationToken = default)
     {
-        InsertCalls++;
-        InsertedRate = rate;
-        InsertedVersion = version;
-        return Task.FromResult(InsertResult);
+        this.InsertCalls++;
+        this.InsertedRate = rate;
+        this.InsertedVersion = version;
+        return Task.FromResult(this.InsertResult);
     }
 
     /// <summary>
@@ -148,8 +148,8 @@ internal sealed class StubRateRepository : IRateRepository
         RateVersion next,
         CancellationToken cancellationToken = default)
     {
-        UpdateCalls++;
-        return Task.FromResult(UpdateResult);
+        this.UpdateCalls++;
+        return Task.FromResult(this.UpdateResult);
     }
 
     /// <summary>
@@ -161,11 +161,11 @@ internal sealed class StubRateRepository : IRateRepository
     /// <returns>A task representing the asynchronous operation and its result.</returns>
     public Task<int> DeleteAsync(RateKey key, RateVersion expected, CancellationToken cancellationToken = default)
     {
-        if (ThrowOnDelete)
+        if (this.ThrowOnDelete)
         {
             throw new InvalidOperationException("delete failed");
         }
 
-        return Task.FromResult(DeleteResult);
+        return Task.FromResult(this.DeleteResult);
     }
 }

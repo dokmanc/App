@@ -9,13 +9,13 @@ namespace App.Web.Pages;
 /// </summary>
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 [IgnoreAntiforgeryToken]
-public class ErrorModel : PageModel
+public class Error : PageModel
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="ErrorModel"/> class.
+    /// Initializes a new instance of the <see cref="Error"/> class.
     /// </summary>
     /// <param name="logger">The logger supplied to the operation.</param>
-    public ErrorModel(ILogger<ErrorModel> logger)
+    public Error(ILogger<Error> logger)
     {
         this.logger = logger;
     }
@@ -28,16 +28,16 @@ public class ErrorModel : PageModel
     /// <summary>
     /// Gets a value indicating whether request id.
     /// </summary>
-    public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+    public bool ShowRequestId => !string.IsNullOrEmpty(this.RequestId);
 
     /// <summary>
     /// Handles HTTP GET requests for this page model.
     /// </summary>
     public void OnGet()
     {
-        RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
-        this.logger.LogError("Unhandled request error. RequestId: {RequestId}", RequestId);
+        this.RequestId = Activity.Current?.Id ?? this.HttpContext.TraceIdentifier;
+        this.logger.LogError("Unhandled request error. RequestId: {RequestId}", this.RequestId);
     }
 
-    private readonly ILogger<ErrorModel> logger;
+    private readonly ILogger<Error> logger;
 }
