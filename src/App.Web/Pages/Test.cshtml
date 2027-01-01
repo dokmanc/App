@@ -1,0 +1,26 @@
+@page
+@model Test
+@{
+    ViewData["Title"] = "Test";
+}
+
+<form method="post">
+    
+    <label asp-for="Name" class="form-label"></label>
+    <input type="text" class="form-control" asp-for="Name"/>
+    <span asp-validation-for="Name" class="text-danger"></span>
+
+    <label asp-for="Amount" class="form-label"></label>    
+    <input type="text" class="form-control" asp-for="Amount" inputmode="decimal" autocomplete="off" data-amount/>
+    <span asp-validation-for="Amount" class="text-danger"></span>
+
+    <button type="submit">Submit</button>
+</form>
+
+
+@section Scripts {
+    <script type="module" src="~/js/amount.js" asp-append-version="true"></script>
+    <script>
+        document.querySelector(".input-validation-error")?.focus();
+    </script>
+}

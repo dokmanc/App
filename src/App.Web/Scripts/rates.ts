@@ -1,85 +1,10 @@
 /**
- * Rates list and dialog behavior: amount filtering and padding, plus the edit
- * and delete modals that load current values and post through fetch.
+ * Rates list and dialog behavior: the edit and delete modals that load current
+ * values and post through fetch.
  */
+import { fnApplyAmountFormat, fnFormatAmounts } from "./amount.js";
 import { parse, valid } from "./unobtrusive-validation.js";
 import "./rate-validation.js";
-
-/**
- * Reports whether an event target is the rate amount input.
- * @param target Event target to inspect.
- * @returns `true` when the target is an amount `HTMLInputElement`.
- */
-const fnIsAmount = (target: EventTarget | null): target is HTMLInputElement =>
-    target instanceof HTMLInputElement && target.dataset.rateField === "amount";                                        // {NOTE} unfiled/bBTM9RxscQSn35fB1gizSk.md {EDIT} {DELETE}
-
-// Amount stays a text field so 12.50 can remain on screen. Inserts may keep a
-// leading minus, digits, and at most two digits after the decimal.
-document.addEventListener("beforeinput", (event) => {
-    if (!fnIsAmount(event.target)) {
-        return;
-    }
-
-    if (!event.data) {
-        return;
-    }
-
-    const start = event.target.selectionStart ?? event.target.value.length;
-    const end = event.target.selectionEnd ?? event.target.value.length;
-    const next = event.target.value.slice(0, start) + event.data + event.target.value.slice(end);
-
-    if (!/^-?\d*(?:\.\d{0,2})?$/.test(next)) {                                                                          // {NOTE} unfiled/bHf7HgMCaCJFCqhTbRcogp.md {EDIT} {DELETE}
-        event.preventDefault();
-    }
-});
-
-/**
- * Pads a numeric amount to two decimal places.
- * @param text Amount text to format.
- * @returns Padded amount, or `null` when the text is not a valid amount.
- */
-const fnTwoDecimalAmount = (text: string): string | null => {
-    const match = /^(-?)(\d+)(?:\.(\d{0,2}))?$/.exec(text.trim());
-
-    if (!match) {
-        return null;
-    }
-
-    const digits = match[3] ?? "";
-    const fraction = digits + (digits.length === 1 ? "0" : digits.length === 0 ? "00" : "");
-
-    return `${match[1]}${match[2]}.${fraction}`;
-};
-
-/**
- * Writes a two-decimal amount into the field when the current text can be padded.
- * @param amount Amount input to format.
- */
-const fnApplyAmountFormat = (amount: HTMLInputElement): void => {
-    const formatted = fnTwoDecimalAmount(amount.value);
-
-    if (formatted === null) {
-        return;
-    }
-
-    amount.value = formatted;
-};
-
-/**
- * Pads every amount field under a root node.
- * @param root Document or element that contains the amount inputs.
- */
-const fnFormatAmounts = (root: ParentNode): void => {
-    root.querySelectorAll<HTMLInputElement>("[data-rate-field='amount']").forEach(fnApplyAmountFormat);
-};
-
-document.addEventListener("focusout", (event) => {
-    if (!fnIsAmount(event.target)) {
-        return;
-    }
-
-    fnApplyAmountFormat(event.target);
-});
 
 document.addEventListener("DOMContentLoaded", () => {
 

@@ -1,6 +1,6 @@
 # Explanation
 
-This condition decides whether the `beforeinput` listener should cancel the edit. It runs only after `fnIsAmount` has already limited the listener to the amount input. When the next value fails the pattern, the next line calls `event.preventDefault()`.
+This condition in `amount.ts` decides whether the `beforeinput` listener should cancel the edit. It runs only after `fnIsAmount` has already limited the listener to the amount input. When the next value fails the pattern, the next line calls `event.preventDefault()`.
 
 `event.data` is the text the browser is about to insert. A keystroke supplies one character. A paste can supply several. Deletions and other edits that insert nothing leave `data` empty, and the listener returns before this check.
 

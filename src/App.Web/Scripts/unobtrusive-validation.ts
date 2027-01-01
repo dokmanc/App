@@ -72,9 +72,9 @@ const isEmpty = (value: string): boolean => value.trim().length === 0;
 /** Rejects a blank or whitespace-only field. */
 addMethod("required", (value) => !isEmpty(value));
 
-/** Accepts an empty value, or a number that may use thousands commas. */
+/** Accepts an empty value, or a number with optional sign and decimal. */
 addMethod("number", (value) =>
-    isEmpty(value) || /^-?(?:\d+|\d{1,3}(?:,\d{3})+)?(?:\.\d+)?$/.test(value));
+    isEmpty(value) || /^-?\d*(?:\.\d+)?$/.test(value));
 
 /**
  * Checks character length against `params.min` and `params.max`.
